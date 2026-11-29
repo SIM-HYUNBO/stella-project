@@ -114,7 +114,7 @@ export default function TitlesPage() {
     <div className="min-h-screen bg-[#fefce8]">
       {/* 헤더 */}
       <div className="sticky top-0 z-20 flex items-center h-14 px-4 bg-white">
-        <button onClick={() => router.back()}
+        <button onClick={() => router.push("/home")}
           className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3">←</button>
         <span className="font-black text-gray-800 text-base">🎫 칭호</span>
       </div>

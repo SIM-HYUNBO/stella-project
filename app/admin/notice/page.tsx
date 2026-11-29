@@ -98,7 +98,7 @@ export default function AdminNoticePage() {
     <main className="min-h-screen bg-gray-50">
       {/* 헤더 */}
       <div className="flex items-center h-14 px-4 bg-white">
-        <button onClick={() => router.back()}
+        <button onClick={() => router.push("/home")}
           className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3">←</button>
         <span className="font-black text-slate-800 text-base">공지사항 관리</span>
       </div>

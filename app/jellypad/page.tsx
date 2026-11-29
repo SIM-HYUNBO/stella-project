@@ -118,7 +118,7 @@ export default function JellyPad() {
       `}</style>
 
       <button
-        onClick={() => router.back()}
+        onClick={() => router.push("/home")}
         style={{
           position: "absolute", top: 20, left: 20,
           width: 42, height: 42, borderRadius: 14,

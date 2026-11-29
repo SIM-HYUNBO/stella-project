@@ -60,7 +60,7 @@ export default function PointsPage() {
   };
   const equipped = (kind: CosmeticKind, id: string) => setPreview(previous => ({ ...previous, [kind]: id }));
   return <main className={styles.page}>
-    <header className={styles.header}><Link href="/profile" aria-label="프로필로 돌아가기"><ArrowLeft size={21} /></Link><span>WAGIE <b>P</b></span><button type="button" aria-label="P 사용 내역" onClick={() => setHistory(v => !v)}><History size={20} /></button></header>
+    <header className={styles.header}><Link href="/home" aria-label="홈으로 돌아가기"><ArrowLeft size={21} /></Link><span>WAGIE <b>P</b></span><button type="button" aria-label="P 사용 내역" onClick={() => setHistory(v => !v)}><History size={20} /></button></header>
     <div className={styles.content}>
       <section className={styles.wallet}><div><span className={styles.eyebrow}>A LITTLE MORE YOU</span><h1>나답게 반짝이는<br/>작은 변화.</h1><p>처음 만난 선물 <b>100P</b>로 시작해 봐.</p></div><PointWalletCard balance={wallet?.balance ?? null} nickname={nickname} /></section>
       <div className={styles.allowance}><span>라이트 <b>매월 10P</b></span><span>프리미엄 <b>매월 200P</b></span><Link href="/upgrade">멤버십 보기 →</Link></div>

@@ -127,7 +127,7 @@ export default function VideoCallPage() {
   const status: Record<Phase, string> = { loading: "통화 확인 중…", incoming: "영상통화에 초대됐어", preparing: "카메라와 마이크 준비 중…", ringing: "친구를 기다리고 있어", connecting: "연결 중…", connected: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`, ended: "통화 종료" };
   return <main className="fixed inset-0 z-[1000] flex flex-col bg-slate-950 text-white">
     <header className="relative z-10 flex items-center gap-4 px-5 py-4" style={{ paddingTop: "max(16px, env(safe-area-inset-top))" }}>
-      <CallActionButton action="back" aria-label="통화에서 나가고 돌아가기" title="통화에서 나가고 돌아가기" onClick={() => { end.current(); router.push("/avatar"); }} />
+      <CallActionButton action="back" aria-label="통화에서 나가고 돌아가기" title="통화에서 나가고 돌아가기" onClick={() => { end.current(); router.push("/home"); }} />
       <div className="min-w-0 flex-1"><h1 className="truncate font-bold">{partner}</h1><p className="text-xs text-slate-400" role="status">{status[phase]}</p></div>
       {call && memberOf(call, uid || "")?.state === "joined" && phase !== "ended" && <CallActionButton action="invite" onClick={() => setShowInvite(true)} />}
     </header>
@@ -139,7 +139,7 @@ export default function VideoCallPage() {
     <footer className="shrink-0 px-5 pt-4 text-center" style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom))" }}>
       {message && <p role="status" className="mb-4 text-sm text-amber-200">{message}</p>}
       {phase === "incoming" ? <div className="flex justify-center gap-8"><CallActionButton action="decline" onClick={() => end.current()} /><CallActionButton action="accept" aria-label="카메라 켜고 영상통화 받기" title="카메라 켜고 영상통화 받기" onClick={() => start.current()} /></div>
-        : phase === "ended" ? <div className="flex justify-center"><CallActionButton action="back" onClick={() => router.push("/avatar")} /></div>
+        : phase === "ended" ? <div className="flex justify-center"><CallActionButton action="back" onClick={() => router.push("/home")} /></div>
         : <div className="flex justify-center gap-3"><CallActionButton action="microphone" off={muted} disabled={!localStream} onClick={toggleMic} /><CallActionButton action="hangup" onClick={() => end.current()} /><CallActionButton action="camera" off={cameraOff} disabled={!localStream} onClick={toggleCamera} /></div>}
     </footer>
     {showInvite && call && phase !== "ended" && <InviteCallFriend call={call} client={clientId} onClose={() => setShowInvite(false)} />}

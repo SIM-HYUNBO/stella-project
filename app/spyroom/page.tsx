@@ -7,6 +7,7 @@ import { useHiddenFriends } from "@/components/HiddenFriends";
 import SpyIcon from "@/components/SpyIcon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import PageContainer from "@/components/PageContainer";
 import LoadingScreen from "@/components/LoadingScreen";
 import { apiFetch, playSendSound } from "@/lib/api-fetch";
@@ -28,6 +29,7 @@ async function request<T>(body?: object): Promise<T> {
 const errorText = (error: unknown) => error instanceof Error ? error.message : "다시 시도해 줘.";
 
 export default function SpyRoomPage() {
+  const router = useRouter();
   const hidden = useHiddenFriends();
   const [lobby, setLobby] = useState<Lobby | null>(null);
   const [entry, setEntry] = useState<{ id: string; session: string } | null>(null);
@@ -157,7 +159,7 @@ export default function SpyRoomPage() {
         {entry ? (
           <div className="space-y-3 px-3">
             <div className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2">
-              <button type="button" className={secondary} onClick={() => { activeEntry.current = null; setEntry(null); setRoom(null); void refresh(); }}>‹ 방 목록</button>
+              <button type="button" className={secondary} onClick={() => { activeEntry.current = null; setEntry(null); setRoom(null); router.push("/home"); }}>‹ 홈으로</button>
               <h1 className="min-w-0 truncate font-black text-slate-800">{room?.name || "입장 중…"}</h1>
             </div>
             {room && <>

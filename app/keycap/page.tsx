@@ -1,5 +1,6 @@
 "use client";
 import { useState, useCallback, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import PageContainer from "@/components/PageContainer";
 
 // ── 사운드 ───────────────────────────────────────────────────────────────────
@@ -436,6 +437,7 @@ function SnakeGame({ audioCtxRef, onExit }:{ audioCtxRef:React.MutableRefObject<
 
 // ── 메인 페이지 ──────────────────────────────────────────────────────────────
 export default function KeycapPage() {
+  const router = useRouter();
   const [pressed,setPressed]=useState<number|null>(null);
   const [themeIdx,setThemeIdx]=useState(0);
   const [showThemes,setShowThemes]=useState(false);
@@ -480,7 +482,7 @@ export default function KeycapPage() {
 
   const btnStyle={padding:"8px 16px",borderRadius:12,fontSize:15,fontWeight:700,background:T.keyBg,border:`1px solid ${T.border}`,boxShadow:T.keyShadow,cursor:"pointer",color:T.btnColor};
 
-  const exitGame=()=>{ setGameMode("none"); setShowGamePicker(false); };
+  const exitGame=()=>{ setGameMode("none"); setShowGamePicker(false); router.push("/home"); };
 
   return (
     <PageContainer>

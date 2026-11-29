@@ -876,7 +876,7 @@ function StudyAIPage() {
   ========================================================= */
 
   if (!authReady) return <div role="status" className="fixed inset-0 flex flex-col items-center justify-center bg-white text-sm text-slate-400"><RobotWelcomeArt color="#38bdf8" compact /><p className="mt-5">로그인 정보를 확인하고 있어…</p></div>;
-  if (!user) return <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-white text-sm text-slate-500"><RobotWelcomeArt color="#38bdf8" compact /><p>공부 내용을 저장하려면 로그인해 줘.</p><button onClick={() => router.push("/login")} className="rounded-full bg-slate-800 px-6 py-3 text-white">로그인하기</button><button onClick={() => router.back()}>뒤로가기</button></div>;
+  if (!user) return <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-white text-sm text-slate-500"><RobotWelcomeArt color="#38bdf8" compact /><p>공부 내용을 저장하려면 로그인해 줘.</p><button onClick={() => router.push("/login")} className="rounded-full bg-slate-800 px-6 py-3 text-white">로그인하기</button><button onClick={() => router.push("/home")}>뒤로가기</button></div>;
 
   /* =========================================================
      UI
@@ -905,7 +905,7 @@ function StudyAIPage() {
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             onClick={() =>
-              router.back()
+              router.push("/home")
             }
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/60 text-gray-500 transition hover:bg-white/90 active:scale-90"
           >

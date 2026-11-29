@@ -34,7 +34,7 @@ function screen(random) {
   vm.runInNewContext(compile('app/locked/page.tsx'), {
     exports: subject, crypto: { getRandomValues(a) { a[0] = Math.floor(random * 4294967296); return a; } }, performance: { now: () => now },
     window: { setTimeout(fn, delay) { const id = ++nextTimer; timers.set(id, { fn, time: now + delay }); return id; }, clearTimeout: id => timers.delete(id) },
-    require(name) { if (name === 'react') return react; if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx }; if (name === 'next/navigation') return { useRouter: () => ({ back() {} }) }; if (name === '@/lib/secret-games') return games; if (name === 'lucide-react') return new Proxy({}, { get: (_, key) => key }); if (name.endsWith('.css')) return new Proxy({}, { get: (_, key) => String(key) }); throw Error(name); },
+    require(name) { if (name === 'react') return react; if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx }; if (name === 'next/navigation') return { useRouter: () => ({ push() {} }) }; if (name === '@/lib/secret-games') return games; if (name === 'lucide-react') return new Proxy({}, { get: (_, key) => key }); if (name.endsWith('.css')) return new Proxy({}, { get: (_, key) => String(key) }); throw Error(name); },
   });
   function render() { do { dirty = false; index = 0; tree = subject.default(); effects.splice(0).forEach(fn => fn()); } while (dirty); }
   render();

@@ -243,7 +243,7 @@ export default function MyRoom() {
       <ConstellationSky
         initialLines={constellation}
         onSave={saveSky}
-        onBack={() => setShowSky(false)}
+        onBack={() => router.push("/home")}
       />,
       document.body
     )}

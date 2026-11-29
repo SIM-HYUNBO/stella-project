@@ -182,7 +182,7 @@ export default function ARPhotoPage() {
   return (
     <div className="page" ref={captureRef}>
       <button
-        onClick={() => router.back()}
+        onClick={() => router.push("/home")}
         style={{
           position: "fixed", top: 16, left: 16, zIndex: 100,
           background: "rgba(255,255,255,0.8)", border: "none",

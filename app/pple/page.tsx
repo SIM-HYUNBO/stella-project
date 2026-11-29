@@ -273,7 +273,7 @@ export default function ChibiHuman() {
     <div className="relative w-full h-screen overflow-hidden">
       <div ref={mountRef} className="w-full h-full" />
 <button
-  onClick={() => window.history.back()}
+  onClick={() => window.location.assign("/home")}
   className="jelly-control absolute top-6 left-6 px-4 py-2 rounded-full bg-white/80 border border-gray-200 shadow-lg text-gray-700">
   ← 뒤로가기
 </button>

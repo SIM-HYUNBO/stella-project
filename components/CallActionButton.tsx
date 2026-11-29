@@ -5,7 +5,7 @@ export default function CallActionButton({ action, off = false, className = "", 
   const labels: Record<Action, string> = {
     accept: "영상통화 받기", decline: "영상통화 거절", hangup: "통화 끊기",
     microphone: off ? "마이크 켜기" : "음소거", camera: off ? "카메라 켜기" : "카메라 끄기",
-    back: "채팅으로 돌아가기", sound: "상대 소리 켜기", invite: "친구 초대",
+    back: "홈으로 돌아가기", sound: "상대 소리 켜기", invite: "친구 초대",
   };
   const toggle = action === "microphone" || action === "camera";
   const color = action === "accept" ? "bg-green-500 text-white hover:bg-green-600"
