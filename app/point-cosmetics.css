@@ -45,3 +45,14 @@
 .points-backdrop[data-background="background-peach"]{background:linear-gradient(150deg,#ffb382,#fff1df)}.points-backdrop[data-background="background-peach"] i{display:none}
 .points-backdrop[data-background="background-night"]{background:linear-gradient(150deg,#364b77,#202e51)}.points-backdrop[data-background="background-night"] i{display:none}
 .points-backdrop[data-background="background-lemon"]{background:linear-gradient(150deg,#f3df79,#fffbe0)}.points-backdrop[data-background="background-lemon"] i{display:none}
+
+/* Plain profile backgrounds: no particles or gradients. */
+.points-backdrop[data-background="background-solid-white"]{background:#ffffff}
+.points-backdrop[data-background="background-solid-cream"]{background:#fff9e8}
+.points-backdrop[data-background="background-solid-sky"]{background:#e5f3ff}
+.points-backdrop[data-background="background-solid-mint"]{background:#e3f6ec}
+.points-backdrop[data-background="background-solid-pink"]{background:#fce9ef}
+.points-backdrop[data-background="background-solid-lavender"]{background:#eee8fa}
+.points-backdrop[data-background="background-solid-gray"]{background:#edf0f3}
+.points-backdrop[data-background="background-solid-navy"]{background:#293c59}
+.points-backdrop[data-background^="background-solid-"] i{display:none}

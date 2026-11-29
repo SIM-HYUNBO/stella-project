@@ -50,6 +50,14 @@ export const POINT_ITEMS = [
   {"id": "duck-wizard", "kind": "duck", "name": "마법사 오리", "price": 15, "detail": "별빛 보라 마법 모자"},
   {"id": "duck-bow", "kind": "duck", "name": "리본 오리", "price": 15, "detail": "분홍 리본으로 한껏 멋내기"},
   {"id": "duck-santa", "kind": "duck", "name": "산타 오리", "price": 15, "detail": "따뜻한 빨간 산타 모자"},
+  {"id": "background-solid-white", "kind": "background", "name": "화이트 단색", "price": 20, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
+  {"id": "background-solid-cream", "kind": "background", "name": "크림 단색", "price": 20, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
+  {"id": "background-solid-sky", "kind": "background", "name": "하늘 단색", "price": 20, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
+  {"id": "background-solid-mint", "kind": "background", "name": "민트 단색", "price": 20, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
+  {"id": "background-solid-pink", "kind": "background", "name": "핑크 단색", "price": 20, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
+  {"id": "background-solid-lavender", "kind": "background", "name": "라벤더 단색", "price": 20, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
+  {"id": "background-solid-gray", "kind": "background", "name": "라이트 그레이 단색", "price": 20, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
+  {"id": "background-solid-navy", "kind": "background", "name": "네이비 단색", "price": 20, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
 ] as const;
 export const AI_PROFILE_PRICE = 20;
 export type CosmeticSelection = Partial<Record<CosmeticKind, string>>;
