@@ -2,8 +2,8 @@ export const metadata = {
   title: "WAGIE",
   manifest: "/manifest.json",
   icons: {
-    icon: "/app-icons/duck-cap-32.png",
-    apple: "/app-icons/duck-cap-180.png",
+    icon: "/app-icons/duck-cap-32.png?v=1.5.6",
+    apple: "/app-icons/duck-cap-180.png?v=1.5.6",
   },
 };
 
