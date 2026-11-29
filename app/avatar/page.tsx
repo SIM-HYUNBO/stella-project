@@ -360,7 +360,7 @@ function SwipeUserItem({
           <div className="relative shrink-0">
             <TextAvatar nickname={u.nickname} profileImage={u.profileImage} size={44} />
             <span
-              className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white ${
+              className={`absolute bottom-0 left-0 w-3 h-3 rounded-full border-2 border-white ${
                 isOnline ? "bg-green-400" : "bg-gray-300"
               }`}
             />
@@ -1595,7 +1595,7 @@ export default function Chat() {
               )}
 
               <span
-                className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white ${
+                className={`absolute bottom-0 left-0 w-3 h-3 rounded-full border-2 border-white ${
                   onlineUsers.has(
                     currentChatUser.nickname
                   )
