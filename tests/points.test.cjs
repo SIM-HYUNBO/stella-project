@@ -1,0 +1,87 @@
+const { test } = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), vm = require('node:vm'), ts = require('typescript');
+function moduleAt(file, require, extra = {}) { const exports = {}; vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText, { exports, require, Buffer, TextEncoder, Date, AbortSignal, process: { env: { POINTS_SIGNING_SECRET: 'unit-test-signing-key', GROQ_API_KEY: 'unit-test-provider-key' } }, ...extra }); return exports; }
+const catalog = moduleAt('lib/point-shop.ts'), membership = moduleAt('lib/membership.ts'), art = moduleAt('lib/ai-profile-art.ts');
+class ApiError extends Error { constructor(status, message) { super(message); this.status = status; } }
+function setup(providerFails = false) {
+  const storage = new Map(), copy = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+  const snap = (path) => ({ exists: storage.has(path), id: path.split('/').at(-1), get ref() { return ref(path); }, data: () => copy(storage.get(path)) });
+  const ref = (path) => ({ path, collection: name => col(`${path}/${name}`), get: async () => snap(path), update: async data => { storage.set(path, { ...storage.get(path), ...copy(data) }); } });
+  const col = (path) => ({ doc: id => ref(`${path}/${id}`), where: (field, op, value) => ({ limit: () => ({ get: async () => ({ docs: [...storage.keys()].filter(k => k.startsWith(path + '/') && k.split('/').length === path.split('/').length + 1 && storage.get(k)[field] === value).map(snap) }) }) }) });
+  let queue = Promise.resolve();
+  const db = { collection: col, runTransaction(fn) { const running = queue.then(async () => { const writes = []; const tx = { get: async reference => snap(reference.path), set(reference, data) { writes.push(() => storage.set(reference.path, copy(data))); }, update(reference, data) { writes.push(() => storage.set(reference.path, { ...storage.get(reference.path), ...copy(data) })); } }; const result = await fn(tx); writes.forEach(write => write()); return result; }); queue = running.catch(() => {}); return running; } };
+  const shared = { '@/lib/api-user': { ApiError, apiUser: async () => ({ db, uid: 'user1' }), apiRateLimit: async () => {} }, '@/lib/membership': membership, '@/lib/point-shop': catalog, '@/lib/ai-profile-art': art };
+  const server = moduleAt('lib/points-server.ts', name => shared[name] || require(name));
+  shared['@/lib/points-server'] = server;
+  const route = moduleAt('app/api/points/route.ts', name => name === 'next/server' ? { NextResponse: { json: (body, options) => ({ body, status: options?.status || 200 }) } } : shared[name], { fetch: async () => ({ ok: !providerFails, json: async () => ({ choices: [{ message: { content: JSON.stringify({ animal: 'cat', color: '#bbaaff', accent: '#ffcc66', background: '#fff4dd', accessory: 'crown' }) } }] }) }) });
+  return { packPointOrder: server.packPointOrder, storage, get: () => route.GET({}), post: body => route.POST({ json: async () => body }) };
+}
+test('welcome credit occurs once, concurrent duplicate purchases charge once, and client prices are ignored', async () => {
+  const api = setup();
+  assert.equal((await api.get()).body.balance, 100);
+  assert.equal((await api.get()).body.balance, 100);
+  await Promise.all([api.post({ action: 'buy', itemId: 'frame-jelly', price: -999 }), api.post({ action: 'buy', itemId: 'frame-jelly' })]);
+  const wallet = (await api.get()).body;
+  assert.equal(wallet.balance, 85);
+  assert.equal(wallet.owned.length, 1);
+  assert.equal(wallet.equipped.frame, 'frame-jelly');
+  assert.equal((await api.post({ action: 'equip', itemId: 'none', kind: 'frame' })).body.balance, 85);
+  assert.equal((await api.post({ action: 'equip', itemId: 'frame-jelly' })).body.balance, 85);
+});
+test('unowned items cannot be equipped, unknown products fail, insufficient funds never go negative', async () => {
+  const api = setup();
+  assert.equal((await api.post({ action: 'equip', itemId: 'frame-star' })).status, 403);
+  assert.equal((await api.post({ action: 'buy', itemId: 'free-money' })).status, 400);
+  for (const item of catalog.POINT_ITEMS.filter(i => i.price === 20).slice(0, 5)) assert.equal((await api.post({ action: 'buy', itemId: item.id })).status, 200);
+  assert.equal((await api.post({ action: 'buy', itemId: 'frame-star' })).status, 400);
+  assert.equal((await api.get()).body.balance, 0);
+});
+test('Korean calendar monthly credits are idempotent, upgrade grants only the difference, expired/free trials receive none', () => {
+  const before = Date.parse('2026-11-30T14:59:00Z'), next = Date.parse('2026-11-30T15:00:00Z');
+  let wallet = catalog.settlePoints(null, 'light', true, before);
+  assert.equal(wallet.balance, 110);
+  wallet = catalog.settlePoints(wallet, 'light', true, before); assert.equal(wallet.balance, 110);
+  wallet = catalog.settlePoints(wallet, 'premium', true, before); assert.equal(wallet.balance, 300);
+  wallet = catalog.settlePoints(wallet, 'premium', true, next); assert.equal(wallet.balance, 500);
+  assert.equal(catalog.settlePoints(null, 'light', false, next).balance, 100);
+  assert.equal(catalog.settlePoints(null, 'free', false, next).balance, 100);
+});
+test('tampered signed wallet cannot create credit', async () => {
+  const api = setup(); await api.get();
+  const raw = api.storage.get('pointWallets/user1');
+  const state = JSON.parse(raw.state); state.balance = 99999; raw.state = JSON.stringify(state);
+  assert.equal((await api.get()).status, 409);
+});
+test('AI profile generation costs 20P once per request, applying is free, failure refunds once', async () => {
+  const api = setup(), body = { action: 'generate', requestId: 'test-request-12345678', prompt: 'purple cat' };
+  const image = await api.post(body); assert.equal(image.status, 200); assert.match(image.body.image, /^data:image\/svg\+xml/);
+  assert.equal((await api.post(body)).status, 200);
+  assert.equal((await api.get()).body.balance, 80);
+  assert.equal((await api.post({ action: 'apply-ai', requestId: body.requestId })).status, 200);
+  assert.equal((await api.get()).body.balance, 80);
+  assert.ok(api.storage.get('users/user1').profileImage.startsWith('data:image/svg+xml'));
+  const failed = setup(true); assert.equal((await failed.post(body)).status, 502);
+  assert.equal((await failed.get()).body.balance, 100);
+  assert.equal((await failed.post(body)).status, 410);
+  assert.equal((await failed.get()).body.balance, 100);
+});
+test('profile artwork uses allowlisted features and rejects SVG/color injection', () => {
+  const uri = art.profileArtUri({ animal: '<script>', color: 'red" onload="evil' });
+  assert.ok(!decodeURIComponent(uri).includes('<script>'));
+  assert.ok(!decodeURIComponent(uri).includes('onload'));
+});
+test('opening the wallet refunds an interrupted AI request once, even after reloading', async () => {
+  const api = setup(), requestId = 'interrupted-test-1234';
+  await api.post({ action: 'generate', requestId, prompt: 'cat' });
+  api.storage.set(`pointWallets/user1/orders/${requestId}`, api.packPointOrder('user1', requestId, { status: 'pending', createdAt: 0, charged: 20 }));
+  assert.equal((await api.get()).body.balance, 100);
+  assert.equal((await api.get()).body.balance, 100);
+});
+test('expired memberships do not receive monthly points and active premium credits are applied once across concurrent requests', async () => {
+  const api = setup();
+  api.storage.set('memberships/user1', { plan: 'premium', expiresAt: Date.now() - 1 });
+  assert.equal((await api.get()).body.balance, 100);
+  api.storage.set('memberships/user1', { plan: 'premium', expiresAt: Date.now() + 86400000 });
+  await Promise.all([api.get(), api.get(), api.get()]);
+  assert.equal((await api.get()).body.balance, 300);
+});

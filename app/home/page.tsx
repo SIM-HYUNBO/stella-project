@@ -9,6 +9,7 @@ import { auth, db } from "../firebase";
 import { collection, doc, getDoc, getDocs, query, where, onSnapshot, setDoc, updateDoc, orderBy, serverTimestamp } from "firebase/firestore";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import PageContainer from "@/components/PageContainer";
+import { CosmeticName } from "@/components/PointCosmetics";
 import TextAvatar from "@/components/TextAvatar";
 import LoadingScreen from "@/components/LoadingScreen";
 import AppRating from "@/components/AppRating";
@@ -414,7 +415,7 @@ export default function HomePage() {
                           <div className="w-7 h-7 rounded-full bg-purple-500/20 flex items-center justify-center text-xs font-black text-purple-300 shrink-0">
                             {u.nickname?.[0] ?? "?"}
                           </div>
-                          <p className="text-sm text-white">{u.nickname}</p>
+                          <p className="text-sm text-white"><CosmeticName nickname={u.nickname} /></p>
                         </button>
                       );
                     })}
@@ -464,7 +465,7 @@ export default function HomePage() {
                         {u.nickname?.[0] ?? "?"}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold">{u.nickname}</p>
+                        <p className="text-sm font-bold"><CosmeticName nickname={u.nickname} /></p>
                         <p className="text-[11px] text-white/30 truncate">{u.email}</p>
                       </div>
                       <p className="text-[10px] text-white/20 shrink-0">
@@ -585,7 +586,7 @@ export default function HomePage() {
                   <p className="text-sky-700 text-sm font-semibold mb-1">{getGreeting()}</p>
                   <h1 className="text-4xl font-black leading-tight">
                     <span className="text-[#365879]">안녕,</span><br />
-                    <span className="text-[#243B53]">{nickname}</span> 👋
+                    <span className="text-[#243B53]"><CosmeticName nickname={nickname || ""} /></span> 👋
                   </h1>
                   {title && TITLE_MAP[title] && (
                     <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 backdrop-blur-sm">
@@ -598,7 +599,7 @@ export default function HomePage() {
                   <div className="relative w-[80px] h-[80px] flex items-center justify-center">
                     <div className="absolute inset-0 rounded-full border-2 border-white/40 animate-[spinSlow_6s_linear_infinite]" />
                     <div className="absolute w-[68px] h-[68px] rounded-full border-2 border-white/25 animate-[spinSlow_4s_linear_infinite_reverse]" />
-                    <div className="w-[64px] h-[64px] rounded-full overflow-hidden/60 relative z-10">
+                    <div className="w-[64px] h-[64px] rounded-full  relative z-10">
                       <TextAvatar nickname={nickname} size={64} profileImage={profileImage} />
                     </div>
                   </div>
@@ -667,7 +668,7 @@ export default function HomePage() {
                       className="flex-shrink-0 text-center bg-transparent border-none p-0 cursor-pointer">
                       <div className="relative mx-auto w-14 h-14">
                         <div className="absolute inset-0 rounded-full bg- blur-[6px] opacity-50" />
-                        <div className="relative w-14 h-14 rounded-full overflow-hidden ring-[3px] ring-orange-200">
+                        <div className="relative w-14 h-14 rounded-full  ring-[3px] ring-orange-200">
                           <TextAvatar nickname={f.nickname} profileImage={f.profileImage} fill />
                         </div>
                         <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-green-400 border-2 border-white" />
@@ -677,7 +678,7 @@ export default function HomePage() {
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-[#a07060] mt-1.5 w-14 truncate font-semibold">{f.nickname}</p>
+                      <p className="text-[10px] text-[#a07060] mt-1.5 w-14 truncate font-semibold"><CosmeticName nickname={f.nickname} /></p>
                     </button>
                   );
                 })}

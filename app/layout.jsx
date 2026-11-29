@@ -30,6 +30,8 @@ import RoomInvitePopup from "@/components/RoomInvitePopup";
 import IncomingVideoCall from "@/components/IncomingVideoCall";
 
 import "./globals.css";
+import "./point-cosmetics.css";
+import { PointCosmeticsProvider } from "@/components/PointCosmetics";
 
 const geist = localFont({
   src: "./fonts/GeistVF.woff",
@@ -86,7 +88,7 @@ export default function RootLayout({ children }) {
             <RoomInvitePopup />
             <IncomingVideoCall />
 
-            <AppInstallProvider>{children}</AppInstallProvider>
+            <PointCosmeticsProvider><AppInstallProvider>{children}</AppInstallProvider></PointCosmeticsProvider>
             </HiddenFriendsProvider>
 
           </FontProvider>

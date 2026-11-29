@@ -15,6 +15,7 @@ import {
 } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { useRouter } from "next/navigation";
+import { CosmeticName, PublicProfileBackdrop } from "@/components/PointCosmetics";
 import TextAvatar from "@/components/TextAvatar";
 
 export default function FriendsPage() {
@@ -313,10 +314,10 @@ export default function FriendsPage() {
                   {filteredUsers.map((u) => (
                     <div key={u.uid} className="rounded-[20px] bg-white px-4 py-3.5 flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-full overflow-hidden ring-2 ring-sky-100 shrink-0">
+                        <div className="w-11 h-11 rounded-full  ring-2 ring-sky-100 shrink-0">
                           <TextAvatar nickname={u.nickname} fill profileImage={u.profileImage ?? null} />
                         </div>
-                        <p className="font-black text-slate-800 text-sm">{u.nickname}</p>
+                        <p className="font-black text-slate-800 text-sm"><CosmeticName nickname={u.nickname} /></p>
                       </div>
                       {isFriend(u.uid) ? (
                         <span className="px-3 py-1.5 rounded-full bg-sky-50 text-sky-500 text-xs font-black">친구 ✓</span>
@@ -345,7 +346,7 @@ export default function FriendsPage() {
                 {visibleRequests.map((r) => (
                   <div key={r.id} className="rounded-[20px] bg-white px-4 py-3.5 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-full overflow-hidden ring-2 ring-orange-200 shrink-0">
+                      <div className="w-11 h-11 rounded-full  ring-2 ring-orange-200 shrink-0">
                         <TextAvatar nickname={r.fromNickname || r.from} fill profileImage={null} />
                       </div>
                       <div>
@@ -374,11 +375,11 @@ export default function FriendsPage() {
                   const days = getDaysUntilBirthday(f.birthdate)!;
                   return (
                     <div key={f.uid} className="rounded-[20px] bg-yellow-50 border border-yellow-200 px-4 py-3.5 flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-full overflow-hidden ring-2 ring-yellow-300 shrink-0">
+                      <div className="w-11 h-11 rounded-full  ring-2 ring-yellow-300 shrink-0">
                         <TextAvatar nickname={f.nickname} fill profileImage={f.profileImage ?? null} />
                       </div>
                       <div className="flex-1">
-                        <p className="font-black text-slate-800 text-sm">{f.nickname}</p>
+                        <p className="font-black text-slate-800 text-sm"><CosmeticName nickname={f.nickname} /></p>
                         <p className="text-xs text-yellow-600 mt-0.5">
                           {days === 0 ? "🎉 오늘 생일이에요!" : `🎂 ${days}일 후 생일`}
                         </p>
@@ -407,7 +408,7 @@ export default function FriendsPage() {
                   <div key={f.uid} onClick={() => openProfile(f)} className={`${listCards.card} ${listCards.active} px-4 py-3.5 flex items-center justify-between cursor-pointer active:scale-[0.98] transition`}>
                     <div className="flex items-center gap-3">
                       <div className="relative">
-                        <div className="w-11 h-11 rounded-full overflow-hidden ring-2 ring-amber-400 shrink-0">
+                        <div className="w-11 h-11 rounded-full  ring-2 ring-amber-400 shrink-0">
                           <TextAvatar nickname={f.nickname} fill profileImage={f.profileImage ?? null} />
                         </div>
                         <span className="absolute -top-1 -right-1 w-4 h-4 flex items-center justify-center">
@@ -417,7 +418,7 @@ export default function FriendsPage() {
                         </span>
                       </div>
                       <div>
-                        <p className="font-black text-slate-800 text-sm">{f.nickname}</p>
+                        <p className="font-black text-slate-800 text-sm"><CosmeticName nickname={f.nickname} /></p>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className="text-[11px] tracking-tight">
                             {Array.from({ length: 5 }, (_, i) => i < intimacy ? "💙" : "🤍").join("")}
@@ -456,13 +457,13 @@ export default function FriendsPage() {
                   <div key={f.uid} onClick={() => openProfile(f)} className={`${listCards.card} relative px-4 py-3.5 flex items-center justify-between cursor-pointer active:scale-[0.98] transition`}>
                     <div className="flex items-center gap-3">
                       <div className="relative">
-                        <div className="w-11 h-11 rounded-full overflow-hidden ring-2 ring-orange-200 shrink-0">
+                        <div className="w-11 h-11 rounded-full  ring-2 ring-orange-200 shrink-0">
                           <TextAvatar nickname={f.nickname} fill profileImage={f.profileImage ?? null} />
                         </div>
                         <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-green-400 border-2 border-white" />
                       </div>
                       <div>
-                        <p className="font-black text-slate-800 text-sm">{f.nickname}</p>
+                        <p className="font-black text-slate-800 text-sm"><CosmeticName nickname={f.nickname} /></p>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className="text-[11px] tracking-tight">
                             {Array.from({ length: 5 }, (_, i) => i < intimacy ? "💙" : "🤍").join("")}
@@ -498,11 +499,12 @@ export default function FriendsPage() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* 커버 이미지 */}
-            <div className="relative h-44">
+            <div className="relative isolate h-44">
+              <PublicProfileBackdrop nickname={profileView.nickname} />
               {profileView.coverImage ? (
                 <img src={profileView.coverImage} alt="cover" className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full bg-yellow-200" />
+                <div className="w-full h-full bg-yellow-200/20" />
               )}
               {/* 닫기 버튼 */}
               <button
@@ -514,14 +516,14 @@ export default function FriendsPage() {
                 </svg>
               </button>
               {/* 프로필 이미지 */}
-              <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full overflow-hidden">
+              <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full">
                 <TextAvatar nickname={profileView.nickname} fill profileImage={profileView.profileImage} />
               </div>
             </div>
 
             {/* 정보 영역 */}
             <div className="pt-12 pb-6 px-6 text-center">
-              <div className="font-black text-slate-800 text-xl">{profileView.nickname}</div>
+              <div className="font-black text-slate-800 text-xl"><CosmeticName nickname={profileView.nickname} /></div>
               {profileView.statusMessage ? (
                 <div className="text-sm text-gray-400 mt-1">{profileView.statusMessage}</div>
               ) : (
@@ -601,7 +603,7 @@ export default function FriendsPage() {
               <div className="w-10 h-1 rounded-full bg-gray-200" />
             </div>
             <div className="px-5 py-3 flex items-center gap-3 border-b border-gray-50">
-              <div className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-orange-200 shrink-0">
+              <div className="w-10 h-10 rounded-full  ring-2 ring-orange-200 shrink-0">
                 <TextAvatar nickname={actionSheet.nickname} fill profileImage={actionSheet.profileImage ?? null} />
               </div>
               <p className="font-black text-slate-800">{actionSheet.nickname}</p>

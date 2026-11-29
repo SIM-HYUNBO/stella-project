@@ -1,5 +1,7 @@
 "use client";
 
+import TextAvatar from "@/components/TextAvatar";
+import { CosmeticName } from "@/components/PointCosmetics";
 import PhotoAlbum from "@/components/PhotoAlbum";
 import PendingPhotos, { PendingPhoto } from "@/components/PendingPhotos";
 import { preparePhotoAlbum } from "@/lib/photo-album";
@@ -356,17 +358,7 @@ function SwipeUserItem({
       >
         <div className="flex items-center gap-3">
           <div className="relative shrink-0">
-            {u.profileImage ? (
-              <img
-                src={u.profileImage}
-                alt={u.nickname}
-                className="w-11 h-11 rounded-full object-cover shadow"
-              />
-            ) : (
-              <div className="w-11 h-11 rounded-full bg-yellow-200 flex items-center justify-center text-sm font-bold text-white shadow">
-                {u.nickname[0]}
-              </div>
-            )}
+            <TextAvatar nickname={u.nickname} profileImage={u.profileImage} size={44} />
             <span
               className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white ${
                 isOnline ? "bg-green-400" : "bg-gray-300"
@@ -376,7 +368,7 @@ function SwipeUserItem({
 
           <div className="flex-1 min-w-0">
             <div className="font-semibold text-gray-800 truncate">
-              {u.nickname}
+              <CosmeticName nickname={u.nickname} />
             </div>
 
             <div className="text-xs text-gray-400 truncate">
@@ -1823,7 +1815,7 @@ export default function Chat() {
               <div className="min-w-0 max-w-[75%] [overflow-wrap:anywhere]">
                 {!isMine && (
                   <div className="flex items-center gap-1.5 mb-1 ml-1">
-                    <span className="text-xs text-gray-400">{m.from}</span>
+                    <span className="text-xs text-gray-400"><CosmeticName nickname={m.from} /></span>
                   </div>
                 )}
 
@@ -1841,7 +1833,7 @@ export default function Chat() {
                   </div>
                 )}
 
-                <BubbleEntrance effect={m.bubbleEffect} isMine={isMine} messageId={m.id}><div
+                <BubbleEntrance effect={m.bubbleEffect} isMine={isMine} messageId={m.id} nickname={m.from} bare={bareMessage}><div
                   className={`${bareMessage ? "p-0 text-gray-800" : "px-4 py-2.5 text-sm leading-relaxed font-medium"} ${bareMessage ? "" :
                     isMine
                       ? "text-slate-800 rounded-[1.4rem] rounded-br-md"

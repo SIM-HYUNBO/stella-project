@@ -1,5 +1,6 @@
 "use client";
 
+import { CosmeticName } from "@/components/PointCosmetics";
 import PhotoAlbum from "@/components/PhotoAlbum";
 import PendingPhotos, { PendingPhoto } from "@/components/PendingPhotos";
 import { preparePhotoAlbum } from "@/lib/photo-album";
@@ -1674,11 +1675,11 @@ export default function GroupChat() {
                   {!isMine &&
                     showUser && (
                       <div className="flex items-center gap-1.5 mb-1 ml-1">
-                        <span className="text-xs text-gray-400">{m.from}</span>
+                        <span className="text-xs text-gray-400"><CosmeticName nickname={m.from} /></span>
                       </div>
                     )}
 
-                  <BubbleEntrance effect={m.bubbleEffect} isMine={isMine} messageId={m.id}><div
+                  <BubbleEntrance effect={m.bubbleEffect} isMine={isMine} messageId={m.id} nickname={m.from} bare={bareMessage}><div
                     className={`${bareMessage ? "p-0 text-gray-800" : "px-4 py-2.5 text-sm leading-relaxed font-medium"} ${bareMessage ? "" :
                       isMine
                         ? "text-white rounded-[1.4rem] rounded-br-md"

@@ -58,6 +58,8 @@ export async function POST(req: NextRequest) {
       await Promise.all(claims.docs.map(d => d.ref.delete()));
     });
 
+    await safeDelete(() => db.recursiveDelete(db.doc(`pointWallets/${uid}`)));
+
     if (cleanupFailed) throw Error("일부 계정 정보를 정리하지 못했어. 다시 탈퇴를 눌러 줘.");
     // Do not report success while the authentication account still exists.
     await admin.auth().deleteUser(uid);

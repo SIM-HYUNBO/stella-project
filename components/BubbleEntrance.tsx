@@ -1,10 +1,16 @@
 "use client";
 
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, ReactElement, cloneElement, isValidElement, useEffect, useRef, useState } from "react";
 import { bubbleEffect } from "@/lib/bubble-effects";
+import { usePointCosmetics } from "./PointCosmetics";
 import styles from "./BubbleEntrance.module.css";
 
-export default function BubbleEntrance({ effect, isMine, messageId, children }: { effect?: string; isMine: boolean; messageId: string; children: ReactNode }) {
+export default function BubbleEntrance({ effect, isMine, messageId, children, nickname = "", bare = false }: { nickname?: string; bare?: boolean; effect?: string; isMine: boolean; messageId: string; children: ReactNode }) {
+  const cosmetics = usePointCosmetics(nickname);
+  const texture = !bare && cosmetics.bubble;
+  const textureStyle = texture === "bubble-glass" ? { background: "linear-gradient(145deg,#ffffffd9,#d6effbaa)", color: "#334155", boxShadow: "inset 0 2px 0 #fff,0 4px 16px #7193b022", border: "1px solid #ffffffed" } : texture === "bubble-cloud" ? { background: "linear-gradient(#fff,#f1f8ff)", color: "#334155", boxShadow: "inset 0 -4px 7px #deedf766,0 4px 13px #7c9bb226" } : texture === "bubble-pudding" ? { background: "linear-gradient(165deg,#fff4c4,#ffe299)", color: "#705533", boxShadow: "inset 0 2px 0 #fff8de,0 4px 13px #d6b46425" } : null;
+  const child = children as ReactElement<{ style?: React.CSSProperties }>;
+  const content = textureStyle && isValidElement(child) ? cloneElement(child, { style: { ...child.props.style, ...textureStyle } }) : children;
   const selected = bubbleEffect(effect);
   const container = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<"waiting" | "playing" | "done">("waiting");
@@ -20,9 +26,9 @@ export default function BubbleEntrance({ effect, isMine, messageId, children }: 
     observer.observe(container.current);
     return () => observer.disconnect();
   }, [selected, messageId]);
-  if (selected === "none") return <>{children}</>;
+  if (selected === "none") return <>{content}</>;
   return <div ref={container} className={`${styles.entrance} ${isMine ? styles.own : ""} ${phase === "waiting" ? styles.waiting : phase === "playing" ? styles[selected] : ""}`}
     onAnimationEnd={event => { if (event.target === event.currentTarget) setPhase("done"); }}>
-    {children}
+    {content}
   </div>;
 }

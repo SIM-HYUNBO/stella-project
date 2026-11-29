@@ -65,6 +65,7 @@ export default function UpgradePage() {
               <p className="mb-7 text-xs leading-relaxed text-slate-400">무료 체험 종료 후 월 {plan.price}원</p>
               <ul className="mb-7 space-y-3 border-t border-white/10 pt-5 text-sm text-slate-200">
                 <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>일반 AI 이용</li>
+                <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>매월 {plan.premium ? "200" : "10"}P 지급</li>
                 {plan.premium && <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>학습용 AI 이용</li>}
                 {plan.premium && <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>새 기능 미리보기</li>}
               </ul>
@@ -87,6 +88,7 @@ export default function UpgradePage() {
               </tr>
             </thead>
             <tbody>
+              <tr className="border-b border-white/5"><th scope="row" className="px-5 py-5 text-left font-normal text-slate-300 sm:px-7">매월 P 지급</th><td className="px-2 py-5 text-center text-sky-200">10P</td><td className="px-2 py-5 text-center text-sky-200">200P</td></tr>
               <tr className="border-b border-white/5">
                 <th scope="row" className="px-5 py-5 text-left font-normal text-slate-300 sm:px-7">일반 AI</th>
                 <td className="px-2 py-5 text-center text-sky-200">포함</td>
