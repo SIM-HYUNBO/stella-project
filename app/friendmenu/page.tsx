@@ -214,7 +214,7 @@ export default function FriendsPage() {
       nickname: data.nickname || friend.nickname,
       profileImage: data.profileImage || friend.profileImage || null,
       coverImage: data.coverImage || null,
-      statusMessage: data.statusMessage || "",
+      statusMessage: data.status || data.statusMessage || "",
       phone: data.phone || "",
     });
   };
@@ -402,12 +402,10 @@ export default function FriendsPage() {
               </p>
               <div className="space-y-2">
                 {favorites.map((f) => {
-                  const days = getFriendDays(f.friendSince);
-                  const intimacy = getIntimacy(days);
                   return (
                   <div key={f.uid} onClick={() => openProfile(f)} className={`${listCards.card} ${listCards.active} px-4 py-3.5 flex items-center justify-between cursor-pointer active:scale-[0.98] transition`}>
-                    <div className="flex items-center gap-3">
-                      <div className="relative">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="relative shrink-0">
                         <div className="w-11 h-11 rounded-full  ring-2 ring-amber-400 shrink-0">
                           <TextAvatar nickname={f.nickname} fill profileImage={f.profileImage ?? null} />
                         </div>
@@ -417,16 +415,9 @@ export default function FriendsPage() {
                           </svg>
                         </span>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-black text-slate-800 text-sm"><CosmeticName nickname={f.nickname} /></p>
-                        <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-[11px] tracking-tight">
-                            {Array.from({ length: 5 }, (_, i) => i < intimacy ? "💙" : "🤍").join("")}
-                          </span>
-                          {days !== null && (
-                            <span className="text-[10px] text-gray-400">친구된 지 {days}일</span>
-                          )}
-                        </div>
+                        <p className="text-xs text-gray-400 mt-0.5 line-clamp-1 break-all">{f.status || f.statusMessage || "상태 메시지 없음"}</p>
                         {mutedDocs[f.uid] && <span className="text-[10px] text-sky-600 bg-sky-50 rounded-full px-2 py-0.5">🔕 알림 꺼짐</span>}
                       </div>
                     </div>
@@ -451,27 +442,18 @@ export default function FriendsPage() {
               <p className="font-black text-slate-800 text-base mb-3 px-1">내 친구 👫 <span className="text-sky-600">{visibleFriends.length}</span></p>
               <div className="space-y-2">
                 {visibleFriends.map((f) => {
-                  const days = getFriendDays(f.friendSince);
-                  const intimacy = getIntimacy(days);
                   return (
                   <div key={f.uid} onClick={() => openProfile(f)} className={`${listCards.card} relative px-4 py-3.5 flex items-center justify-between cursor-pointer active:scale-[0.98] transition`}>
-                    <div className="flex items-center gap-3">
-                      <div className="relative">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="relative shrink-0">
                         <div className="w-11 h-11 rounded-full  ring-2 ring-orange-200 shrink-0">
                           <TextAvatar nickname={f.nickname} fill profileImage={f.profileImage ?? null} />
                         </div>
                         <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-green-400 border-2 border-white" />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-black text-slate-800 text-sm"><CosmeticName nickname={f.nickname} /></p>
-                        <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-[11px] tracking-tight">
-                            {Array.from({ length: 5 }, (_, i) => i < intimacy ? "💙" : "🤍").join("")}
-                          </span>
-                          {days !== null && (
-                            <span className="text-[10px] text-gray-400">친구된 지 {days}일</span>
-                          )}
-                        </div>
+                        <p className="text-xs text-gray-400 mt-0.5 line-clamp-1 break-all">{f.status || f.statusMessage || "상태 메시지 없음"}</p>
                         {mutedDocs[f.uid] && <span className="text-[10px] text-sky-600 bg-sky-50 rounded-full px-2 py-0.5">🔕 알림 꺼짐</span>}
                       </div>
                     </div>
@@ -607,6 +589,10 @@ export default function FriendsPage() {
                 <TextAvatar nickname={actionSheet.nickname} fill profileImage={actionSheet.profileImage ?? null} />
               </div>
               <p className="font-black text-slate-800">{actionSheet.nickname}</p>
+              <div className="mt-2 flex items-center justify-center gap-2 text-xs text-gray-400">
+                <span aria-label="친밀도">{Array.from({ length: 5 }, (_, i) => i < getIntimacy(getFriendDays(actionSheet.friendSince)) ? "💙" : "🤍").join("")}</span>
+                {getFriendDays(actionSheet.friendSince) !== null && <span>친구된 지 {getFriendDays(actionSheet.friendSince)}일</span>}
+              </div>
             </div>
             <div className="mt-1">
               <button onClick={() => { toggleFavorite(actionSheet); setActionSheet(null); }}
