@@ -1,6 +1,6 @@
 const { test } = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), ts = require('typescript');
-function moduleAt(file, require, extra = {}) { const exports = {}; vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText, { exports, require, Buffer, TextEncoder, Date, AbortSignal, process: { env: { POINTS_SIGNING_SECRET: 'unit-test-signing-key', GROQ_API_KEY: 'unit-test-provider-key' } }, ...extra }); return exports; }
+function moduleAt(file, require, extra = {}) { const exports = {}; vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText, { exports, require, Buffer, TextEncoder, Date, AbortSignal, process: { env: { POINTS_SIGNING_SECRET: 'unit-test-signing-key', OPENAI_API_KEY: 'unit-test-provider-key' } }, ...extra }); return exports; }
 const catalog = moduleAt('lib/point-shop.ts'), membership = moduleAt('lib/membership.ts'), art = moduleAt('lib/ai-profile-art.ts');
 class ApiError extends Error { constructor(status, message) { super(message); this.status = status; } }
 function setup(providerFails = false) {
@@ -11,6 +11,9 @@ function setup(providerFails = false) {
   let queue = Promise.resolve();
   const db = { collection: col, runTransaction(fn) { const running = queue.then(async () => { const writes = []; const tx = { get: async reference => snap(reference.path), set(reference, data) { writes.push(() => storage.set(reference.path, copy(data))); }, update(reference, data) { writes.push(() => storage.set(reference.path, { ...storage.get(reference.path), ...copy(data) })); } }; const result = await fn(tx); writes.forEach(write => write()); return result; }); queue = running.catch(() => {}); return running; } };
   const shared = { '@/lib/api-user': { ApiError, apiUser: async () => ({ db, uid: 'user1' }), apiRateLimit: async () => {} }, '@/lib/membership': membership, '@/lib/point-shop': catalog, '@/lib/ai-profile-art': art };
+  const fakeImage = 'data:image/jpeg;base64,' + Buffer.from([255,216,255,...Array(40).fill(0)]).toString('base64');
+  const generator = moduleAt('lib/profile-image-generation.ts', require, { fetch: async () => ({ ok: !providerFails, status: providerFails ? 429 : 200, json: async () => providerFails ? { error: { code: 'credit_balance_exhausted' } } : { data: [{ b64_json: fakeImage.split(',')[1] }] } }) });
+  shared['@/lib/profile-image-generation'] = generator;
   const server = moduleAt('lib/points-server.ts', name => shared[name] || require(name));
   shared['@/lib/points-server'] = server;
   const route = moduleAt('app/api/points/route.ts', name => name === 'next/server' ? { NextResponse: { json: (body, options) => ({ body, status: options?.status || 200 }) } } : shared[name], { fetch: async () => ({ ok: !providerFails, json: async () => ({ choices: [{ message: { content: JSON.stringify({ animal: 'cat', color: '#bbaaff', accent: '#ffcc66', background: '#fff4dd', accessory: 'crown' }) } }] }) }) });
@@ -54,13 +57,13 @@ test('tampered signed wallet cannot create credit', async () => {
 });
 test('AI profile generation costs 20P once per request, applying is free, failure refunds once', async () => {
   const api = setup(), body = { action: 'generate', requestId: 'test-request-12345678', prompt: 'purple cat' };
-  const image = await api.post(body); assert.equal(image.status, 200); assert.match(image.body.image, /^data:image\/svg\+xml/);
+  const image = await api.post(body); assert.equal(image.status, 200); assert.match(image.body.image, /^data:image\/jpeg;base64,/);
   assert.equal((await api.post(body)).status, 200);
   assert.equal((await api.get()).body.balance, 80);
   assert.equal((await api.post({ action: 'apply-ai', requestId: body.requestId })).status, 200);
   assert.equal((await api.get()).body.balance, 80);
-  assert.ok(api.storage.get('users/user1').profileImage.startsWith('data:image/svg+xml'));
-  const failed = setup(true); assert.equal((await failed.post(body)).status, 502);
+  assert.ok(api.storage.get('users/user1').profileImage.startsWith('data:image/jpeg;base64,'));
+  const failed = setup(true); assert.equal((await failed.post(body)).status, 503);
   assert.equal((await failed.get()).body.balance, 100);
   assert.equal((await failed.post(body)).status, 410);
   assert.equal((await failed.get()).body.balance, 100);
@@ -84,4 +87,20 @@ test('expired memberships do not receive monthly points and active premium credi
   api.storage.set('memberships/user1', { plan: 'premium', expiresAt: Date.now() + 86400000 });
   await Promise.all([api.get(), api.get(), api.get()]);
   assert.equal((await api.get()).body.balance, 300);
+});
+test('longer image requests are not refunded at the old SVG-generation timeout', async () => {
+  const api = setup(), requestId = 'long-image-test-1234';
+  await api.post({ action: 'generate', requestId, prompt: 'duck' });
+  api.storage.set(`pointWallets/user1/orders/${requestId}`, api.packPointOrder('user1', requestId, { status: 'pending', createdAt: Date.now() - 120000, expiresAt: Date.now() + 120000, charged: 20 }));
+  assert.equal((await api.get()).body.balance, 80);
+  assert.equal(api.storage.get(`pointWallets/user1/orders/${requestId}`).status, 'pending');
+});
+test('previously purchased SVG profiles remain readable and applicable without another charge', async () => {
+  const api = setup(), requestId = 'legacy-profile-12345';
+  await api.get();
+  api.storage.set(`pointWallets/user1/orders/${requestId}`, api.packPointOrder('user1', requestId, { status: 'done', createdAt: 1, charged: 20, design: { animal: 'cat', color: '#bbaaff' } }));
+  const gallery = (await api.get()).body.generated;
+  assert.match(gallery[0].image, /^data:image\/svg\+xml/);
+  assert.equal((await api.post({ action: 'apply-ai', requestId })).status, 200);
+  assert.equal((await api.get()).body.balance, 100);
 });

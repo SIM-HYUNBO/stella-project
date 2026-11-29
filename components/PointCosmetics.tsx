@@ -12,7 +12,7 @@ export function PointCosmeticsProvider({ children }: { children: ReactNode }) {
   const [values, setValues] = useState<Record<string, CosmeticSelection>>({});
   const [ready, setReady] = useState(false);
   const register = useCallback((name: string) => { if (name) setNames(old => old.includes(name) ? old : [...old, name]); }, []);
-  useEffect(() => onAuthStateChanged(auth, user => { setReady(!!user); if (user) void apiFetch("/api/points").catch(() => {}); else setValues({}); }), []);
+  useEffect(() => onAuthStateChanged(auth, user => { setReady(!!user); if (user) void apiFetch("/api/points?walletOnly=1").catch(() => {}); else setValues({}); }), []);
   useEffect(() => {
     if (!ready || !names.length) return;
     const stops: (() => void)[] = [];

@@ -1,4 +1,7 @@
 export type ProfileArt = { animal: "duck" | "cat" | "rabbit" | "bear"; color: string; accent: string; background: string; accessory: "crown" | "glasses" | "none" };
+export function storedProfileImage(order: { image?: string; design?: unknown } | null) {
+  return order?.image && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(order.image) ? order.image : profileArtUri(order?.design);
+}
 const hex = (v: unknown, fallback: string) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : fallback;
 export function normalizeProfileArt(input: unknown): ProfileArt {
   const v = input && typeof input === "object" ? input as Record<string, unknown> : {};

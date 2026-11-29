@@ -9,6 +9,7 @@ import { auth, db } from "@/app/firebase";
 import { apiFetch } from "@/lib/api-fetch";
 import { AI_PROFILE_PRICE, POINT_ITEMS, CosmeticKind, CosmeticSelection, PointWallet } from "@/lib/point-shop";
 import { DuckBadge, ProfileBackdrop } from "@/components/PointCosmetics";
+import PointPaymentAnimation from "@/components/PointPaymentAnimation";
 import PointWalletCard from "@/components/PointWalletCard";
 import styles from "./shop.module.css";
 
@@ -48,6 +49,7 @@ export default function PointsPage() {
   }), []);
   const act = async (body: Record<string, unknown>) => {
     if (lock.current) return;
+    const startedAt = performance.now();
     lock.current = true; setBusy(true); setError(""); setNotice("");
     try {
       const response = await apiFetch("/api/points", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -56,7 +58,10 @@ export default function PointsPage() {
       if (body.action === "generate") { setArt(data); requestId.current = null; await load(); setNotice("AI가 분위기에 맞춰 일러스트를 만들었어. 마음에 들면 적용해 봐!"); }
       else { setWallet(data); setPreview(data.equipped); if (body.action === "apply-ai" && art) { setPhoto(art.image); setNotice("프로필 사진을 바꿨어!"); } else setNotice(body.action === "buy" ? "구매하고 적용했어! 다시 적용할 때는 무료야." : "꾸미기를 바꿨어!"); }
     } catch(e) { setError((e as Error).message || "처리하지 못했어."); if (body.action === "generate") await load().catch(() => {}); }
-    finally { lock.current = false; setBusy(false); setConfirm(null); }
+    finally {
+      if (body.action === "buy" || body.action === "generate") await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1600 - (performance.now() - startedAt))));
+      lock.current = false; setBusy(false); setConfirm(null);
+    }
   };
   const equipped = (kind: CosmeticKind, id: string) => setPreview(previous => ({ ...previous, [kind]: id }));
   return <main className={styles.page}>
@@ -70,15 +75,15 @@ export default function PointsPage() {
       {history && <section className={styles.history}><h2>P 사용 내역</h2>{wallet?.history.map((entry, i) => <div key={i}><span>{entry.label}<small>{new Date(entry.at).toLocaleDateString("ko-KR")}</small></span><b className={entry.amount > 0 ? styles.credit : ""}>{entry.amount > 0 ? "+" : ""}{entry.amount}P</b></div>)}</section>}
       <section className={styles.preview} aria-label="꾸미기 미리보기"><ProfileBackdrop value={preview.background} /><span className={styles.eyebrow}>PREVIEW</span><div className="points-avatar" data-frame={preview.frame} style={{ width: 92, height: 92 }}><img src={photo} alt="프로필 미리보기" className={styles.avatar} /><DuckBadge outfit={preview.duck} /></div><strong className="points-name" data-effect={preview.nickname}>{nickname}</strong><span className={styles.bubble} data-texture={preview.bubble}>오늘도, 나답게 🦆</span><small>선택한 상품은 여기서 먼저 볼 수 있어.</small></section>
       <nav className={styles.tabs} aria-label="상점 분류">{TABS.map(t => <button type="button" key={t.id} onClick={() => { setTab(t.id); if (wallet) setPreview(wallet.equipped); }} aria-pressed={tab === t.id}>{t.name}</button>)}</nav>
-      {tab === "ai" ? <section className={styles.ai}><span className={styles.aiIcon}><Sparkles size={25} /></span><h2>내 분위기를 그리는 AI</h2><p>원하는 동물·색·소품을 적어 봐.<br/>AI가 조합한 오리·고양이·토끼·곰 일러스트로 만들어 줘.</p><label htmlFor="profile-prompt" className="sr-only">프로필 분위기</label><textarea id="profile-prompt" maxLength={300} value={prompt} disabled={busy} onChange={e => setPrompt(e.target.value)} placeholder="예: 왕관을 쓴 연보라 고양이, 포근한 노란 배경" /><div className={styles.aiFoot}><span>생성 1회 <b>{AI_PROFILE_PRICE}P</b> · 실패하면 자동 환불</span><button type="button" disabled={busy || !wallet || wallet.balance < AI_PROFILE_PRICE || !prompt.trim()} onClick={() => setConfirm("ai")}>{busy ? "처리 중…" : "프로필 만들기"}<Sparkles size={15} /></button></div><p className={styles.fine}>사진 합성 대신 동물·색상·소품을 조합하는 AI 일러스트야.</p>
-        {art && <div className={styles.art}><img src={art.image} alt="AI가 만든 프로필" /><button type="button" disabled={busy} onClick={() => void act({ action: "apply-ai", requestId: art.requestId })}>프로필로 적용 · 무료</button><a href={art.image} download="wagie-profile.svg">이미지 저장</a></div>}
+      {tab === "ai" ? <section className={styles.ai}><span className={styles.aiIcon}><Sparkles size={25} /></span><h2>내 분위기를 그리는 AI</h2><p>원하는 주인공·색감·분위기를 적어 봐.<br/>이미지 생성 AI가 프로필 사진을 직접 그려 줘.</p><label htmlFor="profile-prompt" className="sr-only">프로필 분위기</label><textarea id="profile-prompt" maxLength={300} value={prompt} disabled={busy} onChange={e => setPrompt(e.target.value)} placeholder="예: 왕관을 쓴 연보라 고양이, 포근한 노란 배경" /><div className={styles.aiFoot}><span>생성 1회 <b>{AI_PROFILE_PRICE}P</b> · 실패하면 자동 환불</span><button type="button" disabled={busy || !wallet || wallet.balance < AI_PROFILE_PRICE || !prompt.trim()} onClick={() => setConfirm("ai")}>{busy ? "처리 중…" : "프로필 만들기"}<Sparkles size={15} /></button></div><p className={styles.fine}>실제 이미지 생성에는 1~2분 정도 걸릴 수 있어. 완성 후 프로필에 적용할 수 있어.</p>
+        {art && <div className={styles.art}><img src={art.image} alt="AI가 만든 프로필" /><button type="button" disabled={busy} onClick={() => void act({ action: "apply-ai", requestId: art.requestId })}>프로필로 적용 · 무료</button><a href={art.image} download={art.image.startsWith("data:image/svg") ? "wagie-profile.svg" : "wagie-profile.jpg"}>이미지 저장</a></div>}
         {gallery.length > 0 && <div className={styles.gallery}><h3>내가 만든 프로필</h3>{gallery.map(g => <button type="button" key={g.requestId} onClick={() => setArt(g)}><img src={g.image} alt="이전 AI 프로필 선택" /></button>)}</div>}
       </section> : <><div className={styles.sectionHeading}><span>한 번 구매하면 계속 사용 가능</span><button type="button" disabled={busy || !wallet} onClick={() => void act({ action: "equip", itemId: "none", kind: tab })}>기본으로 되돌리기 · 무료</button></div><section className={styles.items}>{POINT_ITEMS.filter(i => i.kind === tab).map(item => {
         const owned = wallet?.owned.includes(item.id), active = wallet?.equipped[item.kind] === item.id;
         return <article key={item.id} className={styles.item}><button type="button" className={styles.sample} onClick={() => equipped(item.kind, item.id)} aria-label={`${item.name} 미리보기`}><ItemSample item={item} /></button><h2>{item.name}</h2><p>{item.detail}</p><div className={styles.itemFoot}><b>{item.price}P{owned && <small className="block text-[9px] font-normal text-slate-400 mt-1">보유 중 · 재적용 무료</small>}</b><button type="button" disabled={busy || !wallet || active || (!owned && wallet.balance < item.price)} onClick={() => owned ? void act({ action: "equip", itemId: item.id }) : setConfirm(item)}>{active ? <><Check size={13} />사용 중</> : owned ? "적용" : "구매"}</button></div></article>;
       })}</section></>}
     </div>
-    {confirm && <div className={styles.overlay}><section role="dialog" aria-modal="true" aria-label="P 사용 확인" className={styles.confirm} onKeyDown={e => { if (e.key === "Escape" && !busy) setConfirm(null); }}><button type="button" disabled={busy} aria-label="닫기" onClick={() => setConfirm(null)} className={styles.close}><X size={20} /></button><Coins size={30} /><h2>{confirm === "ai" ? "AI 프로필을 만들까?" : `${confirm.name} 구매할까?`}</h2><p><b>{confirm === "ai" ? AI_PROFILE_PRICE : confirm.price}P</b>가 차감돼.</p><small>현재 {wallet?.balance}P → 사용 후 {(wallet?.balance || 0) - (confirm === "ai" ? AI_PROFILE_PRICE : confirm.price)}P</small><div><button type="button" disabled={busy} onClick={() => setConfirm(null)}>취소</button><button autoFocus type="button" disabled={busy} onClick={() => { if (confirm === "ai") { if (!requestId.current) requestId.current = crypto.randomUUID(); void act({ action: "generate", requestId: requestId.current, prompt }); } else void act({ action: "buy", itemId: confirm.id }); }}>{busy ? "처리 중…" : "확인"}</button></div></section></div>}
+    {confirm && <div className={styles.overlay}><section role="dialog" aria-modal="true" aria-label="P 사용 확인" className={styles.confirm} onKeyDown={e => { if (e.key === "Escape" && !busy) setConfirm(null); }}><button type="button" disabled={busy} aria-label="닫기" onClick={() => setConfirm(null)} className={styles.close}><X size={20} /></button><Coins size={30} /><h2>{busy ? "잠시만 기다려 줘" : confirm === "ai" ? "AI 프로필을 만들까?" : `${confirm.name} 구매할까?`}</h2><p><b>{confirm === "ai" ? AI_PROFILE_PRICE : confirm.price}P</b>{busy ? " 사용 요청을 처리 중이야." : "가 차감돼."}</p>{!busy && <small>현재 {wallet?.balance}P → 사용 후 {(wallet?.balance || 0) - (confirm === "ai" ? AI_PROFILE_PRICE : confirm.price)}P</small>}{busy && <PointPaymentAnimation generating={confirm === "ai"} />}{!busy && <div><button type="button" disabled={busy} onClick={() => setConfirm(null)}>취소</button><button autoFocus type="button" disabled={busy} onClick={() => { if (confirm === "ai") { if (!requestId.current) requestId.current = crypto.randomUUID(); void act({ action: "generate", requestId: requestId.current, prompt }); } else void act({ action: "buy", itemId: confirm.id }); }}>{busy ? "처리 중…" : "확인"}</button></div>}</section></div>}
   </main>;
 }
 

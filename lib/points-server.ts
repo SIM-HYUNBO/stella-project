@@ -11,7 +11,7 @@ function secret() {
 }
 function signature(uid: string, state: string) { return createHmac("sha256", secret()).update(`wagie-points-v1:${uid}:${state}`).digest("hex"); }
 export function packWallet(uid: string, wallet: PointWallet) { const state = JSON.stringify(wallet); return { state, signature: signature(uid, state) }; }
-type PointOrder = { status: "pending" | "done" | "failed"; createdAt: number; charged: number; design?: unknown };
+type PointOrder = { status: "pending" | "done" | "failed"; createdAt: number; charged: number; design?: unknown; image?: string; model?: string; expiresAt?: number };
 export function packPointOrder(uid: string, id: string, order: PointOrder) {
   const state = JSON.stringify(order);
   return { state, signature: signature(`${uid}:order:${id}`, state), status: order.status, createdAt: order.createdAt };
