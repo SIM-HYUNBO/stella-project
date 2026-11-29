@@ -31,6 +31,7 @@ export default function PointsPage() {
   const [showGift, setShowGift] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
   const [walletColorDraft, setWalletColorDraft] = useState("navy");
+  const [adminAdjustment, setAdminAdjustment] = useState<{ authorized: boolean; applied?: boolean } | null>(null);
   const [history, setHistory] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [art, setArt] = useState<{ image: string; requestId: string } | null>(null);
@@ -45,12 +46,16 @@ export default function PointsPage() {
     setWallet(data); setWalletColorDraft(data.walletColor || "navy"); setPreview(data.equipped); setGallery(data.generated || []);
   };
   useEffect(() => onAuthStateChanged(auth, async user => {
-    if (!user) { setShowGift(false); setWallet(null); setError("로그인 후 P 지갑을 열어 줘."); return; }
+    if (!user) { setAdminAdjustment(null); setShowGift(false); setWallet(null); setError("로그인 후 P 지갑을 열어 줘."); return; }
     try {
-      setError(""); await load();
+      setError("");
+      const adminStatus = await apiFetch("/api/points/admin-adjustment").then(r => r.ok ? r.json() : null).catch(() => null);
+      if (auth.currentUser?.uid !== user.uid) return;
+      setAdminAdjustment(adminStatus);
       const profile = await getDoc(doc(db, "users", user.uid));
       if (auth.currentUser?.uid !== user.uid) return;
       setNickname(profile.data()?.nickname || "나"); setPhoto(profile.data()?.profileImage || "/wag.png");
+      await load();
     } catch(e) { setError((e as Error).message); }
   }), []);
   const act = async (body: Record<string, unknown>) => {
@@ -69,6 +74,19 @@ export default function PointsPage() {
       lock.current = false; setBusy(false); setConfirm(null);
     }
   };
+  const adjustAdminBalance = async () => {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await apiFetch("/api/points/admin-adjustment", { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error || "잔액을 조정하지 못했어.");
+      setAdminAdjustment({ authorized: true, applied: true });
+      setNotice(result.alreadyApplied ? "이미 적용한 조정이야. 추가 지급은 하지 않았어." : "P 잔액을 1,000P로 맞췄어!");
+      await load();
+    } catch (error) { setError((error as Error).message); }
+    finally { lock.current = false; setBusy(false); }
+  };
   const equipped = (kind: CosmeticKind, id: string) => setPreview(previous => ({ ...previous, [kind]: id }));
   return <main className={styles.page}>
     <header className={styles.header}><Link href="/home" aria-label="홈으로 돌아가기"><ArrowLeft size={21} /></Link><span>WAGIE <b>P</b></span><button type="button" aria-label="P 사용 내역" onClick={() => setHistory(v => !v)}><History size={20} /></button></header>
@@ -78,6 +96,7 @@ export default function PointsPage() {
       {showPalette && <section className={styles.palette}><div><h2>나만의 지갑 색</h2><small>색상 변경은 무료야.</small></div><div role="radiogroup" aria-label="지갑 색상 팔레트" className={styles.swatches}>{WALLET_COLORS.map(c => <button type="button" role="radio" aria-checked={walletColorDraft === c.id} aria-label={c.name} title={c.name} key={c.id} onClick={() => setWalletColorDraft(c.id)} style={{ background: `linear-gradient(135deg,${c.top},${c.bottom})`, color: c.ink }}>{walletColorDraft === c.id && <Check size={17} />}</button>)}</div><footer><span>{WALLET_COLORS.find(c => c.id === walletColorDraft)?.name}</span><button type="button" disabled={busy || !wallet || (wallet.walletColor || "navy") === walletColorDraft} onClick={() => void act({ action: "wallet-color", color: walletColorDraft })}>{busy ? "저장 중…" : "색상 저장 · 무료"}</button></footer></section>}
       <div className={styles.allowance}><span>라이트 <b>매월 10P</b></span><span>프리미엄 <b>매월 200P</b></span><Link href="/upgrade">멤버십 보기 →</Link></div>
       <p className={styles.fine}>활성 멤버십은 한국 시간 매월 첫 접속 시 지급돼. 무료 체험은 제외되며, 같은 달 라이트에서 프리미엄으로 바꾸면 차액 190P를 더 받아.</p>
+      {nickname === "Stella" && adminAdjustment && <section className={styles.palette} aria-label="관리자 일회성 잔액 조정"><h2>관리자 잔액 조정</h2>{adminAdjustment.authorized ? <><p className={styles.fine}>현재 잔액을 1,000P로 맞춰. 한 번만 적용되며 기존 구매 내역은 유지돼.</p><button type="button" disabled={busy || adminAdjustment.applied} onClick={() => void adjustAdminBalance()}>{adminAdjustment.applied ? "1회 조정 완료" : busy ? "처리 중…" : "잔액을 1,000P로 맞추기"}</button></> : <><p className={styles.fine}>Vercel 환경변수 ADMIN_UIDS에 내 UID를 등록하고 재배포하면 사용할 수 있어. 기존 값이 있으면 쉼표로 구분해서 추가해 줘.</p><button type="button" onClick={() => { const uid = auth.currentUser?.uid; if (uid) void navigator.clipboard.writeText(uid).then(() => setNotice("관리자 등록용 UID를 복사했어."), () => setError("UID 복사에 실패했어. Firebase Authentication에서 내 UID를 확인해 줘.")); }}>내 UID 복사</button></>}</section>}
       {error && <p className={styles.error} role="alert">{error}{!wallet && <button type="button" onClick={() => void load().catch(e => setError(e.message))}>다시 불러오기</button>}</p>}
       {notice && <p className={styles.notice} role="status">{notice}</p>}
       {history && <section className={styles.history}><h2>P 사용 내역</h2>{wallet?.history.map((entry, i) => <div key={i}><span>{entry.label}<small>{new Date(entry.at).toLocaleDateString("ko-KR")}</small></span><b className={entry.amount > 0 ? styles.credit : ""}>{entry.amount > 0 ? "+" : ""}{entry.amount}P</b></div>)}</section>}
