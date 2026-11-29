@@ -13,6 +13,7 @@ import { WALLET_COLORS } from "@/lib/wallet-colors";
 import PointGiftDialog from "@/components/PointGiftDialog";
 import PointPaymentAnimation from "@/components/PointPaymentAnimation";
 import PointWalletCard from "@/components/PointWalletCard";
+import { EXTRA_BUBBLE_TEXTURES } from "@/lib/bubble-textures";
 import styles from "./shop.module.css";
 
 const TABS = [{ id: "ai", name: "AI 프로필" }, { id: "frame", name: "액자" }, { id: "bubble", name: "말풍선" }, { id: "nickname", name: "닉네임" }, { id: "duck", name: "오리 의상" }, { id: "background", name: "배경" }];
@@ -80,7 +81,7 @@ export default function PointsPage() {
       {error && <p className={styles.error} role="alert">{error}{!wallet && <button type="button" onClick={() => void load().catch(e => setError(e.message))}>다시 불러오기</button>}</p>}
       {notice && <p className={styles.notice} role="status">{notice}</p>}
       {history && <section className={styles.history}><h2>P 사용 내역</h2>{wallet?.history.map((entry, i) => <div key={i}><span>{entry.label}<small>{new Date(entry.at).toLocaleDateString("ko-KR")}</small></span><b className={entry.amount > 0 ? styles.credit : ""}>{entry.amount > 0 ? "+" : ""}{entry.amount}P</b></div>)}</section>}
-      <section className={styles.preview} aria-label="꾸미기 미리보기"><ProfileBackdrop value={preview.background} /><span className={styles.eyebrow}>PREVIEW</span><div className="points-avatar" data-frame={preview.frame} style={{ width: 92, height: 92 }}><img src={photo} alt="프로필 미리보기" className={styles.avatar} /><DuckBadge outfit={preview.duck} /></div><strong className="points-name" data-effect={preview.nickname}>{nickname}</strong><span className={styles.bubble} data-texture={preview.bubble}>오늘도, 나답게 🦆</span><small>선택한 상품은 여기서 먼저 볼 수 있어.</small></section>
+      <section className={styles.preview} aria-label="꾸미기 미리보기"><ProfileBackdrop value={preview.background} /><span className={styles.eyebrow}>PREVIEW</span><div className="points-avatar" data-frame={preview.frame} style={{ width: 92, height: 92 }}><img src={photo} alt="프로필 미리보기" className={styles.avatar} /><DuckBadge outfit={preview.duck} /></div><strong className="points-name" data-effect={preview.nickname}>{nickname}</strong><span className={styles.bubble} data-texture={preview.bubble} style={EXTRA_BUBBLE_TEXTURES[preview.bubble || ""]}>오늘도, 나답게 🦆</span><small>선택한 상품은 여기서 먼저 볼 수 있어.</small></section>
       <nav className={styles.tabs} aria-label="상점 분류">{TABS.map(t => <button type="button" key={t.id} onClick={() => { setTab(t.id); if (wallet) setPreview(wallet.equipped); }} aria-pressed={tab === t.id}>{t.name}</button>)}</nav>
       {tab === "ai" ? <section className={styles.ai}><span className={styles.aiIcon}><Sparkles size={25} /></span><h2>내 분위기를 그리는 AI</h2><p>원하는 주인공·색감·분위기를 적어 봐.<br/>이미지 생성 AI가 프로필 사진을 직접 그려 줘.</p><label htmlFor="profile-prompt" className="sr-only">프로필 분위기</label><textarea id="profile-prompt" maxLength={300} value={prompt} disabled={busy} onChange={e => setPrompt(e.target.value)} placeholder="예: 왕관을 쓴 연보라 고양이, 포근한 노란 배경" /><div className={styles.aiFoot}><span>생성 1회 <b>{AI_PROFILE_PRICE}P</b> · 실패하면 자동 환불</span><button type="button" disabled={busy || !wallet || wallet.balance < AI_PROFILE_PRICE || !prompt.trim()} onClick={() => setConfirm("ai")}>{busy ? "처리 중…" : "프로필 만들기"}<Sparkles size={15} /></button></div><p className={styles.fine}>실제 이미지 생성에는 1~2분 정도 걸릴 수 있어. 완성 후 프로필에 적용할 수 있어.</p>
         {art && <div className={styles.art}><img src={art.image} alt="AI가 만든 프로필" /><button type="button" disabled={busy} onClick={() => void act({ action: "apply-ai", requestId: art.requestId })}>프로필로 적용 · 무료</button><a href={art.image} download={art.image.startsWith("data:image/svg") ? "wagie-profile.svg" : "wagie-profile.jpg"}>이미지 저장</a></div>}
@@ -99,6 +100,6 @@ function ItemSample({ item }: { item: Item }) {
   if (item.kind === "frame") return <span className="points-avatar" data-frame={item.id} style={{ width: 62, height: 62 }}><img src="/wag.png" alt="" style={{ objectFit: "contain" }} /></span>;
   if (item.kind === "nickname") return <span className="points-name" data-effect={item.id} style={{ fontSize: 22, fontWeight: 650 }}>WAGIE</span>;
   if (item.kind === "duck") return <span style={{ width: 60, height: 55, position: "relative" }}><DuckBadge outfit={item.id} /></span>;
-  if (item.kind === "bubble") return <span className={styles.bubble} data-texture={item.id}>안녕, 와기!</span>;
+  if (item.kind === "bubble") return <span className={styles.bubble} data-texture={item.id} style={EXTRA_BUBBLE_TEXTURES[item.id]}>안녕, 와기!</span>;
   return <span className={styles.backgroundSample}><ProfileBackdrop value={item.id} /><span>WAGIE.</span></span>;
 }
