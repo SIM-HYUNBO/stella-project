@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { ArrowLeft, Check, Coins, History, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Check, Coins, Gift, Palette, History, Sparkles, X } from "lucide-react";
 import { auth, db } from "@/app/firebase";
 import { apiFetch } from "@/lib/api-fetch";
 import { AI_PROFILE_PRICE, POINT_ITEMS, CosmeticKind, CosmeticSelection, PointWallet } from "@/lib/point-shop";
 import { DuckBadge, ProfileBackdrop } from "@/components/PointCosmetics";
+import { WALLET_COLORS } from "@/lib/wallet-colors";
+import PointGiftDialog from "@/components/PointGiftDialog";
 import PointPaymentAnimation from "@/components/PointPaymentAnimation";
 import PointWalletCard from "@/components/PointWalletCard";
 import styles from "./shop.module.css";
@@ -25,6 +27,9 @@ export default function PointsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [showGift, setShowGift] = useState(false);
+  const [showPalette, setShowPalette] = useState(false);
+  const [walletColorDraft, setWalletColorDraft] = useState("navy");
   const [history, setHistory] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [art, setArt] = useState<{ image: string; requestId: string } | null>(null);
@@ -36,10 +41,10 @@ export default function PointsPage() {
     const response = await apiFetch("/api/points"), data = await response.json();
     if (!response.ok) throw Error(data.error || "P 지갑을 불러오지 못했어.");
     if (auth.currentUser?.uid !== owner) return;
-    setWallet(data); setPreview(data.equipped); setGallery(data.generated || []);
+    setWallet(data); setWalletColorDraft(data.walletColor || "navy"); setPreview(data.equipped); setGallery(data.generated || []);
   };
   useEffect(() => onAuthStateChanged(auth, async user => {
-    if (!user) { setWallet(null); setError("로그인 후 P 지갑을 열어 줘."); return; }
+    if (!user) { setShowGift(false); setWallet(null); setError("로그인 후 P 지갑을 열어 줘."); return; }
     try {
       setError(""); await load();
       const profile = await getDoc(doc(db, "users", user.uid));
@@ -56,7 +61,7 @@ export default function PointsPage() {
       const data = await response.json();
       if (!response.ok) { if (body.action === "generate" && response.status !== 409) requestId.current = null; throw Error(data.error); }
       if (body.action === "generate") { setArt(data); requestId.current = null; await load(); setNotice("AI가 분위기에 맞춰 일러스트를 만들었어. 마음에 들면 적용해 봐!"); }
-      else { setWallet(data); setPreview(data.equipped); if (body.action === "apply-ai" && art) { setPhoto(art.image); setNotice("프로필 사진을 바꿨어!"); } else setNotice(body.action === "buy" ? "구매하고 적용했어! 다시 적용할 때는 무료야." : "꾸미기를 바꿨어!"); }
+      else { setWallet(data); setWalletColorDraft(data.walletColor || "navy"); setPreview(data.equipped); if (body.action === "apply-ai" && art) { setPhoto(art.image); setNotice("프로필 사진을 바꿨어!"); } else setNotice(body.action === "buy" ? "구매하고 적용했어! 다시 적용할 때는 무료야." : body.action === "wallet-color" ? "지갑 색상을 저장했어!" : "꾸미기를 바꿨어!"); }
     } catch(e) { setError((e as Error).message || "처리하지 못했어."); if (body.action === "generate") await load().catch(() => {}); }
     finally {
       if (body.action === "buy" || body.action === "generate") await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1600 - (performance.now() - startedAt))));
@@ -67,7 +72,9 @@ export default function PointsPage() {
   return <main className={styles.page}>
     <header className={styles.header}><Link href="/home" aria-label="홈으로 돌아가기"><ArrowLeft size={21} /></Link><span>WAGIE <b>P</b></span><button type="button" aria-label="P 사용 내역" onClick={() => setHistory(v => !v)}><History size={20} /></button></header>
     <div className={styles.content}>
-      <section className={styles.wallet}><div><span className={styles.eyebrow}>A LITTLE MORE YOU</span><h1>나답게 반짝이는<br/>작은 변화.</h1><p>처음 만난 선물 <b>100P</b>로 시작해 봐.</p></div><PointWalletCard balance={wallet?.balance ?? null} nickname={nickname} /></section>
+      <section className={styles.wallet}><div><span className={styles.eyebrow}>A LITTLE MORE YOU</span><h1>나답게 반짝이는<br/>작은 변화.</h1><p>처음 만난 선물 <b>100P</b>로 시작해 봐.</p></div><PointWalletCard balance={wallet?.balance ?? null} nickname={nickname} color={walletColorDraft} /></section>
+      <div className={styles.walletActions}><button type="button" disabled={busy || !wallet} onClick={() => setShowGift(true)}><Gift size={16} />P 선물하기</button><button type="button" aria-expanded={showPalette} onClick={() => { setShowPalette(v => !v); setWalletColorDraft(wallet?.walletColor || "navy"); }}><Palette size={16} />지갑 색상</button></div>
+      {showPalette && <section className={styles.palette}><div><h2>나만의 지갑 색</h2><small>색상 변경은 무료야.</small></div><div role="radiogroup" aria-label="지갑 색상 팔레트" className={styles.swatches}>{WALLET_COLORS.map(c => <button type="button" role="radio" aria-checked={walletColorDraft === c.id} aria-label={c.name} title={c.name} key={c.id} onClick={() => setWalletColorDraft(c.id)} style={{ background: `linear-gradient(135deg,${c.top},${c.bottom})`, color: c.ink }}>{walletColorDraft === c.id && <Check size={17} />}</button>)}</div><footer><span>{WALLET_COLORS.find(c => c.id === walletColorDraft)?.name}</span><button type="button" disabled={busy || !wallet || (wallet.walletColor || "navy") === walletColorDraft} onClick={() => void act({ action: "wallet-color", color: walletColorDraft })}>{busy ? "저장 중…" : "색상 저장 · 무료"}</button></footer></section>}
       <div className={styles.allowance}><span>라이트 <b>매월 10P</b></span><span>프리미엄 <b>매월 200P</b></span><Link href="/upgrade">멤버십 보기 →</Link></div>
       <p className={styles.fine}>활성 멤버십은 한국 시간 매월 첫 접속 시 지급돼. 무료 체험은 제외되며, 같은 달 라이트에서 프리미엄으로 바꾸면 차액 190P를 더 받아.</p>
       {error && <p className={styles.error} role="alert">{error}{!wallet && <button type="button" onClick={() => void load().catch(e => setError(e.message))}>다시 불러오기</button>}</p>}
@@ -83,7 +90,8 @@ export default function PointsPage() {
         return <article key={item.id} className={styles.item}><button type="button" className={styles.sample} onClick={() => equipped(item.kind, item.id)} aria-label={`${item.name} 미리보기`}><ItemSample item={item} /></button><h2>{item.name}</h2><p>{item.detail}</p><div className={styles.itemFoot}><b>{item.price}P{owned && <small className="block text-[9px] font-normal text-slate-400 mt-1">보유 중 · 재적용 무료</small>}</b><button type="button" disabled={busy || !wallet || active || (!owned && wallet.balance < item.price)} onClick={() => owned ? void act({ action: "equip", itemId: item.id }) : setConfirm(item)}>{active ? <><Check size={13} />사용 중</> : owned ? "적용" : "구매"}</button></div></article>;
       })}</section></>}
     </div>
-    {confirm && <div className={styles.overlay}><section role="dialog" aria-modal="true" aria-label="P 사용 확인" className={styles.confirm} onKeyDown={e => { if (e.key === "Escape" && !busy) setConfirm(null); }}><button type="button" disabled={busy} aria-label="닫기" onClick={() => setConfirm(null)} className={styles.close}><X size={20} /></button><Coins size={30} /><h2>{busy ? "잠시만 기다려 줘" : confirm === "ai" ? "AI 프로필을 만들까?" : `${confirm.name} 구매할까?`}</h2><p><b>{confirm === "ai" ? AI_PROFILE_PRICE : confirm.price}P</b>{busy ? " 사용 요청을 처리 중이야." : "가 차감돼."}</p>{!busy && <small>현재 {wallet?.balance}P → 사용 후 {(wallet?.balance || 0) - (confirm === "ai" ? AI_PROFILE_PRICE : confirm.price)}P</small>}{busy && <PointPaymentAnimation generating={confirm === "ai"} />}{!busy && <div><button type="button" disabled={busy} onClick={() => setConfirm(null)}>취소</button><button autoFocus type="button" disabled={busy} onClick={() => { if (confirm === "ai") { if (!requestId.current) requestId.current = crypto.randomUUID(); void act({ action: "generate", requestId: requestId.current, prompt }); } else void act({ action: "buy", itemId: confirm.id }); }}>{busy ? "처리 중…" : "확인"}</button></div>}</section></div>}
+    {showGift && wallet && <PointGiftDialog balance={wallet.balance} color={wallet.walletColor} onClose={() => setShowGift(false)} onSent={(data, name, amount) => { setWallet(data); setWalletColorDraft(data.walletColor || "navy"); setNotice(`${name}에게 ${amount}P를 선물했어!`); }} />}
+    {confirm && <div className={styles.overlay}><section role="dialog" aria-modal="true" aria-label="P 사용 확인" className={styles.confirm} onKeyDown={e => { if (e.key === "Escape" && !busy) setConfirm(null); }}><button type="button" disabled={busy} aria-label="닫기" onClick={() => setConfirm(null)} className={styles.close}><X size={20} /></button><Coins size={30} /><h2>{busy ? "잠시만 기다려 줘" : confirm === "ai" ? "AI 프로필을 만들까?" : `${confirm.name} 구매할까?`}</h2><p><b>{confirm === "ai" ? AI_PROFILE_PRICE : confirm.price}P</b>{busy ? " 사용 요청을 처리 중이야." : "가 차감돼."}</p>{!busy && <small>현재 {wallet?.balance}P → 사용 후 {(wallet?.balance || 0) - (confirm === "ai" ? AI_PROFILE_PRICE : confirm.price)}P</small>}{busy && <PointPaymentAnimation generating={confirm === "ai"} color={wallet?.walletColor} />}{!busy && <div><button type="button" disabled={busy} onClick={() => setConfirm(null)}>취소</button><button autoFocus type="button" disabled={busy} onClick={() => { if (confirm === "ai") { if (!requestId.current) requestId.current = crypto.randomUUID(); void act({ action: "generate", requestId: requestId.current, prompt }); } else void act({ action: "buy", itemId: confirm.id }); }}>{busy ? "처리 중…" : "확인"}</button></div>}</section></div>}
   </main>;
 }
 

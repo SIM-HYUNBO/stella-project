@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiUser, apiRateLimit, ApiError } from "@/lib/api-user";
-import { packWallet, transactionWallet, packPointOrder, readPointOrder } from "@/lib/points-server";
+import { packWallet, transactionWallet, packPointOrder, readPointOrder, packPointGift, readPointGift } from "@/lib/points-server";
+import { WALLET_COLORS } from "@/lib/wallet-colors";
 import { POINT_ITEMS, AI_PROFILE_PRICE, CosmeticKind } from "@/lib/point-shop";
 import { storedProfileImage } from "@/lib/ai-profile-art";
 import { generateProfileImage, ProfileImageError, PROFILE_IMAGE_PENDING_MS } from "@/lib/profile-image-generation";
@@ -31,10 +32,44 @@ export async function GET(req: Request) {
 }
 export async function POST(req: Request) {
   try {
-    const { db, uid } = await apiUser(req);
+    const { db, uid, nickname } = await apiUser(req);
     const body = await req.json();
-    if (!["buy", "equip", "generate", "apply-ai"].includes(body?.action)) throw new ApiError(400, "요청을 확인해 줘.");
+    if (!["buy", "equip", "generate", "apply-ai", "gift", "wallet-color"].includes(body?.action)) throw new ApiError(400, "요청을 확인해 줘.");
     await apiRateLimit(db, uid, "point-shop", 20);
+    if (body.action === "wallet-color") {
+      const color = WALLET_COLORS.find(c => c.id === body.color);
+      if (!color) throw new ApiError(400, "팔레트에서 색을 골라 줘.");
+      const result = await db.runTransaction(async tx => { const { state, walletRef } = await transactionWallet(db, tx, uid); state.walletColor = color.id; tx.set(walletRef, packWallet(uid, state)); return state; });
+      return NextResponse.json(result);
+    }
+    if (body.action === "gift") {
+      if (typeof body.toUid !== "string" || !body.toUid || body.toUid.includes("/") || body.toUid === uid || !Number.isSafeInteger(body.amount) || body.amount <= 0 || body.amount > 1000000 || typeof body.requestId !== "string" || !/^[a-zA-Z0-9-]{16,64}$/.test(body.requestId)) throw new ApiError(400, "받을 친구와 선물할 P를 확인해 줘. P는 1 이상의 정수로 적어 줘.");
+      const giftRef = db.collection("pointWallets").doc(uid).collection("gifts").doc(body.requestId);
+      const friendships = await db.collection("friends").where("users", "array-contains", uid).get();
+      const friendship = friendships.docs.find(d => d.data().users?.includes(body.toUid));
+      if (!friendship) throw new ApiError(403, "친구에게만 P를 선물할 수 있어.");
+      const result = await db.runTransaction(async tx => {
+        const [receipt, friend, recipient, sender] = await Promise.all([tx.get(giftRef), tx.get(friendship.ref), tx.get(db.collection("users").doc(body.toUid)), tx.get(db.collection("users").doc(uid))]);
+        const prior = readPointGift(uid, body.requestId, receipt.data());
+        const mine = await transactionWallet(db, tx, uid);
+        if (prior) {
+          if (prior.toUid !== body.toUid || prior.amount !== body.amount) throw new ApiError(409, "이미 처리된 선물이야. 새로 선택해 줘.");
+          tx.set(mine.walletRef, packWallet(uid, mine.state));
+          return mine.state;
+        }
+        if (!friend.data()?.users?.includes(uid) || !friend.data()?.users?.includes(body.toUid) || !recipient.exists || !sender.exists) throw new ApiError(403, "친구 정보를 다시 확인해 줘.");
+        if (mine.state.balance < body.amount) throw new ApiError(400, "선물할 P가 부족해.");
+        const theirs = await transactionWallet(db, tx, body.toUid);
+        mine.state.balance -= body.amount; theirs.state.balance += body.amount;
+        mine.state.history.unshift({ label: `${recipient.data()!.nickname}에게 P 선물`, amount: -body.amount, at: Date.now() });
+        theirs.state.history.unshift({ label: `${sender.data()!.nickname || nickname}에게 받은 P 선물`, amount: body.amount, at: Date.now() });
+        mine.state.history = mine.state.history.slice(0, 50); theirs.state.history = theirs.state.history.slice(0, 50);
+        tx.set(mine.walletRef, packWallet(uid, mine.state)); tx.set(theirs.walletRef, packWallet(body.toUid, theirs.state));
+        tx.set(giftRef, packPointGift(uid, body.requestId, { toUid: body.toUid, amount: body.amount, createdAt: Date.now() }));
+        return mine.state;
+      });
+      return NextResponse.json(result);
+    }
     if (body.action === "generate") {
       if (typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 300) throw new ApiError(400, "원하는 분위기를 300자 안으로 적어 줘.");
       if (!process.env.OPENAI_API_KEY) throw new ApiError(503, "AI 프로필 생성 연결을 준비 중이야. P는 차감되지 않았어.");

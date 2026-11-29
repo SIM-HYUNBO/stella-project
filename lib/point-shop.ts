@@ -18,7 +18,7 @@ export const POINT_ITEMS = [
 export const AI_PROFILE_PRICE = 20;
 export type CosmeticSelection = Partial<Record<CosmeticKind, string>>;
 export type PointHistory = { label: string; amount: number; at: number };
-export type PointWallet = { balance: number; owned: string[]; equipped: CosmeticSelection; month: string; monthlyGranted: number; history: PointHistory[] };
+export type PointWallet = { balance: number; owned: string[]; equipped: CosmeticSelection; month: string; monthlyGranted: number; history: PointHistory[]; walletColor?: string };
 export function validCosmetics(value: unknown): CosmeticSelection {
   const input = value && typeof value === "object" ? value as Record<string, unknown> : {};
   return Object.fromEntries(POINT_ITEMS.filter(item => input[item.kind] === item.id).map(item => [item.kind, item.id]));

@@ -7,10 +7,11 @@ function setup(providerFails = false) {
   const storage = new Map(), copy = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
   const snap = (path) => ({ exists: storage.has(path), id: path.split('/').at(-1), get ref() { return ref(path); }, data: () => copy(storage.get(path)) });
   const ref = (path) => ({ path, collection: name => col(`${path}/${name}`), get: async () => snap(path), update: async data => { storage.set(path, { ...storage.get(path), ...copy(data) }); } });
-  const col = (path) => ({ doc: id => ref(`${path}/${id}`), where: (field, op, value) => ({ limit: () => ({ get: async () => ({ docs: [...storage.keys()].filter(k => k.startsWith(path + '/') && k.split('/').length === path.split('/').length + 1 && storage.get(k)[field] === value).map(snap) }) }) }) });
+  const col = (path) => ({ doc: id => ref(`${path}/${id}`), where: (field, op, value) => { const get = async () => ({ docs: [...storage.keys()].filter(k => k.startsWith(path + '/') && k.split('/').length === path.split('/').length + 1 && (op === 'array-contains' ? storage.get(k)[field]?.includes(value) : storage.get(k)[field] === value)).map(snap) }); return { get, limit: () => ({ get }) }; } });
   let queue = Promise.resolve();
   const db = { collection: col, runTransaction(fn) { const running = queue.then(async () => { const writes = []; const tx = { get: async reference => snap(reference.path), set(reference, data) { writes.push(() => storage.set(reference.path, copy(data))); }, update(reference, data) { writes.push(() => storage.set(reference.path, { ...storage.get(reference.path), ...copy(data) })); } }; const result = await fn(tx); writes.forEach(write => write()); return result; }); queue = running.catch(() => {}); return running; } };
-  const shared = { '@/lib/api-user': { ApiError, apiUser: async () => ({ db, uid: 'user1' }), apiRateLimit: async () => {} }, '@/lib/membership': membership, '@/lib/point-shop': catalog, '@/lib/ai-profile-art': art };
+  storage.set('users/user1', { nickname: 'Sender' }); storage.set('users/user2', { nickname: 'Friend' }); storage.set('friends/friend-link', { users: ['user1', 'user2'] });
+  const shared = { '@/lib/wallet-colors': moduleAt('lib/wallet-colors.ts'), '@/lib/api-user': { ApiError, apiUser: async () => ({ db, uid: 'user1', nickname: 'Sender' }), apiRateLimit: async () => {} }, '@/lib/membership': membership, '@/lib/point-shop': catalog, '@/lib/ai-profile-art': art };
   const fakeImage = 'data:image/jpeg;base64,' + Buffer.from([255,216,255,...Array(40).fill(0)]).toString('base64');
   const generator = moduleAt('lib/profile-image-generation.ts', require, { fetch: async () => ({ ok: !providerFails, status: providerFails ? 429 : 200, json: async () => providerFails ? { error: { code: 'credit_balance_exhausted' } } : { data: [{ b64_json: fakeImage.split(',')[1] }] } }) });
   shared['@/lib/profile-image-generation'] = generator;
@@ -103,4 +104,45 @@ test('previously purchased SVG profiles remain readable and applicable without a
   assert.match(gallery[0].image, /^data:image\/svg\+xml/);
   assert.equal((await api.post({ action: 'apply-ai', requestId })).status, 200);
   assert.equal((await api.get()).body.balance, 100);
+});
+test('a gift transfers the exact amount and concurrent retries never charge twice', async () => {
+  const api = setup(), body = { action: 'gift', toUid: 'user2', amount: 30, requestId: 'gift-request-12345678' };
+  const results = await Promise.all([api.post(body), api.post(body)]);
+  assert.ok(results.every(r => r.status === 200));
+  assert.equal((await api.get()).body.balance, 70);
+  const recipient = JSON.parse(api.storage.get('pointWallets/user2').state);
+  assert.equal(recipient.balance, 130);
+  assert.equal(recipient.history.filter(h => h.amount === 30).length, 1);
+  assert.ok(recipient.history[0].label.includes('Sender'));
+});
+test('gift validation rejects self, nonfriends, fractional and nonpositive amounts', async () => {
+  const api = setup(), body = { action: 'gift', toUid: 'user2', amount: 1, requestId: 'gift-request-12345678' };
+  for (const amount of [0, -1, 1.5, '10', 1000001]) assert.equal((await api.post({ ...body, amount })).status, 400);
+  assert.equal((await api.post({ ...body, toUid: 'user1' })).status, 400);
+  assert.equal((await api.post({ ...body, toUid: 'outsider' })).status, 403);
+  assert.equal((await api.get()).body.balance, 100);
+});
+test('concurrent gifts cannot overdraw the wallet and reused IDs cannot change the amount', async () => {
+  const api = setup(), body = { action: 'gift', toUid: 'user2', amount: 70, requestId: 'gift-request-12345678' };
+  const results = await Promise.all([api.post(body), api.post({ ...body, requestId: 'gift-request-87654321' })]);
+  assert.equal(results.filter(r => r.status === 200).length, 1);
+  assert.equal((await api.get()).body.balance, 30);
+  assert.equal(JSON.parse(api.storage.get('pointWallets/user2').state).balance, 170);
+  assert.equal((await api.post({ ...body, amount: 1 })).status, 409);
+});
+test('recipient validation failure rolls back the entire transfer', async () => {
+  const api = setup(); await api.get();
+  api.storage.set('pointWallets/user2', { state: '{}', signature: 'forged' });
+  assert.equal((await api.post({ action: 'gift', toUid: 'user2', amount: 20, requestId: 'gift-request-12345678' })).status, 409);
+  assert.equal((await api.get()).body.balance, 100);
+  assert.ok(!api.storage.has('pointWallets/user1/gifts/gift-request-12345678'));
+});
+test('wallet colors are free, persisted, allowlisted and survive later purchases', async () => {
+  const api = setup();
+  assert.equal((await api.post({ action: 'wallet-color', color: 'lavender' })).body.balance, 100);
+  assert.equal((await api.get()).body.walletColor, 'lavender');
+  await api.post({ action: 'buy', itemId: 'frame-star' });
+  assert.equal((await api.get()).body.walletColor, 'lavender');
+  assert.equal((await api.post({ action: 'wallet-color', color: 'url(evil)' })).status, 400);
+  assert.equal((await api.get()).body.balance, 85);
 });

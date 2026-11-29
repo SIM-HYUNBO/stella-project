@@ -11,6 +11,14 @@ function secret() {
 }
 function signature(uid: string, state: string) { return createHmac("sha256", secret()).update(`wagie-points-v1:${uid}:${state}`).digest("hex"); }
 export function packWallet(uid: string, wallet: PointWallet) { const state = JSON.stringify(wallet); return { state, signature: signature(uid, state) }; }
+export type PointGift = { toUid: string; amount: number; createdAt: number };
+export function packPointGift(uid: string, id: string, gift: PointGift) {
+  const state = JSON.stringify(gift);
+  return { state, signature: signature(`${uid}:gift:${id}`, state) };
+}
+export function readPointGift(uid: string, id: string, value: FirebaseFirestore.DocumentData | undefined): PointGift | null {
+  return unpack(`${uid}:gift:${id}`, value) as unknown as PointGift | null;
+}
 type PointOrder = { status: "pending" | "done" | "failed"; createdAt: number; charged: number; design?: unknown; image?: string; model?: string; expiresAt?: number };
 export function packPointOrder(uid: string, id: string, order: PointOrder) {
   const state = JSON.stringify(order);

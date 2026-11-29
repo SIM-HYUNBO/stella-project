@@ -2,8 +2,10 @@
 import { useRef, useState } from "react";
 import { ArrowUp, Coins, GripHorizontal } from "lucide-react";
 import styles from "./PointWalletCard.module.css";
+import { walletColor } from "@/lib/wallet-colors";
 
-export default function PointWalletCard({ balance, nickname }: { balance: number | null; nickname: string }) {
+export default function PointWalletCard({ balance, nickname, color }: { balance: number | null; nickname: string; color?: string }) {
+  const palette = walletColor(color);
   const [progress, setProgress] = useState(0);
   const [dragging, setDragging] = useState(false);
   const value = useRef(0);
@@ -14,7 +16,7 @@ export default function PointWalletCard({ balance, nickname }: { balance: number
     const target = cancelled ? drag.current.start : value.current >= .5 ? 1 : 0;
     drag.current = null; setDragging(false); change(target);
   };
-  return <div className={styles.stage} style={{ "--open": progress, "--motion": dragging ? "none" : "transform .48s cubic-bezier(.2,.8,.2,1),opacity .3s" } as React.CSSProperties}>
+  return <div className={styles.stage} style={{ "--open": progress, "--wallet-top": palette.top, "--wallet-bottom": palette.bottom, "--wallet-ink": palette.ink, "--wallet-muted": palette.muted, "--motion": dragging ? "none" : "transform .48s cubic-bezier(.2,.8,.2,1),opacity .3s" } as React.CSSProperties}>
     <div className={styles.glow} />
     <div className={styles.back} />
     <div className={styles.card} aria-hidden={progress < .5}><span className={styles.cardTop}><Coins size={18} />AVAILABLE POINTS</span><strong>{balance === null ? "—" : balance.toLocaleString()}<small>P</small></strong><span className={styles.cardBottom}>{nickname}<small>YOUR LITTLE TREASURY</small></span></div>
