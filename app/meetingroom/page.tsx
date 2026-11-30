@@ -815,7 +815,7 @@ export default function MeetingRoomPage() {
       {/* 헤더 */}
       <div className="flex items-center justify-between shrink-0 px-4 py-3 bg-white/70 backdrop-blur-xl border-b border-white/80" style={{ boxShadow: "0 1px 12px rgba(0,0,0,0.06)" }}>
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push("/home")} className="text-gray-500 text-lg px-1">←</button>
+          <button onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/meetingroom"); }} className="text-gray-500 text-lg px-1">←</button>
 
           <div className="relative shrink-0 group">
             {currentRoom?.profileImage ? (

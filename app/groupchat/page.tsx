@@ -336,6 +336,7 @@ export default function GroupChat() {
 
   const router = useRouter();
   const searchParams = useSearchParams();
+  const openedRoomLink = useRef<string | null>(null);
 
   useEffect(() => {
     const globalTheme = localStorage.getItem("globalChatTheme") || "sky";
@@ -413,9 +414,9 @@ export default function GroupChat() {
       setRooms(list);
 
       const roomParam = searchParams.get("room");
-      if (roomParam) {
+      if (roomParam && openedRoomLink.current !== roomParam) {
         const target = list.find((r) => r.id === roomParam);
-        if (target) setCurrentRoom(target);
+        if (target) { openedRoomLink.current = roomParam; setCurrentRoom(target); }
       }
     });
   }, [nickname]);
@@ -1415,7 +1416,7 @@ export default function GroupChat() {
       {/* 헤더 */}
       <div className="flex items-center justify-between shrink-0 px-4 py-3 bg-white/70 backdrop-blur-xl border-b border-white/80" style={{ boxShadow: "0 1px 12px rgba(0,0,0,0.06)" }}>
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push("/home")} className="text-gray-500 text-lg px-1">←</button>
+          <button onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/groupchat"); }} className="text-gray-500 text-lg px-1">←</button>
 
           <div className="relative shrink-0 group">
             {currentRoom?.profileImage ? (
