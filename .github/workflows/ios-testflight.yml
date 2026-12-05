@@ -1,0 +1,84 @@
+name: iOS TestFlight upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_signing:
+        description: 'Allow creating a WAGIE distribution certificate and profile if missing'
+        type: boolean
+        default: false
+      upload:
+        description: 'Upload the signed build to WAGIE TestFlight (not App Store review)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wagie-ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check required secrets without printing values
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+        run: node scripts/check-ios-signing.mjs
+      - name: Install and prepare project
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run ios:sync
+          python -m pip install 'codemagic-cli-tools==0.73.2'
+      - name: Sign and build WAGIE for iPhone
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+          ALLOW_CREATE_SIGNING: ${{ inputs.create_signing }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: bash scripts/build-ios-testflight.sh
+      - name: Upload build only (no public release or beta review submission)
+        if: inputs.upload
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: app-store-connect publish --path 'output/ios/testflight/ipa/*.ipa' --enable-package-validation
+      - name: Save signed iPhone build
+        uses: actions/upload-artifact@v4
+        with:
+          name: WAGIE-iOS-TestFlight-${{ github.run_number }}
+          path: output/ios/testflight/ipa/*.ipa
+          if-no-files-found: error
+          retention-days: 3
+      - name: Remove temporary signing material
+        if: always()
+        run: |
+          if command -v keychain >/dev/null && [ -f "$RUNNER_TEMP/wagie-signing.keychain-db" ]; then
+            keychain delete --path "$RUNNER_TEMP/wagie-signing.keychain-db"
+          fi
+          rm -rf -- "$RUNNER_TEMP/wagie-ios-signing"
+
