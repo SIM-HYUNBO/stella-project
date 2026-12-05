@@ -915,6 +915,7 @@ function StudyAIPage() {
         style={{
           boxShadow:
             "0 1px 12px rgba(0,0,0,0.06)",
+          paddingTop: "calc(0.75rem + env(safe-area-inset-top))",
         }}
       >
         {/* LEFT */}

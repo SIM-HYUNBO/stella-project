@@ -276,8 +276,8 @@ export default function HomePage() {
           <div className="w-7 h-7 rounded-full border border-purple-400/50 shadow-[0_0_12px_2px_rgba(168,85,247,0.3)]" />
         </div>
         {/* 고정 헤더 + 탭바 */}
-        <div className="shrink-0 bg-slate-950 border-b border-white/10 safe-area-top">
-          <div className="px-5 pt-12 pb-3 flex items-center justify-between">
+        <div className="shrink-0 bg-slate-950 border-b border-white/10">
+          <div className="px-5 pb-3 flex items-center justify-between" style={{ paddingTop: "calc(3rem + env(safe-area-inset-top))" }}>
             <div>
               <p className="text-[10px] font-black text-purple-400 tracking-[0.2em] uppercase">Wagie Admin Console</p>
               <h1 className="text-xl font-black text-white mt-0.5">🔑 관리자</h1>
