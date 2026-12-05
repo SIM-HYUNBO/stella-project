@@ -1,5 +1,5 @@
 .page{min-height:100dvh;isolation:isolate;overflow-x:clip;display:flex;flex-direction:column;color:#30465f;background:radial-gradient(ellipse at 0% 8%,#e2f3ff 0%,transparent 40%),radial-gradient(ellipse at 100% 80%,#fff2be88 0%,transparent 44%),#f8fcfe;}
-.header{display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(1160px,100%);margin:0 auto;padding:25px 38px;}
+.header{display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(1160px,100%);margin:0 auto;padding:25px 38px;padding-top:calc(25px + env(safe-area-inset-top));}
 .brand{display:flex;align-items:center;gap:10px;color:#3e759d;text-decoration:none;white-space:nowrap;}
 .brandIcon{display:grid;place-items:center;flex-shrink:0;width:39px;height:39px;border:1.5px solid white;border-radius:14px;background:linear-gradient(145deg,#fff,#f8f5df);box-shadow:0 5px 13px #879eae13,inset 0 2px 2px white;}
 .brandIcon img{width:27px;height:27px;object-fit:contain;border-radius:50%;}

@@ -122,7 +122,7 @@ export default function JellyPad() {
       <button
         onClick={() => navigateBack(router)}
         style={{
-          position: "absolute", top: 20, left: 20,
+          position: "absolute", top: "calc(20px + env(safe-area-inset-top))", left: 20,
           width: 42, height: 42, borderRadius: 14,
           background: "rgba(255,255,255,0.75)",
           backdropFilter: "blur(20px)",

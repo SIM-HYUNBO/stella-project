@@ -186,7 +186,7 @@ export default function ARPhotoPage() {
       <button
         onClick={() => navigateBack(router)}
         style={{
-          position: "fixed", top: 16, left: 16, zIndex: 100,
+          position: "fixed", top: "calc(16px + env(safe-area-inset-top))", left: 16, zIndex: 100,
           background: "rgba(255,255,255,0.8)", border: "none",
           borderRadius: 12, padding: "6px 14px", fontSize: 14,
           fontWeight: 600, cursor: "pointer", backdropFilter: "blur(6px)",

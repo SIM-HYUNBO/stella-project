@@ -55,7 +55,7 @@ export default function AppInfoPage() {
 
       <div className="relative z-10">
         {/* 헤더 */}
-        <div className="flex items-center h-14 px-4 bg-white">
+        <div className="flex items-center min-h-14 px-4 bg-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
           <button aria-label="뒤로가기" onClick={() => navigateBack(router)}
             className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
           <span className="font-black text-slate-800 text-base">앱 정보</span>

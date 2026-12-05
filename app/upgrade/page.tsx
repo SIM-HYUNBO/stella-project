@@ -18,7 +18,7 @@ export default function UpgradePage() {
         <div className="absolute inset-x-0 top-0 h-[680px] opacity-[0.06] [background-image:linear-gradient(#a5d8ff_1px,transparent_1px),linear-gradient(90deg,#a5d8ff_1px,transparent_1px)] [background-size:72px_72px] [mask-image:linear-gradient(black,transparent)]" />
       </div>
 
-      <header className="relative mx-auto flex max-w-5xl items-center justify-between px-6 py-6">
+      <header className="relative mx-auto flex max-w-5xl items-center justify-between px-6 py-6" style={{ paddingTop: "calc(1.5rem + env(safe-area-inset-top))" }}>
         <BackButton className="jelly-control flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 backdrop-blur-xl transition hover:border-white/30 hover:bg-white/10 active:scale-95">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m14 6-6 6 6 6" /></svg>
         </BackButton>
