@@ -13,3 +13,9 @@
 .answerName { color: #2182b5; }
 .study { color: #746024; background: #fff2ba; border: 1px solid #f4df8f; }
 .study:hover { background: #ffeaa0; }
+
+.history[open]::backdrop { animation: historyBackdropIn 360ms ease both; }
+.history[data-closing="true"]::backdrop { animation: historyBackdropOut 280ms ease both; }
+@keyframes historyBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes historyBackdropOut { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .history[open]::backdrop { animation: none; } }

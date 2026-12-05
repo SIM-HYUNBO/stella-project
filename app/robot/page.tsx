@@ -90,7 +90,24 @@ function RobotPage() {
   useEffect(() => { const timer = window.setInterval(() => setHistoryNow(new Date()), 60000); return () => window.clearInterval(timer); }, []);
   const messages = useMemo(() => allMessages.filter(m => (m.sessionId || "legacy") === sessionId), [allMessages, sessionId]);
   const conversations = useMemo(() => buildConversations(allMessages, conversationTitles), [allMessages, conversationTitles]);
-  useEffect(() => { if (showHistory) historyDialog.current?.showModal(); else historyDialog.current?.close(); }, [showHistory]);
+  useEffect(() => {
+    const dialog = historyDialog.current;
+    if (!dialog) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (showHistory && !dialog.open) dialog.showModal();
+    if (!dialog.open) return;
+    dialog.dataset.closing = String(!showHistory);
+    if (reduceMotion) { if (!showHistory) dialog.close(); return; }
+    const animation = dialog.animate(
+      showHistory
+        ? [{ transform: "translateX(-100%)", opacity: 0.5 }, { transform: "translateX(0)", opacity: 1 }]
+        : [{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(-100%)", opacity: 0.5 }],
+      { duration: showHistory ? 360 : 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+    );
+    let active = true;
+    animation.finished.then(() => { if (active && !showHistory) dialog.close(); }).catch(() => {});
+    return () => { active = false; animation.cancel(); };
+  }, [showHistory]);
   const openConversation = (id: string | null) => {
     if (sendingRef.current || mediaBusy) return;
     setSessionId(id); setPendingMedia(null); setInput(""); setErrorMsg(null); setStreamingText(""); setShowHistory(false);
@@ -319,7 +336,7 @@ function RobotPage() {
   return (
     <div className={`fixed inset-0 flex flex-col ${theme.page}`}>
 
-        <dialog ref={historyDialog} onCancel={() => setShowHistory(false)} onClose={() => setShowHistory(false)} className={`m-0 h-dvh max-h-none w-[min(85vw,340px)] max-w-none border-0 p-5 shadow-2xl backdrop:bg-slate-900/25 ${theme.history}`}>
+        <dialog ref={historyDialog} onCancel={event => { event.preventDefault(); setShowHistory(false); }} onClose={() => setShowHistory(false)} className={`m-0 h-dvh max-h-none w-[min(85vw,340px)] max-w-none border-0 p-5 shadow-2xl backdrop:bg-slate-900/25 ${theme.history}`}>
           <div className="mb-6 flex items-center justify-between"><h2 className="font-semibold text-slate-800">최근 채팅</h2><button aria-label="목록 닫기" onClick={() => setShowHistory(false)} className="h-10 w-10 text-slate-500">✕</button></div>
           <button disabled={isStreaming || mediaBusy || !historyReady} onClick={() => openConversation(null)} className={`mb-5 w-full rounded-2xl px-4 py-3 text-left text-sm font-medium disabled:opacity-40 ${theme.newChat}`}>＋ 새 채팅</button>
           {historyError ? <p role="alert" className="text-sm text-red-500">대화 목록을 불러오지 못했어. 페이지를 새로고침해 줘.</p> : !historyReady ? <p className="text-sm text-slate-400">대화를 불러오는 중…</p> : conversations.length === 0 ? <p className="text-sm text-slate-400">첫 이야기를 시작해 봐.</p> : (["오늘", "어제", "이전"] as const).map(day => {
