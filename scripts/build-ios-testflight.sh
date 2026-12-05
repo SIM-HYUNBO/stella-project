@@ -19,7 +19,7 @@ app-store-connect fetch-signing-files com.WAGIE.app \
   --type IOS_APP_STORE --strict-match-identifier \
   --certificates-dir "$signing_dir/certificates" \
   --profiles-dir "$signing_dir/profiles" \
-  "${create_args[@]}"
+  "${create_args[@]:+"${create_args[@]}"}"
 
 keychain initialize --path "$keychain_path"
 keychain add-certificates --path "$keychain_path" --certificate "$signing_dir/certificates/*.p12"
