@@ -35,5 +35,6 @@ xcode-project build-ipa \
   --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER" \
   --archive-directory output/ios/testflight/archive \
   --ipa-directory output/ios/testflight/ipa \
-  --export-options-plist "$signing_dir/export.plist"
+  --export-options-plist "$signing_dir/export.plist" \
+  --disable-xcpretty
 
