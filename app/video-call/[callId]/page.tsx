@@ -26,7 +26,7 @@ export default function VideoCallPage() {
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [remoteStreams, setRemoteStreams] = useState<Record<string, MediaStream>>({});
   const [voiceOn, setVoiceOn] = useState(false), [voiceBusy, setVoiceBusy] = useState(false);
-  const [voiceEffect, setVoiceEffect] = useState<CallVoiceEffect>("robot");
+  const [voiceEffect, setVoiceEffect] = useState<CallVoiceEffect>("bright");
   const processor = useRef<CallVoiceProcessor | null>(null);
   const meshRef = useRef<CallMesh | null>(null);
   const voiceLock = useRef(false);
@@ -47,7 +47,7 @@ export default function VideoCallPage() {
     const connected = new Set<string>();
     const client = crypto.randomUUID();
     setClientId(client); setCall(null); setMessage(""); setPhase("loading"); setMuted(false); setCameraOff(false);
-    setVoiceOn(false); setVoiceEffect("robot");
+    setVoiceOn(false); setVoiceEffect("bright");
     setSeconds(0); setRemoteStreams({}); setLargeUid(null); setShowInvite(false);
     const release = () => {
       mesh?.close(); mesh = null; meshRef.current = null;
