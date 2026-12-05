@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft as BackIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -275,7 +276,7 @@ export default function ChibiHuman() {
 <button
   onClick={() => window.location.assign("/home")}
   className="jelly-control absolute top-6 left-6 px-4 py-2 rounded-full bg-white/80 border border-gray-200 shadow-lg text-gray-700">
-  ← 뒤로가기
+  <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /> 뒤로가기
 </button>
       <div
         ref={joystickRef}

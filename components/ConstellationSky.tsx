@@ -1,4 +1,5 @@
 "use client";
+import { ChevronLeft as BackIcon } from "lucide-react";
 import { useState } from "react";
 
 export type StarLine = [number, number];
@@ -98,7 +99,7 @@ export default function ConstellationSky({
         style={{ background: "linear-gradient(to bottom, rgba(0,0,5,0.65), transparent)" }}
       >
         <button onClick={onBack} className="text-white/50 text-sm active:opacity-50">
-          ← 홈으로
+          <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /> 홈으로
         </button>
         <div className="text-center">
           <p className="text-white/70 text-xs font-bold tracking-wider">밤하늘 ✦</p>

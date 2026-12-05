@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft as BackIcon } from "lucide-react";
 import { CosmeticName } from "@/components/PointCosmetics";
 import PhotoAlbum from "@/components/PhotoAlbum";
 import PendingPhotos, { PendingPhoto } from "@/components/PendingPhotos";
@@ -1416,7 +1417,7 @@ export default function GroupChat() {
       {/* 헤더 */}
       <div className="flex items-center justify-between shrink-0 px-4 py-3 bg-white/70 backdrop-blur-xl border-b border-white/80" style={{ boxShadow: "0 1px 12px rgba(0,0,0,0.06)" }}>
         <div className="flex items-center gap-3">
-          <button onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/groupchat"); }} className="text-gray-500 text-lg px-1">←</button>
+          <button onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/groupchat"); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white/70 active:scale-90"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
 
           <div className="relative shrink-0 group">
             {currentRoom?.profileImage ? (

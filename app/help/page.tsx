@@ -1,3 +1,4 @@
+import { ChevronLeft as BackIcon } from "lucide-react";
 import Link from "next/link";
 import BackButton from "@/components/BackButton";
 import { topics } from "./topics";
@@ -6,7 +7,7 @@ export default function HelpPage() {
   return (
     <main className="min-h-[100dvh] bg-gradient-to-br from-amber-50 via-white to-sky-50 px-5 py-6 text-slate-800">
       <div className="mx-auto max-w-xl">
-        <BackButton className="jelly-control inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-sky-700 shadow-sm">← 뒤로가기</BackButton>
+        <BackButton className="jelly-control inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-sky-700 shadow-sm"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /> 뒤로가기</BackButton>
         <section className="jelly-panel mt-5 rounded-[28px] border border-sky-100 bg-white p-6 shadow-sm">
           <p className="text-xs font-black tracking-widest text-sky-700">WAGIE HELP</p>
           <h1 className="mt-2 text-2xl font-black">와기 도움말</h1>

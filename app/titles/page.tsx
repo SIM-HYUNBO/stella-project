@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -115,8 +116,8 @@ export default function TitlesPage() {
     <div className="min-h-screen bg-[#fefce8]">
       {/* 헤더 */}
       <div className="sticky top-0 z-20 flex items-center h-14 px-4 bg-white">
-        <button onClick={() => navigateBack(router)}
-          className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3">←</button>
+        <button aria-label="뒤로가기" onClick={() => navigateBack(router)}
+          className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
         <span className="font-black text-gray-800 text-base">🎫 칭호</span>
       </div>
 

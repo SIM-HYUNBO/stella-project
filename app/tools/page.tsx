@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import AppPinScreen from "@/components/AppPinScreen";
@@ -213,7 +214,7 @@ export default function SettingsPage() {
 
       {/* 헤더 */}
       <div className="flex items-center h-14 px-4 bg-white/70 backdrop-blur-xl border-b border-white/80 sticky top-0 z-20">
-        <button onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-white/80 text-sky-600 font-bold text-lg mr-3 shadow-sm">←</button>
+        <button aria-label="뒤로가기" onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-white/80 text-sky-600 font-bold text-lg mr-3 shadow-sm"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
         <span className="font-black text-slate-800 text-base">⚙️ 설정</span>
       </div>
 

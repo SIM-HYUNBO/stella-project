@@ -1,4 +1,5 @@
 "use client";
+import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -132,7 +133,7 @@ export default function JellyPad() {
           cursor: "pointer", fontSize: 18, color: "#636e72",
         }}
       >
-        ←
+        <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" />
       </button>
 
       <p style={{

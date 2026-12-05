@@ -877,7 +877,7 @@ function StudyAIPage() {
   ========================================================= */
 
   if (!authReady) return <div role="status" className="fixed inset-0 flex flex-col items-center justify-center bg-white text-sm text-slate-400"><RobotWelcomeArt color="#38bdf8" compact /><p className="mt-5">로그인 정보를 확인하고 있어…</p></div>;
-  if (!user) return <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-white text-sm text-slate-500"><RobotWelcomeArt color="#38bdf8" compact /><p>공부 내용을 저장하려면 로그인해 줘.</p><button onClick={() => router.push("/login")} className="rounded-full bg-slate-800 px-6 py-3 text-white">로그인하기</button><button onClick={() => navigateBack(router)}>뒤로가기</button></div>;
+  if (!user) return <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-white text-sm text-slate-500"><RobotWelcomeArt color="#38bdf8" compact /><p>공부 내용을 저장하려면 로그인해 줘.</p><button onClick={() => router.push("/login")} className="rounded-full bg-slate-800 px-6 py-3 text-white">로그인하기</button><button aria-label="뒤로가기" onClick={() => navigateBack(router)}>뒤로가기</button></div>;
 
   /* =========================================================
      UI
@@ -916,7 +916,7 @@ function StudyAIPage() {
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
             >

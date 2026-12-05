@@ -1,4 +1,5 @@
 "use client";
+import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -238,7 +239,7 @@ function GalagaGame({ audioCtxRef, onExit }:{ audioCtxRef:React.MutableRefObject
       {phase==="idle"&&<button onClick={startGame} style={{padding:"13px 52px",borderRadius:16,background:"linear-gradient(135deg,#cc00ff,#6600cc)",color:"white",fontWeight:900,fontSize:19,border:"none",cursor:"pointer",boxShadow:"0 0 24px rgba(200,0,255,0.55)",letterSpacing:3}}>START</button>}
       {phase==="over"&&<div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:10}}><div style={{fontFamily:"monospace",textAlign:"center",lineHeight:1.8}}><div style={{fontSize:26,fontWeight:900,color:"#ffff55",textShadow:"0 0 16px #ffff00"}}>{final.score.toLocaleString()}</div><div style={{fontSize:12,color:"#80ffff"}}>WAVE {final.wave}</div>{final.maxCombo>=3&&<div style={{fontSize:11,color:"#ffcc44"}}>MAX COMBO ×{final.maxCombo}</div>}</div><button onClick={startGame} style={{padding:"11px 38px",borderRadius:14,background:"linear-gradient(135deg,#cc00ff,#6600cc)",color:"white",fontWeight:900,fontSize:16,border:"none",cursor:"pointer",boxShadow:"0 0 16px rgba(200,0,255,0.45)",letterSpacing:2}}>다시하기</button></div>}
       {phase==="playing"&&<div style={{display:"flex",gap:16,width:"100%",maxWidth:CW}}><button onPointerDown={e=>{e.preventDefault();inputRef.current.left=true;}} onPointerUp={()=>inputRef.current.left=false} onPointerLeave={()=>inputRef.current.left=false} style={{flex:1,height:68,borderRadius:16,background:"rgba(0,200,255,0.08)",border:"1.5px solid rgba(0,255,255,0.45)",boxShadow:"0 0 18px rgba(0,200,255,0.2)",cursor:"pointer",touchAction:"none",fontSize:30,color:"#44ffff"}}>◀</button><button onPointerDown={e=>{e.preventDefault();inputRef.current.right=true;}} onPointerUp={()=>inputRef.current.right=false} onPointerLeave={()=>inputRef.current.right=false} style={{flex:1,height:68,borderRadius:16,background:"rgba(0,200,255,0.08)",border:"1.5px solid rgba(0,255,255,0.45)",boxShadow:"0 0 18px rgba(0,200,255,0.2)",cursor:"pointer",touchAction:"none",fontSize:30,color:"#44ffff"}}>▶</button></div>}
-      <button onClick={onExit} style={{fontSize:12,color:"rgba(255,100,255,0.35)",background:"none",border:"none",cursor:"pointer"}}>← 뒤로</button>
+      <button onClick={onExit} style={{fontSize:12,color:"rgba(255,100,255,0.35)",background:"none",border:"none",cursor:"pointer"}}><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /> 뒤로</button>
     </div>
   );
 }
@@ -431,7 +432,7 @@ function SnakeGame({ audioCtxRef, onExit }:{ audioCtxRef:React.MutableRefObject<
           </div>
         )
       }
-      <button onClick={onExit} style={{fontSize:12,color:"rgba(255,100,255,0.35)",background:"none",border:"none",cursor:"pointer"}}>← 뒤로</button>
+      <button onClick={onExit} style={{fontSize:12,color:"rgba(255,100,255,0.35)",background:"none",border:"none",cursor:"pointer"}}><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /> 뒤로</button>
     </div>
   );
 }

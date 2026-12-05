@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -91,7 +92,7 @@ export default function QnaPage() {
 
       {/* 헤더 */}
       <div className="relative z-10 flex items-center h-14 px-4 bg-white shrink-0">
-        <button onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3">←</button>
+        <button aria-label="뒤로가기" onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
         <div>
           <p className="font-black text-slate-800 text-base">Q&amp;A방</p>
           <p className="text-[10px] text-sky-600 font-semibold -mt-0.5">궁금한 게 있으면 질문하세요</p>

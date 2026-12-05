@@ -1,4 +1,5 @@
 ﻿"use client";
+import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
 import { apiFetch } from "@/lib/api-fetch";
 
@@ -66,7 +67,7 @@ export default function Page() {
 
       {/* 헤더 */}
       <div className="relative z-10 flex items-center h-14 px-4 bg-white shrink-0">
-        <button onClick={() => navigateBack(router)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3">←</button>
+        <button aria-label="뒤로가기" onClick={() => navigateBack(router)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
         <div className="w-9 h-9 rounded-full bg-sky-200 flex items-center justify-center text-lg mr-2">🧠</div>
         <div>
           <p className="font-black text-slate-800 text-sm leading-tight">이효린</p>

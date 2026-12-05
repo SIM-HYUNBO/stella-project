@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -191,7 +192,7 @@ export default function ARPhotoPage() {
           fontWeight: 600, cursor: "pointer", backdropFilter: "blur(6px)",
         }}
       >
-        ← 뒤로
+        <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /> 뒤로
       </button>
       <video ref={videoRef} autoPlay playsInline muted className="camera" />
 

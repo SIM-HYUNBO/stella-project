@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft as BackIcon } from "lucide-react";
 import listCards from "@/app/avatar/friend-list.module.css";
 
 import { useChatDraft } from "@/app/hooks/useChatDraft";
@@ -157,7 +158,7 @@ export default function SpyRoomPage() {
         {entry ? (
           <div className="space-y-3 px-3">
             <div className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2">
-              <button type="button" className={secondary} onClick={() => { activeEntry.current = null; setEntry(null); setRoom(null); setReveal(false); setError(""); setConnectionError(""); void refresh(); }}>‹ 목록으로</button>
+              <button type="button" className={secondary} onClick={() => { activeEntry.current = null; setEntry(null); setRoom(null); setReveal(false); setError(""); setConnectionError(""); void refresh(); }}><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /> 목록으로</button>
               <h1 className="min-w-0 truncate font-black text-slate-800">{room?.name || "입장 중…"}</h1>
             </div>
             {room && <>

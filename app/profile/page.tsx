@@ -9,7 +9,7 @@ import { onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCrede
 import { doc, getDoc, updateDoc, collection, query, orderBy, where, getDocs, Timestamp } from "firebase/firestore";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
-import { ArrowLeft, Settings, Pencil, ImagePlus, QrCode, LogOut, Bell, ChevronRight, Camera, Check, X, LockKeyhole } from "lucide-react";
+import { ChevronLeft, Settings, Pencil, ImagePlus, QrCode, LogOut, Bell, ChevronRight, Camera, Check, X, LockKeyhole } from "lucide-react";
 import ProfileActivityChart from "@/components/ProfileActivityChart";
 import LoadingScreen from "@/components/LoadingScreen";
 import { CosmeticName, DuckBadge, ProfileBackdrop, usePointCosmetics } from "@/components/PointCosmetics";
@@ -179,7 +179,7 @@ export default function ProfilePage() {
   if (loading) return <LoadingScreen />;
   if (!user) return null;
   return <div className={styles.page}>
-    <header className={styles.header}><button type="button" aria-label="뒤로가기" onClick={() => navigateBack(router)} className={styles.iconButton}><ArrowLeft size={21} strokeWidth={1.7} /></button><span>내 프로필</span><button type="button" aria-label="설정" onClick={() => router.push("/tools")} className={styles.iconButton}><Settings size={20} strokeWidth={1.6} /></button></header>
+    <header className={styles.header}><button type="button" aria-label="뒤로가기" onClick={() => navigateBack(router)} className={styles.iconButton}><ChevronLeft size={21} strokeWidth={1.7} /></button><span>내 프로필</span><button type="button" aria-label="설정" onClick={() => router.push("/tools")} className={styles.iconButton}><Settings size={20} strokeWidth={1.6} /></button></header>
     <main className={styles.content}>
       {loadError && <p role="alert" className={styles.error}>{loadError}<button type="button" aria-label="안내 닫기" onClick={() => setLoadError("")}><X size={15} /></button></p>}
       <section className={styles.hero} style={{ background: coverGradient || undefined }}>

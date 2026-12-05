@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { ArrowLeft, Check, Coins, Gift, Palette, History, Sparkles, X } from "lucide-react";
+import { ChevronLeft, Check, Coins, Gift, Palette, History, Sparkles, X } from "lucide-react";
 import { auth, db } from "@/app/firebase";
 import { apiFetch } from "@/lib/api-fetch";
 import { AI_PROFILE_PRICE, POINT_ITEMS, CosmeticKind, CosmeticSelection, PointWallet } from "@/lib/point-shop";
@@ -74,7 +74,7 @@ export default function PointsPage() {
   };
   const equipped = (kind: CosmeticKind, id: string) => setPreview(previous => ({ ...previous, [kind]: id }));
   return <main className={styles.page}>
-    <header className={styles.header}><BackButton><ArrowLeft size={21} /></BackButton><span>WAGIE <b>P</b></span><button type="button" aria-label="P 사용 내역" onClick={() => setHistory(v => !v)}><History size={20} /></button></header>
+    <header className={styles.header}><BackButton><ChevronLeft size={21} /></BackButton><span>WAGIE <b>P</b></span><button type="button" aria-label="P 사용 내역" onClick={() => setHistory(v => !v)}><History size={20} /></button></header>
     <div className={styles.content}>
       <section className={styles.wallet}><div><span className={styles.eyebrow}>A LITTLE MORE YOU</span><h1>나답게 반짝이는<br/>작은 변화.</h1><p>처음 만난 선물 <b>100P</b>로 시작해 봐.</p></div><PointWalletCard balance={wallet?.balance ?? null} nickname={nickname} color={walletColorDraft} /></section>
       <div className={styles.walletActions}><button type="button" disabled={busy || !wallet} onClick={() => setShowGift(true)}><Gift size={16} />P 선물하기</button><button type="button" aria-expanded={showPalette} onClick={() => { setShowPalette(v => !v); setWalletColorDraft(wallet?.walletColor || "navy"); }}><Palette size={16} />지갑 색상</button></div>

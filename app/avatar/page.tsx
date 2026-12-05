@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft as BackIcon } from "lucide-react";
 import TextAvatar from "@/components/TextAvatar";
 import { CosmeticName } from "@/components/PointCosmetics";
 import PhotoAlbum from "@/components/PhotoAlbum";
@@ -1535,9 +1536,9 @@ export default function Chat() {
           <div className="flex min-w-0 items-center gap-2 mr-2">
             <button
               onClick={() => { setCurrentChatUser(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/avatar"); }}
-              className="shrink-0 text-gray-500 text-lg px-1"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white/70 active:scale-90"
             >
-              ←
+              <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" />
             </button>
 
             <div className="relative shrink-0">

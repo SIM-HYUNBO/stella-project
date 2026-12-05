@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
 import { useEffect, useState } from "react";
 import { collection, query, where, onSnapshot, deleteDoc, doc } from "firebase/firestore";
@@ -35,7 +36,7 @@ export default function HiddenPage() {
       <div className="fixed inset-0 bg-gray-50" />
       <div className="relative z-10">
         <div className="flex items-center h-14 px-4 bg-white sticky top-0 z-20">
-          <button onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3">←</button>
+          <button aria-label="뒤로가기" onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
           <span className="font-black text-slate-800 text-base">🙈 숨긴 친구</span>
         </div>
         <div className="px-5 pt-6 pb-16 space-y-3">
