@@ -1,4 +1,5 @@
 "use client";
+import { navigateBack } from "@/lib/back-navigation";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -118,7 +119,7 @@ export default function JellyPad() {
       `}</style>
 
       <button
-        onClick={() => router.push("/home")}
+        onClick={() => navigateBack(router)}
         style={{
           position: "absolute", top: 20, left: 20,
           width: 42, height: 42, borderRadius: 14,

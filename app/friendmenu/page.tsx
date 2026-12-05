@@ -449,7 +449,6 @@ export default function FriendsPage() {
                         <div className="w-11 h-11 rounded-full  ring-2 ring-orange-200 shrink-0">
                           <TextAvatar nickname={f.nickname} fill profileImage={f.profileImage ?? null} />
                         </div>
-                        <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-green-400 border-2 border-white" />
                       </div>
                       <div className="min-w-0">
                         <p className="font-black text-slate-800 text-sm"><CosmeticName nickname={f.nickname} /></p>

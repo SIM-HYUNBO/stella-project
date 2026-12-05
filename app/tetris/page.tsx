@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { navigateBack } from "@/lib/back-navigation";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -109,7 +110,7 @@ export default function DragBlockGame() {
       {/* 헤더 */}
       <div className="relative z-10 flex items-center justify-between h-14 px-4 bg-white sticky top-0">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.push("/home")} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg">←</button>
+          <button onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg">←</button>
           <span className="font-black text-slate-800 text-base">🧩 블록 게임</span>
         </div>
         <div className="flex items-center gap-2">

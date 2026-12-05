@@ -1,5 +1,6 @@
 "use client";
 
+import { navigateBack } from "@/lib/back-navigation";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -182,7 +183,7 @@ export default function ARPhotoPage() {
   return (
     <div className="page" ref={captureRef}>
       <button
-        onClick={() => router.push("/home")}
+        onClick={() => navigateBack(router)}
         style={{
           position: "fixed", top: 16, left: 16, zIndex: 100,
           background: "rgba(255,255,255,0.8)", border: "none",

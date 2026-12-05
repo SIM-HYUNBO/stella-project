@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { navigateBack } from "@/lib/back-navigation";
 import { useRouter } from "next/navigation";
 import { useFont } from "../FontContext";
 
@@ -28,7 +29,7 @@ export default function FontSettings() {
 
       <div className="relative z-10">
         <div className="flex items-center h-14 px-4 bg-white sticky top-0 z-20">
-          <button onClick={() => router.push("/home")}
+          <button onClick={() => navigateBack(router)}
             className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3">←</button>
           <span className="font-black text-slate-800 text-base">⚙️ 폰트 설정</span>
         </div>

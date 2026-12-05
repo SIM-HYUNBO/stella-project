@@ -1,5 +1,6 @@
 "use client";
 
+import BackButton from "@/components/BackButton";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
@@ -59,9 +60,9 @@ export default function AIMembershipGate({ study = false, children }: { study?: 
   if (state === "allowed") return <>{children}</>;
   return (
     <main className="flex min-h-screen flex-col bg-[#f7fbff] px-6 py-6 text-slate-800">
-      <Link href="/home" aria-label="홈으로 돌아가기" className="flex h-11 w-11 items-center justify-center rounded-full border border-sky-100 bg-white text-slate-600">
+      <BackButton className="flex h-11 w-11 items-center justify-center rounded-full border border-sky-100 bg-white text-slate-600">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m14 6-6 6 6 6" /></svg>
-      </Link>
+      </BackButton>
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center pb-14 text-center">
         <div className="mb-7"><RobotWelcomeArt color="#38bdf8" compact /></div>
         {state === "loading" ? <p role="status" className="text-sm text-slate-500">멤버십 확인 중…</p> : (

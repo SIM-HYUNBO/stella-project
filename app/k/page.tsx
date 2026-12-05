@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { navigateBack } from "@/lib/back-navigation";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -46,7 +47,7 @@ export default function LinedNotepad() {
       <div className="fixed inset-0 bg-gray-50" />
       <div className="relative z-10 flex flex-col h-screen">
         <div className="flex items-center h-14 px-4 bg-white sticky top-0 z-20 shrink-0">
-          <button onClick={() => router.push("/home")} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3">←</button>
+          <button onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3">←</button>
           <span className="font-black text-slate-800 text-base">📝 메모장</span>
         </div>
 

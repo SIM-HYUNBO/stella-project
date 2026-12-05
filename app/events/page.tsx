@@ -1,7 +1,7 @@
 "use client";
 
+import BackButton from "@/components/BackButton";
 import Image from "next/image";
-import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
 import ChatKingProgress from "@/components/ChatKingProgress";
 
@@ -10,9 +10,9 @@ export default function EventsPage() {
     <PageContainer>
       <div className="mx-auto max-w-2xl px-1 pb-24 pt-3 sm:px-4">
         <div className="mb-6 flex items-center gap-3">
-          <Link href="/home" aria-label="홈으로 돌아가기" className="jelly-control flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-sky-100 bg-white text-slate-600 transition active:scale-95">
+          <BackButton className="jelly-control flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-sky-100 bg-white text-slate-600 transition active:scale-95">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m14 6-6 6 6 6" /></svg>
-          </Link>
+          </BackButton>
           <h1 className="text-xl font-bold tracking-tight text-slate-800">와기 이벤트</h1>
         </div>
 

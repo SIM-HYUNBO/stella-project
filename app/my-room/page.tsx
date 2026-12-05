@@ -1,5 +1,6 @@
 "use client";
 
+import { navigateBack } from "@/lib/back-navigation";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -243,7 +244,7 @@ export default function MyRoom() {
       <ConstellationSky
         initialLines={constellation}
         onSave={saveSky}
-        onBack={() => router.push("/home")}
+        onBack={() => navigateBack(router)}
       />,
       document.body
     )}

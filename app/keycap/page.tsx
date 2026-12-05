@@ -1,4 +1,5 @@
 "use client";
+import { navigateBack } from "@/lib/back-navigation";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import PageContainer from "@/components/PageContainer";
@@ -482,7 +483,7 @@ export default function KeycapPage() {
 
   const btnStyle={padding:"8px 16px",borderRadius:12,fontSize:15,fontWeight:700,background:T.keyBg,border:`1px solid ${T.border}`,boxShadow:T.keyShadow,cursor:"pointer",color:T.btnColor};
 
-  const exitGame=()=>{ setGameMode("none"); setShowGamePicker(false); router.push("/home"); };
+  const exitGame=()=>{ setGameMode("none"); setShowGamePicker(false); navigateBack(router); };
 
   return (
     <PageContainer>

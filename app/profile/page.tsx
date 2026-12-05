@@ -1,6 +1,7 @@
 ﻿"use client";
 /* eslint-disable @next/next/no-img-element -- Generated local SVG/PNG previews and user-uploaded data URLs. */
 
+import { navigateBack } from "@/lib/back-navigation";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { auth, db } from "@/app/firebase";
@@ -178,7 +179,7 @@ export default function ProfilePage() {
   if (loading) return <LoadingScreen />;
   if (!user) return null;
   return <div className={styles.page}>
-    <header className={styles.header}><button type="button" aria-label="뒤로가기" onClick={() => router.push("/home")} className={styles.iconButton}><ArrowLeft size={21} strokeWidth={1.7} /></button><span>내 프로필</span><button type="button" aria-label="설정" onClick={() => router.push("/tools")} className={styles.iconButton}><Settings size={20} strokeWidth={1.6} /></button></header>
+    <header className={styles.header}><button type="button" aria-label="뒤로가기" onClick={() => navigateBack(router)} className={styles.iconButton}><ArrowLeft size={21} strokeWidth={1.7} /></button><span>내 프로필</span><button type="button" aria-label="설정" onClick={() => router.push("/tools")} className={styles.iconButton}><Settings size={20} strokeWidth={1.6} /></button></header>
     <main className={styles.content}>
       {loadError && <p role="alert" className={styles.error}>{loadError}<button type="button" aria-label="안내 닫기" onClick={() => setLoadError("")}><X size={15} /></button></p>}
       <section className={styles.hero} style={{ background: coverGradient || undefined }}>

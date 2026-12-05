@@ -209,7 +209,6 @@ function SwipeUserItem({
   isFavorite,
   lastMessage,
   unreadCount,
-  isOnline,
   onClick,
   onBlock,
   onHide,
@@ -359,11 +358,6 @@ function SwipeUserItem({
         <div className="flex items-center gap-3">
           <div className="relative shrink-0">
             <TextAvatar nickname={u.nickname} profileImage={u.profileImage} size={44} />
-            <span
-              className={`absolute bottom-0 left-0 w-3 h-3 rounded-full border-2 border-white ${
-                isOnline ? "bg-green-400" : "bg-gray-300"
-              }`}
-            />
           </div>
 
           <div className="flex-1 min-w-0">
@@ -435,9 +429,6 @@ export default function Chat() {
   const [mutedDocs, setMutedDocs] = useState<Record<string, string>>({});
   const [favoriteDocs, setFavoriteDocs] = useState<Record<string, string>>({});
 
-  const [onlineUsers, setOnlineUsers] = useState<Set<string>>(
-    new Set()
-  );
 
   const [unreadCounts, setUnreadCounts] = useState<
     Record<string, number>
@@ -652,38 +643,6 @@ export default function Chat() {
       setFavoriteDocs(docs);
     });
   }, [uid]);
-
-  useEffect(() => {
-    if (!nickname) return;
-
-    const presRef = doc(db, "presence", nickname);
-
-    setDoc(presRef, {
-      isOnline: true,
-      lastSeen: serverTimestamp(),
-    });
-
-    return () => {
-      setDoc(presRef, {
-        isOnline: false,
-        lastSeen: serverTimestamp(),
-      });
-    };
-  }, [nickname]);
-
-  useEffect(() => {
-    return onSnapshot(collection(db, "presence"), (snap) => {
-      const online = new Set<string>();
-
-      snap.docs.forEach((d) => {
-        if (d.data().isOnline) {
-          online.add(d.id);
-        }
-      });
-
-      setOnlineUsers(online);
-    });
-  }, []);
 
   /* 친구 목록 — friends 컬렉션은 { users: [uid1, uid2] } 구조 */
   useEffect(() => {
@@ -1593,29 +1552,11 @@ export default function Chat() {
                   {currentChatUser.nickname[0]}
                 </div>
               )}
-
-              <span
-                className={`absolute bottom-0 left-0 w-3 h-3 rounded-full border-2 border-white ${
-                  onlineUsers.has(
-                    currentChatUser.nickname
-                  )
-                    ? "bg-green-400"
-                    : "bg-gray-300"
-                }`}
-              />
             </div>
 
             <div className="min-w-0">
               <div className="truncate font-bold text-gray-800">
                 {currentChatUser.nickname}
-              </div>
-
-              <div className="text-xs text-gray-400">
-                {onlineUsers.has(
-                  currentChatUser.nickname
-                )
-                  ? "온라인"
-                  : "오프라인"}
               </div>
             </div>
           </div>
@@ -2279,7 +2220,6 @@ export default function Chat() {
             unreadCount={
               unreadCounts[u.nickname] || 0
             }
-            isOnline={onlineUsers.has(u.nickname)}
             isHidden={!!hiddenDocs[u.id]}
             isMuted={!!mutedDocs[u.id]}
             isFavorite={!!favoriteDocs[u.id]}

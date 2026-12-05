@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { navigateBack } from "@/lib/back-navigation";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { db, auth } from "@/app/firebase";
@@ -54,7 +55,7 @@ export default function AppInfoPage() {
       <div className="relative z-10">
         {/* 헤더 */}
         <div className="flex items-center h-14 px-4 bg-white">
-          <button onClick={() => router.push("/home")}
+          <button onClick={() => navigateBack(router)}
             className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3">←</button>
           <span className="font-black text-slate-800 text-base">앱 정보</span>
           {nickname === "Stella" && adminModeOn && (

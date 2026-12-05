@@ -671,7 +671,6 @@ export default function HomePage() {
                         <div className="relative w-14 h-14 rounded-full  ring-[3px] ring-orange-200">
                           <TextAvatar nickname={f.nickname} profileImage={f.profileImage} fill />
                         </div>
-                        <span className="absolute bottom-0 left-0 w-3.5 h-3.5 rounded-full bg-green-400 border-2 border-white" />
                         {unread > 0 && (
                           <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center px-1 shadow">
                             {unread > 99 ? "99+" : unread}
