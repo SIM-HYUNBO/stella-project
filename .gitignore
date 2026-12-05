@@ -40,3 +40,9 @@ next-env.d.ts
 *.jks
 *.keystore
 /android/app/google-services.json
+
+# iOS build output and signing material
+/output/ios/
+*.p12
+*.mobileprovision
+*.p8

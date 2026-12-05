@@ -1,0 +1,74 @@
+name: iOS build check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-build.yml'
+      - 'scripts/prepare-ios.mjs'
+      - 'capacitor.config.ts'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: Build without Apple certificates
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Prepare iOS project
+        run: npm run ios:sync
+      - name: Check project and permissions
+        run: |
+          xcodebuild -version
+          plutil -lint ios/App/App/Info.plist
+          xcodebuild -list -project ios/App/App.xcodeproj
+      - name: Compile for iOS Simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output/ios
+          xcodebuild build \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath output/ios/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            2>&1 | tee output/ios/build.log
+          ditto -c -k --sequesterRsrc --keepParent \
+            output/ios/DerivedData/Build/Products/Debug-iphonesimulator/App.app \
+            output/ios/WAGIE-iOS-Simulator.zip
+      - name: Save simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: WAGIE-iOS-Simulator-${{ github.run_number }}
+          path: output/ios/WAGIE-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WAGIE-iOS-build-log-${{ github.run_number }}
+          path: output/ios/build.log
+          if-no-files-found: ignore
+          retention-days: 7

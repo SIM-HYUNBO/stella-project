@@ -4,7 +4,8 @@ const config: CapacitorConfig = {
   appId: 'com.WAGIE.app',
   appName: 'WAGIE',
   webDir: 'native-shell',
-  // Online test APK only: Next.js API routes continue running on the website.
+  // Online native test shell: Next.js API routes continue running on the website.
+  // iOS is currently an unsigned simulator build; App Store release needs separate signing and review preparation.
   // Release builds are blocked in android/app/build.gradle until bundled shipping is configured.
   server: {
     url: 'https://www.wagie.net',
