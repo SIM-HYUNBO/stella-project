@@ -7,11 +7,11 @@ import { PushNotifications } from "@capacitor/push-notifications";
 import type { PluginListenerHandle } from "@capacitor/core";
 import { auth, db } from "@/app/firebase";
 import { saveFCMToken } from "@/app/hooks/usePushSubscription";
-import { isAndroidApp, notificationPath, stopNativePush } from "@/lib/native-push";
+import { isNativeApp, notificationPath, stopNativePush } from "@/lib/native-push";
 export default function NativePush() {
   const router = useRouter();
   useEffect(() => {
-    if (!isAndroidApp()) return;
+    if (!isNativeApp()) return;
     let active = true, previousUid: string | null = null;
     const handles: PluginListenerHandle[] = [];
     const listen = async () => {

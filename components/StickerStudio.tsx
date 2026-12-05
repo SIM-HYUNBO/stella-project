@@ -103,7 +103,7 @@ function Studio({ onClose, onSend }: { onClose: () => void; onSend?: (sticker: C
   };
 
   return <div className="min-h-full bg-[#f8fafc] text-slate-700">
-    <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-5 py-4">
+    <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-5 py-4" style={{ paddingTop: "calc(1rem + env(safe-area-inset-top))" }}>
       <button aria-label="이모티콘 공방 닫기" disabled={busy} onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50 disabled:opacity-40"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m14 6-6 6 6 6" /></svg></button>
       <h1 className="text-base font-bold">{animals ? "와기 이모티콘" : "이모티콘 공방"}</h1><span className="w-9" />
     </header>

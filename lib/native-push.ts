@@ -2,6 +2,7 @@ import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
 
 export const isAndroidApp = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+export const isNativeApp = () => Capacitor.isNativePlatform();
 let registration: Promise<string | null> | null = null;
 export async function nativePushPermission(request = false) {
   let permission = await PushNotifications.checkPermissions();
@@ -12,7 +13,8 @@ export async function nativePushToken(request = false): Promise<string | null> {
   if (registration) return registration;
   registration = (async () => {
     if (await nativePushPermission(request) !== "granted") return null;
-    await PushNotifications.createChannel({ id: "wagie_messages_v1", name: "와기 메시지", importance: 4, sound: "alert1.mp3", vibration: true, visibility: 0 });
+    // Notification channels are an Android-only concept; iOS rejects this call.
+    if (isAndroidApp()) await PushNotifications.createChannel({ id: "wagie_messages_v1", name: "와기 메시지", importance: 4, sound: "alert1.mp3", vibration: true, visibility: 0 });
     const handles: PluginListenerHandle[] = [];
     let timer: ReturnType<typeof setTimeout> | undefined;
     let resolveToken!: (token: string) => void;
@@ -30,7 +32,7 @@ export async function nativePushToken(request = false): Promise<string | null> {
   try { return await registration; } finally { registration = null; }
 }
 export async function stopNativePush() {
-  if (!isAndroidApp()) return;
+  if (!isNativeApp()) return;
   if (registration) await registration.catch(() => {});
   await PushNotifications.unregister();
   await PushNotifications.removeAllDeliveredNotifications();

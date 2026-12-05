@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { auth, db, getFirebaseMessaging } from "@/app/firebase";
 import { getToken } from "firebase/messaging";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
-import { isAndroidApp, nativePushPermission, nativePushToken, stopNativePush } from "@/lib/native-push";
+import { isNativeApp, nativePushPermission, nativePushToken, stopNativePush } from "@/lib/native-push";
 import { deleteToken } from "firebase/messaging";
 const EVENT = "wagie:push-preference";
 
@@ -12,7 +12,7 @@ export async function saveFCMToken(nickname: string, request = false): Promise<b
   if (!user || !nickname) return false;
   const profile = await getDoc(doc(db, "users", user.uid));
   if (profile.data()?.pushEnabled === false) return false;
-  if (isAndroidApp()) {
+  if (isNativeApp()) {
     const token = await nativePushToken(request);
     if (!token || auth.currentUser?.uid !== user.uid) return false;
     const response = await fetch("/api/push-device", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` }, body: JSON.stringify({ token }) });
@@ -36,7 +36,7 @@ export async function disconnectPush() {
   if (!user) return;
   const key = `wagie-push:${user.uid}`;
   const token = localStorage.getItem(key);
-  const android = isAndroidApp();
+  const native = isNativeApp();
   const results = await Promise.allSettled([
     (async () => {
       if (!token) return false;
@@ -44,7 +44,7 @@ export async function disconnectPush() {
       return response.ok;
     })(),
     (async () => {
-      if (android) { await stopNativePush(); return !token; }
+      if (native) { await stopNativePush(); return !token; }
       const messaging = await getFirebaseMessaging();
       return messaging ? await deleteToken(messaging) : !token;
     })(),
@@ -56,8 +56,8 @@ export async function disconnectPush() {
 export async function setPushPreference(enabled: boolean) {
   const user = auth.currentUser;
   if (!user) throw Error("다시 로그인해 줘.");
-  if (enabled && isAndroidApp()) {
-    if (await nativePushPermission(true) !== "granted") throw Error("안드로이드 설정에서 와기 알림을 허용해 줘.");
+  if (enabled && isNativeApp()) {
+    if (await nativePushPermission(true) !== "granted") throw Error("기기 설정에서 와기 알림을 허용해 줘.");
   } else if (enabled) {
     if (typeof Notification === "undefined" || !("serviceWorker" in navigator)) throw Error("이 브라우저는 푸시 알림을 지원하지 않아.");
     const permission = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
@@ -81,9 +81,9 @@ export function usePushSubscription(nickname: string | null) {
     let active = true;
     const check = async () => {
       if (!nickname || !auth.currentUser) return;
-      if (!isAndroidApp() && typeof Notification === "undefined") return;
+      if (!isNativeApp() && typeof Notification === "undefined") return;
       try {
-        const blocked = isAndroidApp() ? await nativePushPermission() === "denied" : Notification.permission === "denied";
+        const blocked = isNativeApp() ? await nativePushPermission() === "denied" : Notification.permission === "denied";
         if (active) setIsBlocked(blocked);
         const enabled = await saveFCMToken(nickname); if (active) setIsSubscribed(enabled);
       }

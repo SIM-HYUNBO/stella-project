@@ -123,7 +123,7 @@ const PageContainer = ({ children }) => {
         <div className="absolute -bottom-12 left-1/3 w-48 h-48 rounded-full blur-3xl opacity-30" style={{ background: "#dbeafe" }}/>
       </div>
 
-      <div className="flex flex-col w-full max-w-4xl relative pb-12 z-10" style={{ paddingTop: "calc(60px + env(safe-area-inset-top))" }}>
+      <div className="flex flex-col w-full max-w-4xl relative z-10" style={{ paddingTop: "calc(60px + env(safe-area-inset-top))", paddingBottom: "calc(48px + env(safe-area-inset-bottom))" }}>
         <Header />
 
         <main className="w-full p-4 relative z-10">
@@ -132,7 +132,7 @@ const PageContainer = ({ children }) => {
       </div>
 
       {/* 하단 네비게이션 */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-100 h-[58px] shadow-[0_-2px_20px_rgba(14,165,233,0.08)] flex justify-center">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-100 min-h-[58px] shadow-[0_-2px_20px_rgba(14,165,233,0.08)] flex justify-center" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="flex items-center justify-around w-full max-w-4xl px-1">
           {NAV_ITEMS.map(({ label, path, icon }) => {
             const active = pathname === path || pathname?.startsWith(path + "/");
