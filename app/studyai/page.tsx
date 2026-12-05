@@ -1,5 +1,8 @@
 "use client";
 
+import AIWeatherCard from "@/components/AIWeatherCard";
+import { parseWeatherCard, type WeatherCardData } from "@/lib/ai-weather";
+import AILocationStatus from "@/components/AILocationStatus";
 import { matchAppNavigation } from "@/lib/app-navigation";
 import { navigateBack } from "@/lib/back-navigation";
 import AIAssistantActions from "@/components/AIAssistantActions";
@@ -36,6 +39,7 @@ import {
 ========================================================= */
 
 type StudyMsg = {
+  weather?: WeatherCardData | null;
   feedback?: "like" | "dislike" | null;
   id: string;
   media?: AIMedia;
@@ -659,6 +663,11 @@ function StudyAIPage() {
   const [mediaBusy, setMediaBusy] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [historyReady, setHistoryReady] = useState(false);
+  const responseWeather = useRef<WeatherCardData | null>(null);
+  const readWeatherResponse = (body: ReadableStream<Uint8Array>, onChunk: (text:string)=>void) => {
+    responseWeather.current = null;
+    return readAIStream(body,onChunk,value=>{ responseWeather.current=parseWeatherCard(value); });
+  };
   const sendingRef = useRef(false);
   const [retryingId, setRetryingId] = useState<string | null>(null);
   const [user, setUser] =
@@ -781,8 +790,8 @@ function StudyAIPage() {
       if (!res.ok) throw await requestError(res);
       clearRateLimit();
       if (!res.body) throw new Error("empty response");
-      const full = await readAIStream(res.body, setStreamingText);
-      await addDoc(collection(db, "studyChats", user.uid, "messages"), {  role: "ai", content: full, createdAt: serverTimestamp() });
+      const full = await readWeatherResponse(res.body, setStreamingText);
+      await addDoc(collection(db, "studyChats", user.uid, "messages"), {  role: "ai", content: full, weather: responseWeather.current, createdAt: serverTimestamp() });
     } catch (err: any) {
       if (!saved) throw err;
       setErrorMsg(friendlyError(err?.message || ""));
@@ -803,14 +812,14 @@ function StudyAIPage() {
       if (!response.ok) throw await requestError(response);
       clearRateLimit();
       if (!response.body) throw new Error("empty response");
-      const full = await readAIStream(response.body, () => {});
+      const full = await readWeatherResponse(response.body, () => {});
       await runTransaction(db, async transaction => {
         const target = doc(db, "studyChats", user.uid, "messages", id);
         const prompt = doc(db, "studyChats", user.uid, "messages", context.prompt.id);
         const current = await transaction.get(target);
         const question = await transaction.get(prompt);
         if (!current.exists() || !question.exists() || current.data().content !== context.target.content || question.data().content !== context.prompt.content) throw new Error("conversation changed");
-        transaction.update(target, { content: full, feedback: null });
+        transaction.update(target, { content: full, weather: responseWeather.current, feedback: null });
       });
     } catch (error: any) {
       setErrorMsg(error?.message === "conversation changed" ? "대화가 변경돼서 교체하지 않았어. 다시 눌러 줘." : friendlyError(error?.message || ""));
@@ -840,8 +849,8 @@ function StudyAIPage() {
       if (!res.ok) throw await requestError(res);
       clearRateLimit();
       if (!res.body) throw new Error("empty response");
-      const full = await readAIStream(res.body, setStreamingText);
-      await addDoc(collection(db, "studyChats", user.uid, "messages"), { role: "ai", content: full, createdAt: serverTimestamp() });
+      const full = await readWeatherResponse(res.body, setStreamingText);
+      await addDoc(collection(db, "studyChats", user.uid, "messages"), { role: "ai", content: full, weather: responseWeather.current, createdAt: serverTimestamp() });
     } catch (err: any) {
       if (!userSaved) setInput(userText); setErrorMsg(friendlyError(err?.message || "")); }
     finally { sendingRef.current = false; setIsStreaming(false); setStreamingText(""); }
@@ -1059,6 +1068,7 @@ function StudyAIPage() {
                     }
                   />
                   {retryingId === msg.id && <p role="status" className="mt-2 animate-pulse text-xs text-sky-500">새 답변을 만들고 있어…</p>}
+                  <AIWeatherCard value={msg.weather} />
                   <AIAssistantActions messageId={`study:${msg.id}`} content={msg.content} feedback={msg.feedback} disabled={isStreaming || mediaBusy} onError={setErrorMsg} onRetry={() => retryAnswer(msg.id)} onFeedback={async feedback => { await updateDoc(doc(db, "studyChats", user.uid, "messages", msg.id), { feedback }); }} />
                   {!isStreaming && msg.id === messages.filter(message => message.role === "ai").slice(-1)[0]?.id && <p className="mt-1 text-[11px] font-normal text-slate-400">AI의 답변은 정확하지 않을 수 있습니다</p>}
                 </div>
@@ -1156,6 +1166,7 @@ function StudyAIPage() {
       ===================================================== */}
 
       <div className="z-10 shrink-0 px-4 pb-5 pt-1.5">
+          <AILocationStatus />
         <div
           className="mx-auto max-w-2xl flex items-end gap-2.5 rounded-[28px] px-4 py-3 transition-all"
           style={{

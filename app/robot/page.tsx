@@ -1,5 +1,8 @@
 "use client";
 
+import AIWeatherCard from "@/components/AIWeatherCard";
+import { parseWeatherCard, type WeatherCardData } from "@/lib/ai-weather";
+import AILocationStatus from "@/components/AILocationStatus";
 import { matchAppNavigation } from "@/lib/app-navigation";
 import { navigateBack } from "@/lib/back-navigation";
 import AIVoiceConversation from "@/components/AIVoiceConversation";
@@ -28,7 +31,7 @@ import {
   serverTimestamp, deleteDoc, doc, setDoc, updateDoc,
 } from "firebase/firestore";
 
-type ChatMessage = { feedback?: "like" | "dislike" | null; id: string; role: "user" | "assistant"; content: string; createdAt: any; sessionId?: string; media?: AIMedia; };
+type ChatMessage = { weather?: WeatherCardData | null; feedback?: "like" | "dislike" | null; id: string; role: "user" | "assistant"; content: string; createdAt: any; sessionId?: string; media?: AIMedia; };
 
 const accent = { from: "#38bdf8", to: "#2797d4", shadow: "rgba(56,189,248,0.22)", ring: "#bae6fd" };
 
@@ -80,6 +83,11 @@ function RobotPage() {
   const [historyError, setHistoryError] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const historyDialog = useRef<HTMLDialogElement>(null);
+  const responseWeather = useRef<WeatherCardData | null>(null);
+  const readWeatherResponse = (body: ReadableStream<Uint8Array>, onChunk: (text:string)=>void) => {
+    responseWeather.current = null;
+    return readAIStream(body,onChunk,value=>{ responseWeather.current=parseWeatherCard(value); });
+  };
   const sendingRef = useRef(false);
   const [retryingId, setRetryingId] = useState<string | null>(null);
   const [conversationTitles, setConversationTitles] = useState<Record<string, string>>({});
@@ -190,7 +198,7 @@ function RobotPage() {
     if (!res.ok) throw await requestError(res);
       clearRateLimit();
     if (!res.body) throw new Error("empty response");
-    return readAIStream(res.body, onChunk);
+    return readWeatherResponse(res.body, onChunk);
   };
 
   const startVoice = () => {
@@ -222,7 +230,7 @@ function RobotPage() {
       await batch.commit(); saved = true;
       const history = mediaHistory([...messages.slice(0, index), { ...messages[index], content: text }]);
       const full = await streamAI(history, setStreamingText);
-      await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: sessionId || "legacy", role: "assistant", content: full, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: sessionId || "legacy", role: "assistant", content: full, weather: responseWeather.current, createdAt: serverTimestamp() });
     } catch (err: any) {
       if (!saved) throw err;
       setErrorMsg(friendlyError(err?.message || ""));
@@ -243,14 +251,14 @@ function RobotPage() {
       if (!response.ok) throw await requestError(response);
       clearRateLimit();
       if (!response.body) throw new Error("empty response");
-      const full = await readAIStream(response.body, () => {});
+      const full = await readWeatherResponse(response.body, () => {});
       await runTransaction(db, async transaction => {
         const target = doc(db, "robotChats", user.uid, "messages", id);
         const prompt = doc(db, "robotChats", user.uid, "messages", context.prompt.id);
         const current = await transaction.get(target);
         const question = await transaction.get(prompt);
         if (!current.exists() || !question.exists() || current.data().content !== context.target.content || question.data().content !== context.prompt.content) throw new Error("conversation changed");
-        transaction.update(target, { content: full, feedback: null });
+        transaction.update(target, { content: full, weather: responseWeather.current, feedback: null });
       });
     } catch (error: any) {
       setErrorMsg(error?.message === "conversation changed" ? "대화가 변경돼서 교체하지 않았어. 다시 눌러 줘." : friendlyError(error?.message || ""));
@@ -281,7 +289,7 @@ function RobotPage() {
       stage = "답변 요청";
       const full = await streamAI(history, (t) => setStreamingText(t), !!voiceText);
       stage = "답변 저장";
-      await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: targetSession, role: "assistant", content: full, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: targetSession, role: "assistant", content: full, weather: responseWeather.current, createdAt: serverTimestamp() });
       return full;
     } catch (err: any) {
       if (!userSaved && !voiceText) setInput(userText);
@@ -438,6 +446,7 @@ function RobotPage() {
                   <p className={`mb-2 text-xs font-medium ${theme.answerName}`}>{robotName}</p>
                   <div className="whitespace-pre-wrap break-words"><AIResponse text={msg.content} /></div>
                   {retryingId === msg.id && <p role="status" className="mt-2 animate-pulse text-xs text-sky-500">새 답변을 만들고 있어…</p>}
+                  <AIWeatherCard value={msg.weather} />
                   <AIAssistantActions messageId={`robot:${msg.id}`} content={msg.content} feedback={msg.feedback} disabled={isStreaming || mediaBusy} onError={setErrorMsg} onRetry={() => retryAnswer(msg.id)} onFeedback={async feedback => { await updateDoc(doc(db, "robotChats", user.uid, "messages", msg.id), { feedback }); }} />
                   {!isStreaming && msg.id === messages.filter(message => message.role === "assistant").slice(-1)[0]?.id && <p className="mt-1 text-[11px] font-normal text-slate-400">AI의 답변은 정확하지 않을 수 있습니다</p>}
                 </article>
@@ -467,6 +476,7 @@ function RobotPage() {
         <div className="mx-auto w-full max-w-2xl px-4">{pendingMedia && <AIMediaPreview media={pendingMedia} onRemove={isStreaming ? undefined : () => setPendingMedia(null)} />}{mediaBusy && <p role="status" className="pb-2 text-xs text-slate-400">첨부를 준비하고 있어…</p>}</div>
         {/* 젤리 입력창 */}
         <div className="px-4 pb-5 pt-2.5 shrink-0">
+          <AILocationStatus />
           <div className="relative flex items-center gap-2.5 rounded-full px-5 py-3 transition-all overflow-visible"
             style={{
               background: "linear-gradient(120deg, rgba(255,252,235,0.94), rgba(255,255,255,0.92) 45%, rgba(239,249,255,0.94))",

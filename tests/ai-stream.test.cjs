@@ -13,5 +13,8 @@ const stream = text => new ReadableStream({ start(controller) { for (const byte 
   await assert.rejects(context.exports.readAIStream(stream('data: [DONE]\n'), () => {}), /empty response/);
   await assert.rejects(context.exports.readAIStream(stream('data: {"error":{"message":"rate limit"}}\n'), () => {}), /rate limit/);
   assert.equal(await context.exports.readAIStream(stream('data: {"choices":[{"delta":{"content":"끝"}}]}'), () => {}), '끝');
-  console.log('AI stream: 4 checks passed');
+  let card;
+  assert.equal(await context.exports.readAIStream(stream('data: {"weatherCard":{"place":"현재 위치 주변","temperature":9}}\n\ndata: {"choices":[{"delta":{"content":"비가 와요"}}]}\n\ndata: [DONE]\n'), () => {}, value => { card=value; }), '비가 와요');
+  assert.equal(card.temperature,9);assert.equal(card.place,'현재 위치 주변');
+  console.log('AI stream: text, errors, split chunks and weather metadata checks passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

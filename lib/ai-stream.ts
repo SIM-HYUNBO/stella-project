@@ -1,5 +1,5 @@
 // Keep incomplete SSE lines across network chunks (including split UTF-8).
-export async function readAIStream(body: ReadableStream<Uint8Array>, onChunk: (text: string) => void): Promise<string> {
+export async function readAIStream(body: ReadableStream<Uint8Array>, onChunk: (text: string) => void, onWeather?: (value: unknown) => void): Promise<string> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "", full = "", finished = false;
@@ -9,6 +9,7 @@ export async function readAIStream(body: ReadableStream<Uint8Array>, onChunk: (t
     if (!raw) return;
     if (raw === "[DONE]") { finished = true; return; }
     const data = JSON.parse(raw);
+    if (data.weatherCard) { onWeather?.(data.weatherCard); return; }
     if (data.error) throw new Error(data.error.message || "server stream error");
     const text = data.choices?.[0]?.delta?.content;
     if (typeof text === "string") { full += text; onChunk(full); }
