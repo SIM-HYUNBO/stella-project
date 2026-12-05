@@ -123,7 +123,7 @@ const PageContainer = ({ children }) => {
         <div className="absolute -bottom-12 left-1/3 w-48 h-48 rounded-full blur-3xl opacity-30" style={{ background: "#dbeafe" }}/>
       </div>
 
-      <div className="flex flex-col w-full max-w-4xl relative pb-12 pt-[60px] z-10">
+      <div className="flex flex-col w-full max-w-4xl relative pb-12 z-10" style={{ paddingTop: "calc(60px + env(safe-area-inset-top))" }}>
         <Header />
 
         <main className="w-full p-4 relative z-10">
