@@ -21,7 +21,7 @@ async function handle({ id, type, text, voiceId = 'F1' }) {
     if (!styles.has(voiceId)) styles.set(voiceId, await loadVoiceStyle([`${ASSETS}/voice_styles/${voiceId}.json`]));
     if (type === 'init') { self.postMessage({ id, type: 'ready', voiceId }); return; }
     if (type !== 'speak' || typeof text !== 'string' || !text.trim() || text.length > 6000) throw Error('Invalid voice request');
-    const result = await engine.call(text, 'ko', styles.get(voiceId), 5, 1.0);
+    const result = await engine.call(text, 'ko', styles.get(voiceId), 8, 0.98);
     const samples = Float32Array.from(result.wav);
     self.postMessage({ id, type: 'audio', voiceId, samples, sampleRate: engine.sampleRate }, [samples.buffer]);
   } catch {

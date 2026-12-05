@@ -1,4 +1,4 @@
-import { spokenAIText } from "./ai-voice-text";
+import { spokenAIText, speechChunks } from "./ai-voice-text";
 export { spokenAIText } from "./ai-voice-text";
 type VoiceReply = { id: number; type: string; voiceId?: string; message?: string; samples?: Float32Array; sampleRate?: number };
 type Pending = { resolve: (value: VoiceReply) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout>; progress?: (message: string) => void; voiceId: string };
@@ -21,7 +21,7 @@ export class NaturalAIVoice {
   }
   private request(type: string, text?: string, progress?: (message: string) => void, gender = this.gender): Promise<VoiceReply> {
     if (!this.worker) {
-      this.worker = new Worker('/voice/supertonic-worker.js?v=voice-presets-2', { type: 'module' });
+      this.worker = new Worker('/voice/supertonic-worker.js?v=voice-units-3', { type: 'module' });
       this.worker.onmessage = ({ data }: MessageEvent<VoiceReply>) => {
         const pending = this.pending.get(data.id);
         if (!pending) return;
@@ -59,7 +59,7 @@ export class NaturalAIVoice {
         const spoken = spokenAIText(text);
         if (!spoken) throw Error('Empty speech');
         // Small chunks keep time to first audio and peak memory bounded.
-        const chunks = (spoken.match(/[^.!?。！？]{1,160}(?:[.!?。！？]+|\s|$)|[\s\S]{1,160}/g) || [spoken]).filter(chunk => chunk.trim());
+        const chunks = speechChunks(spoken);
         const generate = (chunk: string) => this.request('speak', chunk.trim(), undefined, gender).then(audio => ({ audio }), error => ({ error }));
         let nextAudio = generate(chunks[0]);
         let didStart = false;
