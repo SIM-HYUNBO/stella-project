@@ -18,7 +18,12 @@ function setup(providerFails = false) {
   const server = moduleAt('lib/points-server.ts', name => shared[name] || require(name));
   shared['@/lib/points-server'] = server;
   const route = moduleAt('app/api/points/route.ts', name => name === 'next/server' ? { NextResponse: { json: (body, options) => ({ body, status: options?.status || 200 }) } } : shared[name], { fetch: async () => ({ ok: !providerFails, json: async () => ({ choices: [{ message: { content: JSON.stringify({ animal: 'cat', color: '#bbaaff', accent: '#ffcc66', background: '#fff4dd', accessory: 'crown' }) } }] }) }) });
-  return { packPointOrder: server.packPointOrder, storage, get: () => route.GET({}), post: body => route.POST({ json: async () => body }) };
+  shared['@/lib/push-delivery'] = { sendUserPush: async () => 'no_token' };
+  shared['@/lib/couple-profiles'] = moduleAt('lib/couple-profiles.ts');
+  let actingUid = 'user1';
+  const coupleShared = { ...shared, '@/lib/api-user': { ApiError, apiUser: async () => ({ db, uid: actingUid, nickname: storage.get('users/' + actingUid)?.nickname || 'Unknown' }), apiRateLimit: async () => {} } };
+  const coupleRoute = moduleAt('app/api/points/couple/route.ts', name => name === 'next/server' ? { NextResponse: { json: (body, options) => ({ body, status: options?.status || 200 }) } } : coupleShared[name]);
+  return { couplePost: (body, uid = 'user1') => { actingUid = uid; return coupleRoute.POST({ json: async () => body }); }, coupleGet: (uid = 'user1') => { actingUid = uid; return coupleRoute.GET({}); }, packPointOrder: server.packPointOrder, storage, get: () => route.GET({}), post: body => route.POST({ json: async () => body }) };
 }
 test('welcome credit occurs once, concurrent duplicate purchases charge once, and client prices are ignored', async () => {
   const api = setup();
@@ -145,4 +150,70 @@ test('wallet colors are free, persisted, allowlisted and survive later purchases
   assert.equal((await api.get()).body.walletColor, 'lavender');
   assert.equal((await api.post({ action: 'wallet-color', color: 'url(evil)' })).status, 400);
   assert.equal((await api.get()).body.balance, 85);
+});
+
+
+test('couple profile request costs 30P once and changes neither profile before consent', async () => {
+  const api = setup();
+  const body = { action: 'create', toUid: 'user2', theme: 'duck', requestId: 'couple-request-12345678' };
+  const results = await Promise.all([api.couplePost(body), api.couplePost(body)]);
+  assert.ok(results.every(r => r.status === 200));
+  assert.equal((await api.get()).body.balance, 70);
+  assert.equal(api.storage.get('users/user1').profileImage, undefined);
+  assert.equal(api.storage.get('users/user2').profileImage, undefined);
+  assert.equal((await api.coupleGet('user2')).body.items.length, 1);
+});
+test('couple consent applies complementary images; only the recipient can accept', async () => {
+  const api = setup();
+  const result = await api.couplePost({ action: 'create', toUid: 'user2', theme: 'rabbit', requestId: 'couple-request-12345678' });
+  const id = result.body.item.id;
+  assert.equal((await api.couplePost({ action: 'accept', id })).status, 403);
+  assert.equal((await api.couplePost({ action: 'accept', id }, 'intruder')).status, 403);
+  assert.equal((await api.couplePost({ action: 'accept', id }, 'user2')).status, 200);
+  const mine = api.storage.get('users/user1').profileImage, theirs = api.storage.get('users/user2').profileImage;
+  assert.notEqual(mine, theirs);
+  assert.ok(decodeURIComponent(mine).includes('viewBox="0 0 512 512"'));
+  assert.ok(decodeURIComponent(theirs).includes('viewBox="512 0 512 512"'));
+  await api.couplePost({ action: 'apply', id });
+  assert.equal((await api.get()).body.balance, 70);
+  await api.couplePost({ action: 'cancel', id });
+  assert.equal((await api.get()).body.balance, 70);
+});
+test('couple decline and cancellation refund once without changing existing photos', async () => {
+  const api = setup();
+  api.storage.set('users/user2', { nickname: 'Friend', profileImage: 'existing-photo' });
+  const result = await api.couplePost({ action: 'create', toUid: 'user2', theme: 'bear', requestId: 'couple-request-12345678' });
+  const id = result.body.item.id;
+  assert.equal((await api.couplePost({ action: 'decline', id }, 'user2')).status, 200);
+  await api.couplePost({ action: 'decline', id }, 'user2');
+  await api.couplePost({ action: 'cancel', id });
+  assert.equal((await api.get()).body.balance, 100);
+  assert.equal(api.storage.get('users/user2').profileImage, 'existing-photo');
+  assert.equal((await api.couplePost({ action: 'apply', id })).status, 400);
+});
+test('couple purchase validates friend, theme, balance and retry parameters', async () => {
+  const api = setup();
+  const body = { action: 'create', toUid: 'user2', theme: 'night', requestId: 'couple-request-12345678' };
+  assert.equal((await api.couplePost({ ...body, toUid: 'user1' })).status, 400);
+  assert.equal((await api.couplePost({ ...body, toUid: 'stranger' })).status, 403);
+  assert.equal((await api.couplePost({ ...body, theme: '<svg>' })).status, 400);
+  await api.couplePost(body);
+  assert.equal((await api.couplePost({ ...body, theme: 'bear' })).status, 409);
+  assert.equal((await api.get()).body.balance, 70);
+  await api.post({ action:'buy',itemId:'background-rain' });
+  await api.post({ action:'buy',itemId:'background-sunset' });
+  await api.post({ action:'buy',itemId:'frame-star' });
+  assert.equal((await api.couplePost({ ...body, requestId:'couple-request-other123' })).status, 400);
+});
+
+test('cancelling a pending couple request refunds exactly once; altered receipts are rejected', async () => {
+  const api = setup();
+  const { body } = await api.couplePost({ action:'create',toUid:'user2',theme:'duck',requestId:'couple-cancel-12345678' });
+  const id = body.item.id;
+  await Promise.all([api.couplePost({action:'cancel',id}),api.couplePost({action:'cancel',id})]);
+  assert.equal((await api.get()).body.balance,100);
+  const receipt = api.storage.get('coupleProfiles/'+id);
+  const state = JSON.parse(receipt.state); state.design.status='accepted'; receipt.state=JSON.stringify(state);
+  assert.equal((await api.couplePost({action:'apply',id})).status,409);
+  assert.equal(api.storage.get('users/user1').profileImage,undefined);
 });

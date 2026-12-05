@@ -1,6 +1,6 @@
 {
   "name": "stella-project",
-  "version": "1.5.14",
+  "version": "1.5.15",
   "private": true,
   "scripts": {
     "dev": "next dev",
