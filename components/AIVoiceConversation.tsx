@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Headphones, Mic, MicOff, X, RotateCcw, AudioLines } from "lucide-react";
+import { aiReadAloud } from "@/lib/ai-read-aloud";
 import AIRateLimit from "./AIRateLimit";
 import { AIVoiceSession, VoiceState } from "@/lib/ai-voice-session";
 import { NaturalAIVoice, AIVoiceGender } from "@/lib/natural-ai-voice";
@@ -28,6 +29,7 @@ export default function AIVoiceConversation({ disabled, name, onSend, retryAt = 
   latest.current = { disabled, onSend };
   const entry = useRef<HTMLButtonElement>(null);
   const connect = () => {
+    aiReadAloud.stop();
     if (!(window as any).SpeechRecognition && !(window as any).webkitSpeechRecognition) {
       setState({ phase: "error", error: "이 브라우저는 음성 인식을 지원하지 않아. 다른 브라우저에서 열어 줘." }); return;
     }
