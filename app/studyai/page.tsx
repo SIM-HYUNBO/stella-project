@@ -1,5 +1,6 @@
 "use client";
 
+import { matchAppNavigation } from "@/lib/app-navigation";
 import { navigateBack } from "@/lib/back-navigation";
 import AIAssistantActions from "@/components/AIAssistantActions";
 import { aiRetryContext } from "@/lib/ai-retry-context";
@@ -818,6 +819,11 @@ function StudyAIPage() {
 
   const send = async () => {
     if ((!input.trim() && !pendingMedia) || mediaBusy || !user || sendingRef.current || !historyReady) return;
+    if (!pendingMedia) {
+      const navigation = matchAppNavigation(input.trim(), true);
+      if (navigation.kind === "target") { setInput(""); setErrorMsg(null); router.push(navigation.page.href); return; }
+      if (navigation.kind === "ambiguous") { setErrorMsg("한 번에 한 페이지씩 열어 줘. 어느 페이지로 갈까?"); return; }
+    }
     sendingRef.current = true;
     const attached = pendingMedia;
     const userText = input.trim() || (attached?.kind === "video" ? "이 동영상의 대표 장면을 설명해 줘." : "이 사진을 설명해 줘.");

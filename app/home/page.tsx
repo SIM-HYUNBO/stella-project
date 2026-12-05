@@ -1,4 +1,5 @@
 "use client";
+import AppNavigator from "@/components/AppNavigator";
 import panels from "./home-panels.module.css";
 
 import { useHiddenFriends } from "@/components/HiddenFriends";
@@ -626,6 +627,8 @@ export default function HomePage() {
               <p className="text-sky-800 text-xs font-semibold">{getTodayQuote()}</p>
             </div>
           </div>
+
+          <AppNavigator />
 
           {/* ── 공유 배너 ── */}
           <div className={`${panels.panel} rounded-[24px] px-4 py-4 flex items-center justify-between gap-3`}>

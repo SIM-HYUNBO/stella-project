@@ -1,5 +1,6 @@
 "use client";
 
+import { matchAppNavigation } from "@/lib/app-navigation";
 import { navigateBack } from "@/lib/back-navigation";
 import AIVoiceConversation from "@/components/AIVoiceConversation";
 import AIAssistantActions from "@/components/AIAssistantActions";
@@ -260,6 +261,11 @@ function RobotPage() {
     if (voiceText && (!user || !historyReady)) throw new Error("대화를 불러오는 중이야. 잠시 후 다시 말해 줘.");
     if (voiceText && (sendingRef.current || mediaBusy)) throw new Error("이전 요청을 처리하고 있어. 잠시 후 다시 말해 줘.");
     if ((!(voiceText || input).trim() && !pendingMedia) || mediaBusy || !user || sendingRef.current || !historyReady) return;
+    if (!(voiceText ? null : pendingMedia)) {
+      const navigation = matchAppNavigation((voiceText || input).trim(), true);
+      if (navigation.kind === "target") { if (!voiceText) setInput(""); setErrorMsg(null); router.push(navigation.page.href); return `${navigation.page.label} 페이지를 열게.`; }
+      if (navigation.kind === "ambiguous") { const text = "한 번에 한 페이지씩 열어 줘. 어느 페이지로 갈까?"; setErrorMsg(text); return text; }
+    }
     sendingRef.current = true;
     const targetSession = sessionId || crypto.randomUUID();
     setSessionId(targetSession);
