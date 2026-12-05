@@ -48,3 +48,34 @@ test('three peers negotiate each pair once; a departure closes only that pair an
   assert.ok(connections.every(c => c.connectionState === 'closed'));
   assert.equal(stops, 0);
 });
+
+
+test('voice effects replace every outgoing microphone, preserve mute and feed future guests; off restores raw audio', async () => {
+  const exports = {};
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../lib/call-mesh.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, { exports, require: () => ({}), setTimeout, clearTimeout });
+  const raw = { kind: 'audio', readyState: 'live', enabled: false }, effect = { kind: 'audio', readyState: 'live', enabled: false }, video = { kind: 'video' };
+  let tracks = [raw, video];
+  const stream = { getAudioTracks: () => tracks.filter(t => t.kind === 'audio'), getTracks: () => tracks, removeTrack: t => { tracks = tracks.filter(x => x !== t); }, addTrack: t => { tracks.push(t); } };
+  const mesh = new exports.CallMesh('a', stream, [], async () => {}, () => {}, () => {}, () => {});
+  const senders = [0,1].map(() => ({ track: raw, async replaceTrack(t) { this.track = t; } }));
+  senders.forEach((sender,i) => mesh.peers.set(String(i), { failed:false, pc: { getSenders: () => [sender], close() {} } }));
+  try {
+    await mesh.replaceAudioTrack(effect);
+    assert.ok(senders.every(s => s.track === effect)); assert.equal(stream.getAudioTracks()[0], effect); assert.equal(effect.enabled, false);
+    assert.ok(stream.getTracks().includes(video));
+    await mesh.replaceAudioTrack(raw);
+    assert.ok(senders.every(s => s.track === raw)); assert.equal(stream.getAudioTracks()[0], raw);
+  } finally { mesh.close(); }
+});
+test('a failed voice switch rolls back other peers and does not change future guest audio', async () => {
+  const exports = {};
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../lib/call-mesh.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, { exports, require: () => ({}), setTimeout, clearTimeout });
+  const raw = { kind:'audio',readyState:'live' }, effect = { kind:'audio',readyState:'live' };
+  const stream = { getAudioTracks: () => [raw] };
+  const mesh = new exports.CallMesh('a',stream,[],async()=>{},()=>{},()=>{},()=>{});
+  const good = { track:raw,async replaceTrack(t) { this.track=t; } };
+  const bad = { track:raw,async replaceTrack(t) { if(t===effect) throw Error('failed'); this.track=t; } };
+  [good,bad].forEach((s,i)=>mesh.peers.set(String(i),{ failed:false,pc:{getSenders:()=>[s],close(){}} }));
+  try { await assert.rejects(mesh.replaceAudioTrack(effect)); assert.equal(good.track,raw); assert.equal(stream.getAudioTracks()[0],raw); }
+  finally { mesh.close(); }
+});

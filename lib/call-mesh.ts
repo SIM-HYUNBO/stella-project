@@ -6,6 +6,7 @@ type Peer = { pc: RTCPeerConnection; busy: boolean; failed: boolean; sent: boole
 export class CallMesh {
   private peers = new Map<string, Peer>();
   private closed = false;
+  private replacingAudio = false;
   constructor(private uid: string, private stream: MediaStream, private iceServers: RTCIceServer[],
     private send: (peerUid: string, type: "offer" | "answer", description: RTCSessionDescriptionInit) => Promise<unknown>,
     private onStream: (uid: string, stream: MediaStream | null) => void,
@@ -13,7 +14,7 @@ export class CallMesh {
     private onError: (uid: string) => void) {}
 
   sync(call: VideoCall) {
-    if (this.closed) return;
+    if (this.closed || this.replacingAudio) return;
     const others = call.members.filter(m => m.uid !== this.uid && m.state === "joined");
     this.peers.forEach((peer, uid) => { if (!others.some(m => m.uid === uid)) this.remove(uid, peer); });
     for (const member of others) {
@@ -26,6 +27,24 @@ export class CallMesh {
       }
       if (peer && !peer.busy && !peer.failed) void this.negotiate(member.uid, peer, signal);
     }
+  }
+  async replaceAudioTrack(track: MediaStreamTrack) {
+    if (this.closed || this.replacingAudio || track.kind !== "audio" || track.readyState === "ended") throw Error("마이크 연결을 다시 확인해 줘.");
+    this.replacingAudio = true;
+    const previous = this.stream.getAudioTracks()[0];
+    const senders = Array.from(this.peers.values()).filter(p => !p.failed).flatMap(p => p.pc.getSenders().filter(s => s.track?.kind === "audio"));
+    try {
+      const results = await Promise.allSettled(senders.map(s => s.replaceTrack(track)));
+      if (results.some(r => r.status === "rejected")) {
+        const rollback = await Promise.allSettled(senders.map(s => s.replaceTrack(previous || null)));
+        // Never leave a failed peer sending an effect the UI says is off.
+        rollback.forEach((r,i) => { if (r.status === "rejected") { const peer = Array.from(this.peers.entries()).find(([,p]) => p.pc.getSenders().includes(senders[i])); if (peer) this.fail(peer[0],peer[1]); } });
+        throw Error("목소리를 바꾸지 못했어. 다시 시도해 줘.");
+      }
+      if (this.closed) throw Error("통화가 종료됐어.");
+      this.stream.getAudioTracks().forEach(t => this.stream.removeTrack(t));
+      this.stream.addTrack(track);
+    } finally { this.replacingAudio = false; }
   }
   private create(uid: string): Peer {
     const pc = new RTCPeerConnection({ iceServers: this.iceServers });
