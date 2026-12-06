@@ -59,7 +59,7 @@ export default function FloatingCharacter() {
         aria-label="내 AI 캐릭터"
         onClick={speak}
         className="flex items-center justify-center transition active:scale-90"
-        style={{ width: 92, height: 92, animation: "wagie-companion-float 3s ease-in-out infinite" }}
+        style={{ width: 130, height: 130, animation: "wagie-companion-float 3s ease-in-out infinite" }}
       >
         <img src={image} alt="내 AI 캐릭터" className="pointer-events-none h-full w-full object-contain drop-shadow-[0_6px_14px_rgba(56,189,248,0.35)]" />
       </button>
