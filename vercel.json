@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "env": {
-    "MODERATION_ENABLED": "true"
+    "MODERATION_ENABLED": "true",
+    "APPLE_SIGN_IN_ENABLED": "true"
   }
 }
