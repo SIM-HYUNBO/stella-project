@@ -28,8 +28,3 @@ export async function apiFetch(url: string, options: RequestInit = {}) {
   headers.set("Authorization", `Bearer ${await user.getIdToken(refreshClaims)}`);
   return fetch(url, { ...options, headers });
 }
-
-export function playSendSound() {
-  if (localStorage.getItem("soundEnabled") === "false") return;
-  new Audio("/sounds/alert1.mp3").play().catch(() => {});
-}

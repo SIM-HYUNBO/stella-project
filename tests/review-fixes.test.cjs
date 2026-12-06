@@ -14,7 +14,7 @@ function fixture(){
  const user=load('lib/api-user.ts',name=>name==='@/lib/moderation-server'?guard:()=>admin);
  const hidden=load('lib/hidden-friends-server.ts',require);
  const delivery=load('lib/push-delivery.ts',require);
- const api=file=>load(file,name=>name==='@/lib/moderation-server'?guard:name==='next/server'?next:name==='@/lib/api-user'?user:name==='@/lib/push-delivery'?delivery:name==='@/lib/hidden-friends-server'?hidden:()=>admin);
+ const api=file=>load(file,name=>name==='@/lib/account-message-cleanup'?load('lib/account-message-cleanup.ts',require):name==='@/lib/moderation-server'?guard:name==='next/server'?next:name==='@/lib/api-user'?user:name==='@/lib/push-delivery'?delivery:name==='@/lib/hidden-friends-server'?hidden:()=>admin);
  const req=(uid,body)=>({headers:new Headers(uid?{Authorization:`Bearer ${uid}`} : {}),json:async()=>body});
  return {data,db,admin,user,api,req,sends,authDeleted};
 }

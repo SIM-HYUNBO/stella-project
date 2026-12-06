@@ -15,7 +15,7 @@ import { useChatDraft } from "@/app/hooks/useChatDraft";
 import { addChatDocument as addDoc } from "@/lib/event-chat-document";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import SpyIcon from "@/components/SpyIcon";
-import { apiFetch, playSendSound } from "@/lib/api-fetch";
+import { apiFetch } from "@/lib/api-fetch";
 
 import BubbleEntrance from "@/components/BubbleEntrance";
 import BubbleEffectPicker from "@/components/BubbleEffectPicker";
@@ -569,7 +569,7 @@ export default function MeetingRoomPage() {
       setSpoilerMode(false);
       setSelectedEffect("none");
       if (textOverride === undefined) clearSentDraft(rawInput);
-      playSendSound();
+
     } catch {
       alert("메시지 전송에 실패했어요. 다시 시도해줘!");
     } finally {

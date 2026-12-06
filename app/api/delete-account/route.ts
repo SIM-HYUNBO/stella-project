@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import getAdmin from "@/lib/firebaseAdmin";
+import { deleteUnreadAccountMessages } from "@/lib/account-message-cleanup";
 
 export async function POST(req: NextRequest) {
   const admin = getAdmin();
@@ -23,6 +24,7 @@ export async function POST(req: NextRequest) {
 
     let cleanupFailed = false;
     const safeDelete = async (fn: () => Promise<any>) => { try { await fn(); } catch { cleanupFailed = true; } };
+    await safeDelete(() => deleteUnreadAccountMessages(db, uid, nickname));
 
     // friends
     await safeDelete(async () => {

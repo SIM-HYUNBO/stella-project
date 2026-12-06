@@ -24,6 +24,7 @@ import FCMToken from "@/components/FCMToken";
 import NativePush from "@/components/NativePush";
 import AccountModerationGate from "@/components/AccountModerationGate";
 import AppBadge from "@/components/AppBadge";
+import ActiveChatUsers from "@/components/ActiveChatUsers";
 import { HiddenFriendsProvider } from "@/components/HiddenFriends";
 import { AppInstallProvider } from "@/components/AppInstall";
 import BirthdayNotification from "@/components/BirthdayNotification";
@@ -73,7 +74,7 @@ export default function RootLayout({ children }) {
             <ServiceWorkerRegister />
 
             {/* FCM 초기화 */}
-            <AccountModerationGate><HiddenFriendsProvider>
+            <AccountModerationGate><HiddenFriendsProvider><ActiveChatUsers>
             <FCMToken />
             <NativePush />
 
@@ -91,7 +92,7 @@ export default function RootLayout({ children }) {
             <IncomingVideoCall />
 
             <PointCosmeticsProvider><AppInstallProvider>{children}</AppInstallProvider></PointCosmeticsProvider>
-            </HiddenFriendsProvider></AccountModerationGate>
+            </ActiveChatUsers></HiddenFriendsProvider></AccountModerationGate>
 
           </FontProvider>
         </ThemeProvider>

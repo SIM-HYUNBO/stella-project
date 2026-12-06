@@ -15,7 +15,7 @@ import { useChatDraft } from "@/app/hooks/useChatDraft";
 import { addChatDocument as addDoc } from "@/lib/event-chat-document";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import SpyIcon from "@/components/SpyIcon";
-import { apiFetch, playSendSound } from "@/lib/api-fetch";
+import { apiFetch } from "@/lib/api-fetch";
 
 import BubbleEntrance from "@/components/BubbleEntrance";
 import BubbleEffectPicker from "@/components/BubbleEffectPicker";
@@ -941,7 +941,7 @@ export default function GroupChat() {
       setSpoilerMode(false);
       setSelectedEffect("none");
       if (textOverride === undefined) clearSentDraft(rawInput);
-      playSendSound();
+
       const targets = currentRoom.members.filter((m) => m !== nickname);
       if (targets.length > 0) {
         apiFetch("/api/fcm", {

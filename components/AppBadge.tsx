@@ -3,6 +3,8 @@ import { useEffect } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "@/app/firebase";
 import { useHiddenFriends } from "@/components/HiddenFriends";
+import { useActiveChatUsers } from "@/components/ActiveChatUsers";
+import { existingSenderCounts, type UnreadMessage } from "@/lib/unread-messages";
 import { collection, doc, getCountFromServer, getDocsFromServer, query, where, onSnapshot, type Query } from "firebase/firestore";
 
 export async function countUnread(source: Query, nickname: string, hiddenNames: ReadonlySet<string> = new Set()) {
@@ -26,6 +28,7 @@ export async function countUnread(source: Query, nickname: string, hiddenNames: 
 }
 
 export default function AppBadge() {
+  const people = useActiveChatUsers();
   const { ready, names } = useHiddenFriends();
   useEffect(() => {
     if (!ready || !navigator.setAppBadge || !navigator.clearAppBadge) return;
@@ -40,7 +43,14 @@ export default function AppBadge() {
         if (current === nickname) return;
         current = nickname; stopCounts(); clear();
         if (!nickname) return;
-        const sources = new Map<string, Query>([["dm", query(collection(db, "messages"), where("to", "==", nickname))]]);
+        const sources = new Map<string, Query>();
+        let dm: UnreadMessage[] = [], groupTotal = 0;
+        const updateBadge = () => {
+          if (!active) return;
+          const counts = existingSenderCounts(dm, nickname, people);
+          const total = groupTotal + Object.entries(counts).reduce((sum, [sender, count]) => names.has(sender) ? sum : sum + count, 0);
+          if (total) void navigator.setAppBadge(total).catch(() => {}); else clear();
+        };
         let active = true, generation = 0;
         const refresh = async () => {
           if (!active || document.hidden) return;
@@ -48,8 +58,8 @@ export default function AppBadge() {
           try {
             const counts = await Promise.all(Array.from(sources.values(), source => countUnread(source, nickname, names)));
             if (!active || stamp !== generation) return;
-            const total = counts.reduce((sum, count) => sum + count, 0);
-            if (total) await navigator.setAppBadge(total); else clear();
+            groupTotal = counts.reduce((sum, count) => sum + count, 0);
+            updateBadge();
           } catch { /* Keep the last known badge while offline. */ }
         };
         const stops = ["group_rooms", "meeting_rooms"].map(group => onSnapshot(
@@ -63,6 +73,9 @@ export default function AppBadge() {
           },
         ));
         const trigger = () => { void refresh(); };
+        stops.push(onSnapshot(query(collection(db, "messages"), where("to", "==", nickname)), snap => {
+          dm = snap.docs.map(doc => doc.data() as UnreadMessage); updateBadge();
+        }));
         const timer = window.setInterval(trigger, 30000);
         let readTimer: number | undefined;
         const afterRead = () => { window.clearTimeout(readTimer); readTimer = window.setTimeout(trigger, 500); };
@@ -77,6 +90,6 @@ export default function AppBadge() {
       });
     });
     return () => { stopAuth(); stopProfile(); stopCounts(); clear(); };
-  }, [ready, names]);
+  }, [ready, names, people]);
   return null;
 }

@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
 import LoadingScreen from "@/components/LoadingScreen";
-import { apiFetch, playSendSound } from "@/lib/api-fetch";
+import { apiFetch } from "@/lib/api-fetch";
 import type { SpyMember, SpyMessage } from "@/lib/spy-room";
 
 type RoomSummary = { id: string; name: string; count: number; startedAt: number | null };
@@ -125,7 +125,7 @@ export default function SpyRoomPage() {
       clearSentDraft(input);
       if (activeEntry.current !== entry) return;
       stickToBottom.current = true;
-      setRoom(view); playSendSound();
+      setRoom(view);
     } catch (e) { if (activeEntry.current === entry) setError(errorText(e)); }
     finally { setBusy(false); }
   }

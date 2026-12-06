@@ -1,4 +1,6 @@
 "use client";
+import { useActiveChatUsers } from "@/components/ActiveChatUsers";
+import { existingSenderCounts, type UnreadMessage } from "@/lib/unread-messages";
 
 import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointment";
 
@@ -15,7 +17,7 @@ import friendList from "./friend-list.module.css";
 import { useChatDraft } from "@/app/hooks/useChatDraft";
 import { addChatDocument as addDoc } from "@/lib/event-chat-document";
 import { useHiddenFriends } from "@/components/HiddenFriends";
-import { apiFetch, playSendSound } from "@/lib/api-fetch";
+import { apiFetch } from "@/lib/api-fetch";
 import { dmConstraint, messageTimestamp } from "@/lib/dm-query";
 
 import BubbleEntrance from "@/components/BubbleEntrance";
@@ -434,9 +436,9 @@ export default function Chat() {
   const [favoriteDocs, setFavoriteDocs] = useState<Record<string, string>>({});
 
 
-  const [unreadCounts, setUnreadCounts] = useState<
-    Record<string, number>
-  >({});
+  const people = useActiveChatUsers();
+  const [unreadMessages, setUnreadMessages] = useState<UnreadMessage[]>([]);
+  const unreadCounts = existingSenderCounts(unreadMessages, nickname || "", people);
 
   const [lastMessages, setLastMessages] = useState<
     Record<string, string>
@@ -679,14 +681,7 @@ export default function Chat() {
     if (!nickname) return;
     const q = query(collection(db, "messages"), where("to", "==", nickname));
     return onSnapshot(q, (snap) => {
-      const counts: Record<string, number> = {};
-      snap.docs.forEach((d) => {
-        const data = d.data();
-        if (!(data.readBy || []).includes(nickname)) {
-          counts[data.from] = (counts[data.from] || 0) + 1;
-        }
-      });
-      setUnreadCounts(counts);
+      setUnreadMessages(snap.docs.map(d => d.data() as UnreadMessage));
     });
   }, [nickname]);
 
@@ -1144,7 +1139,7 @@ export default function Chat() {
     setIsSending(true);
     try {
       await addDoc(collection(db, "messages"), msgData);
-      playSendSound();
+
       if (textOverride === undefined) clearSentDraft(rawInput);
       setReplyTo(null);
       setSpoilerMode(false);

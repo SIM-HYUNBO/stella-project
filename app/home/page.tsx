@@ -1,4 +1,6 @@
 "use client";
+import { useActiveChatUsers } from "@/components/ActiveChatUsers";
+import { existingSenderCounts, type UnreadMessage } from "@/lib/unread-messages";
 import AdminReportsPanel from "@/components/AdminReportsPanel";
 import AppNavigator from "@/components/AppNavigator";
 import panels from "./home-panels.module.css";
@@ -60,7 +62,9 @@ export default function HomePage() {
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [uid, setUid] = useState<string | null>(null);
   const [friends, setFriends] = useState<Friend[]>([]);
-  const [dmUnread, setDmUnread] = useState<Record<string, number>>({});
+  const people = useActiveChatUsers();
+  const [unreadMessages, setUnreadMessages] = useState<UnreadMessage[]>([]);
+  const dmUnread = existingSenderCounts(unreadMessages, nickname || "", people);
   const [groupUnread, setGroupUnread] = useState(0);
   const [title, setTitle] = useState<string | null>(null);
 
@@ -148,14 +152,7 @@ export default function HomePage() {
     if (!nickname) return;
     const q = query(collection(db, "messages"), where("to", "==", nickname));
     return onSnapshot(q, (snap) => {
-      const counts: Record<string, number> = {};
-      snap.forEach((d) => {
-        const data = d.data();
-        if (data.from !== nickname && !data.readBy?.includes(nickname)) {
-          counts[data.from] = (counts[data.from] || 0) + 1;
-        }
-      });
-      setDmUnread(counts);
+      setUnreadMessages(snap.docs.map(d => d.data() as UnreadMessage));
     });
   }, [nickname]);
 
@@ -254,7 +251,7 @@ export default function HomePage() {
     (u) => !userSearch || u.nickname?.toLowerCase().includes(userSearch.toLowerCase()) || u.email?.toLowerCase().includes(userSearch.toLowerCase())
   );
 
-  const visibleFriends = friends.filter(f => hidden.visible(f.uid, f.nickname));
+  const visibleFriends = friends.filter(f => people.some(person => person.uid === f.uid) && hidden.visible(f.uid, f.nickname));
   const visibleDmCount = Object.entries(dmUnread).reduce((total, [name, count]) => hidden.visible(null, name) ? total + count : total, 0);
 
   if (!nickname) {

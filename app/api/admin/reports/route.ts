@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { deleteUnreadAccountMessages } from "@/lib/account-message-cleanup";
 import { apiUser, ApiError } from "@/lib/api-user";
 import { administrator } from "@/lib/moderation-server";
 import { MODERATION_ACTIONS, suspensionUntil, type ModerationAction } from "@/lib/moderation";
@@ -44,6 +45,8 @@ export async function POST(req: Request) {
     });
     if (action === "terminate") {
       try {
+        const targetProfile = await db.collection("users").doc(result.targetUid).get();
+        if (targetProfile.data()?.nickname) await deleteUnreadAccountMessages(db, result.targetUid, targetProfile.data()!.nickname);
         await admin.auth().deleteUser(result.targetUid).catch((e: { code?: string }) => { if (e.code !== "auth/user-not-found") throw e; });
         await db.collection("users").doc(result.targetUid).delete();
         await reportRef.update({ cleanupPending: false });

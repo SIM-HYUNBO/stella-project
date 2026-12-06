@@ -5,6 +5,7 @@ import { getToken } from "firebase/messaging";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { isNativeApp, nativePushPermission, nativePushToken, stopNativePush } from "@/lib/native-push";
 import { deleteToken } from "firebase/messaging";
+import { registerPushWorker } from "@/lib/push-worker";
 const EVENT = "wagie:push-preference";
 
 export async function saveFCMToken(nickname: string, request = false): Promise<boolean> {
@@ -23,7 +24,8 @@ export async function saveFCMToken(nickname: string, request = false): Promise<b
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
   const messaging = await getFirebaseMessaging();
   if (!messaging) return false;
-  const token = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY });
+  const registration = await registerPushWorker();
+  const token = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, serviceWorkerRegistration: registration });
   if (!token || auth.currentUser?.uid !== user.uid) return false;
   const response = await fetch("/api/push-device", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` }, body: JSON.stringify({ token, platform: "web" }) });
   if (!response.ok) throw Error("알림을 등록하지 못했어.");
