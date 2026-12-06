@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), ts = require('typescript');
 function pageHarness(kind, options = {}) {
  const hooks = []; let cursor = 0, tree;
- const calls = { signup: 0, login: 0, profile: [], routes: [], persistence: [], deleted: 0 };
+ const calls = { signup: 0, login: 0, profile: [], routes: [], persistence: [], deleted: 0, resets: [] };
  const jsx = (type, props) => ({ type, ...props });
  const user = { uid: 'test-user', getIdToken: async () => 'test-only-token', delete: async () => { calls.deleted++; } };
  const react = {
@@ -18,7 +18,7 @@ function pageHarness(kind, options = {}) {
   if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
   if (name === 'next/link') return { __esModule: true, default: 'Link' };
   if (name === 'next/navigation') return { useRouter: () => ({ replace: path => calls.routes.push(path), push: path => calls.routes.push(path) }) };
-  if (name === 'firebase/auth') return { onAuthStateChanged: () => () => {}, browserLocalPersistence: 'local', browserSessionPersistence: 'session', setPersistence: async (_auth, value) => calls.persistence.push(value), signInWithEmailAndPassword: async () => { calls.login++; return { user }; }, createUserWithEmailAndPassword: async () => { calls.signup++; return { user }; } };
+  if (name === 'firebase/auth') return { sendPasswordResetEmail: async (_auth, address) => { calls.resets.push(address); if (options.resetError) throw { code: options.resetError }; }, onAuthStateChanged: () => () => {}, browserLocalPersistence: 'local', browserSessionPersistence: 'session', setPersistence: async (_auth, value) => calls.persistence.push(value), signInWithEmailAndPassword: async () => { calls.login++; return { user }; }, createUserWithEmailAndPassword: async () => { calls.signup++; return { user }; } };
   if (name === 'firebase/firestore') return { collection() {}, query() {}, where() {}, doc() {}, getDoc: async () => ({ exists: () => kind === 'login', data: () => ({nickname:'테스트'}) }), getDocs: async () => { await new Promise(setImmediate); return { empty: true }; } };
   if (name.includes('firebase')) return { auth: {}, db: {} };
   if (name.includes('usePushSubscription')) return { saveFCMToken: async () => {} };
@@ -52,6 +52,21 @@ test('signup rejects mismatched passwords before advancing', async()=>{
 });
 test('login keeps the selected persistence and only submits once',async()=>{
  const h=pageHarness('login');h.change('login-email','sample@example.com');h.change('login-password','sample123');h.find(node=>node.role==='switch').onClick();h.render();h.submit();h.submit();await h.settle();assert.equal(h.calls.login,1);assert.deepEqual(h.calls.persistence,['session']);assert.deepEqual(h.calls.routes,['/home']);
+});
+
+test('password recovery validates email, sends only after user click, and does not sign in',async()=>{
+ const h=pageHarness('login');
+ const reset=()=>h.find(node=>node.type==='button'&&typeof node.children==='string'&&node.children.includes('이메일 로그인이')).onClick();
+ assert.equal(h.calls.resets.length,0);
+ reset();await h.settle();assert.equal(h.calls.resets.length,0);assert.ok(h.find(node=>node.role==='alert'));
+ h.change('login-email',' sample@example.com ');reset();await h.settle();
+ assert.deepEqual(h.calls.resets,['sample@example.com']);assert.ok(h.find(node=>node.role==='status'));assert.equal(h.calls.login,0);
+});
+
+test('password recovery does not disclose whether an email is registered',async()=>{
+ const h=pageHarness('login',{resetError:'auth/user-not-found'});
+ h.change('login-email','unknown@example.com');h.find(node=>node.type==='button'&&typeof node.children==='string'&&node.children.includes('이메일 로그인이')).onClick();await h.settle();
+ assert.ok(h.find(node=>node.role==='status'));assert.equal(h.find(node=>node.role==='alert'),undefined);
 });
 
 test('social signup completes a profile without creating a password account',async()=>{
