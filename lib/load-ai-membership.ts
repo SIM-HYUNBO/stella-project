@@ -1,6 +1,6 @@
 import type { Membership } from "./membership";
 export class MembershipCheckError extends Error {
-  constructor(message: string, public status: number) { super(message); }
+  constructor(message: string, public status: number, public retryAfterSeconds = 0) { super(message); }
 }
 
 export async function loadAIMembership(
@@ -25,7 +25,8 @@ export async function loadAIMembership(
       return data;
     }
     if (data?.retryable !== false && [502, 503, 504, 500].includes(response.status) && attempt < 2) { await wait(500 * (attempt + 1)); continue; }
-    throw new MembershipCheckError(data?.error || `멤버십 연결에 문제가 있어. 다시 시도해 줘. (${response.status})`, response.status);
+    const retryAfter = typeof data?.retryAfterSeconds === "number" && Number.isFinite(data.retryAfterSeconds) ? Math.min(300, Math.max(0, data.retryAfterSeconds)) : 0;
+    throw new MembershipCheckError(data?.error || `멤버십 연결에 문제가 있어. 다시 시도해 줘. (${response.status})`, response.status, retryAfter);
   }
   throw new Error("멤버십을 확인하지 못했어. 다시 시도해 줘.");
 }

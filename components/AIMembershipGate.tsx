@@ -20,6 +20,7 @@ export default function AIMembershipGate({ study = false, children }: { study?: 
     let generation = 0;
     let expiryTimer: ReturnType<typeof setTimeout> | undefined;
     let checking = false;
+    let nextAutoCheck = 0;
     const check = async () => {
       if (checking) return;
       checking = true;
@@ -33,12 +34,14 @@ export default function AIMembershipGate({ study = false, children }: { study?: 
           () => user.getIdToken(true),
         );
         if (cancelled || request !== generation || auth.currentUser?.uid !== user.uid) return;
+        nextAutoCheck = Date.now() + 30_000;
         const allowed = canUseAI(membership, study) && (!membership.expiresAt || membership.expiresAt > Date.now());
         setState(allowed ? "allowed" : "denied");
         verified.current = allowed ? { uid: user.uid, study, expiresAt: membership.expiresAt } : null;
         if (allowed && membership.expiresAt) expiryTimer = setTimeout(() => { setState("loading"); void check(); }, Math.min(2147483647, Math.max(1, membership.expiresAt - Date.now())));
       } catch (e) {
         if (!cancelled && request === generation) {
+          if (e instanceof MembershipCheckError && e.retryAfterSeconds) nextAutoCheck = Date.now() + e.retryAfterSeconds * 1000;
           const previous = verified.current;
           const denied = e instanceof MembershipCheckError && [401, 403].includes(e.status);
           const stillVerified = !denied && auth.currentUser?.uid === user.uid && previous?.uid === user.uid && previous.study === study && (previous.expiresAt === null || previous.expiresAt > Date.now());
@@ -49,12 +52,13 @@ export default function AIMembershipGate({ study = false, children }: { study?: 
         }
       } finally { if (request === generation) checking = false; }
     };
-    const unsub = onAuthStateChanged(auth, () => { verified.current = null; generation++; checking = false; setState("loading"); void check(); });
-    const refresh = () => { void check(); };
+    const unsub = onAuthStateChanged(auth, () => { verified.current = null; generation++; checking = false; nextAutoCheck = 0; setState("loading"); void check(); });
+    const refresh = () => { if (document.visibilityState === "visible" && Date.now() >= nextAutoCheck) void check(); };
     const interval = window.setInterval(refresh, 60000);
     window.addEventListener("focus", refresh);
     window.addEventListener("online", refresh);
-    return () => { cancelled = true; unsub(); clearTimeout(expiryTimer); window.clearInterval(interval); window.removeEventListener("focus", refresh); window.removeEventListener("online", refresh); };
+    document.addEventListener("visibilitychange", refresh);
+    return () => { cancelled = true; unsub(); clearTimeout(expiryTimer); window.clearInterval(interval); window.removeEventListener("focus", refresh); window.removeEventListener("online", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, [study, retry]);
 
   if (state === "allowed") return <>{children}</>;

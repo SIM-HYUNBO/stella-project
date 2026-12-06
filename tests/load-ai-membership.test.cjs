@@ -9,3 +9,31 @@ test('stops after bounded connectivity retries',async()=>{let calls=0;await asse
 test('rejects invalid plan data',async()=>{await assert.rejects(loadAIMembership(async()=>Response.json({plan:'premium'}),async()=>{},async()=>{}))});
 
 test('does not retry exhausted database quota',async()=>{let calls=0;await assert.rejects(loadAIMembership(async()=>{calls++;return Response.json({error:'database quota',retryable:false},{status:503})},async()=>{},async()=>{}),/database quota/);assert.equal(calls,1)});
+
+test('preserves a bounded cooldown without accepting invalid server values',async()=>{
+  for(const [value,expected] of [[300,300],[9999,300],[-1,0],['300',0]]){
+    await assert.rejects(loadAIMembership(async()=>Response.json({error:'limited',retryable:false,retryAfterSeconds:value},{status:503}),async()=>{},async()=>{}),e=>e.status===503&&e.retryAfterSeconds===expected);
+  }
+});
+
+test('membership route does not call a generic resource limit a daily quota',async()=>{
+  const route={}, logs=[];
+  class ApiError extends Error{}
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync('app/api/membership/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{
+    exports:route,console:{error:(...args)=>logs.push(args)},require:name=>{
+      if(name==='next/server')return{NextResponse:Response};
+      if(name==='@/lib/api-user')return{ApiError,apiUser:async()=>{throw Object.assign(Error('resource error'),{code:8,details:'Quota exceeded. Bearer secret-value'});}};
+      if(name==='@/lib/membership-server')return{};
+      throw Error(name);
+    }
+  });
+  const response=await route.GET({});
+  const data=await response.json();
+  assert.equal(response.status,503);
+  assert.equal(response.headers.get('Retry-After'),'300');
+  assert.equal(data.retryable,false);
+  assert.ok(!data.error.includes('일일'));
+  assert.ok(!JSON.stringify(data).includes('secret-value'));
+  assert.ok(!JSON.stringify(logs).includes('secret-value'));
+  assert.ok(JSON.stringify(logs).includes('Quota exceeded.'));
+});
