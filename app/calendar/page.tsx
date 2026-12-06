@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import PageContainer from "@/components/PageContainer";
 import LoadingScreen from "@/components/LoadingScreen";
+import OverlayPortal from "@/components/OverlayPortal";
 import { eventOccursOn } from "@/lib/calendar-events";
 import { db } from "@/app/firebase";
 import { watchAuthState } from "../authService";
@@ -460,7 +461,7 @@ export default function CalendarPage() {
 
         {/* ── 일정 추가 모달 ── */}
         {showAdd && (
-          <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-sky-950/25 backdrop-blur-sm p-3" onClick={() => { if (!adding) setShowAdd(false); }}>
+          <OverlayPortal><div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-sky-950/25 backdrop-blur-sm p-3" onClick={() => { if (!adding) setShowAdd(false); }}>
             <div role="dialog" aria-modal="true" aria-label="일정 추가" className="jelly-panel w-full max-w-md max-h-[85dvh] overflow-y-auto bg-white rounded-[28px] p-6 space-y-4" style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom))" }} onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between">
                 <span className="text-lg font-black text-[#1c1c1e]">일정 추가</span>
@@ -539,7 +540,7 @@ export default function CalendarPage() {
               </button>
               <button disabled={adding} onClick={() => setShowAdd(false)} className="w-full py-2 text-xs text-slate-400">닫기</button>
             </div>
-          </div>
+          </div></OverlayPortal>
         )}
 
       </div>

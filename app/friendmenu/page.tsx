@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import ReportUserButton from "@/components/ReportUserButton";
+import OverlayPortal from "@/components/OverlayPortal";
 import listCards from "@/app/avatar/friend-list.module.css";
 
 import { useHiddenFriends } from "@/components/HiddenFriends";
@@ -474,10 +475,12 @@ export default function FriendsPage() {
 
       {/* 프로필 카드 모달 */}
       {profileView && hidden.visible(profileView.uid, profileView.nickname) && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end" onClick={() => setProfileView(null)}>
+        <OverlayPortal><div className="fixed inset-0 z-[100] flex flex-col justify-end" onClick={() => setProfileView(null)}>
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
           <div
-            className="relative z-10 bg-white rounded-t-[32px] overflow-hidden"
+            role="dialog" aria-modal="true" aria-label="친구 프로필"
+            className="relative z-10 max-h-[calc(100dvh-16px)] overflow-y-auto overscroll-contain bg-white rounded-t-[32px]"
+            style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* 커버 이미지 */}
@@ -536,12 +539,12 @@ export default function FriendsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </div></OverlayPortal>
       )}
 
       {/* 통화 팝업 */}
       {phonePopup && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center" onClick={() => setPhonePopup(null)}>
+        <OverlayPortal><div className="fixed inset-0 z-[110] flex items-center justify-center" onClick={() => setPhonePopup(null)}>
           <div className="absolute inset-0 bg-black/50" />
           <div
             className="relative z-10 bg-white rounded-[28px] w-72 px-6 py-7 flex flex-col items-center gap-5"
@@ -575,13 +578,13 @@ export default function FriendsPage() {
               </a>
             </div>
           </div>
-        </div>
+        </div></OverlayPortal>
       )}
       {/* 액션 시트 */}
       {actionSheet && hidden.visible(actionSheet.uid, actionSheet.nickname) && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end" onClick={() => setActionSheet(null)}>
+        <OverlayPortal><div className="fixed inset-0 z-[100] flex flex-col justify-end" onClick={() => setActionSheet(null)}>
           <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
-          <div className="relative z-10 bg-white rounded-t-[28px] pb-10 overflow-hidden" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label="친구 메뉴" className="relative z-10 max-h-[calc(100dvh-16px)] overflow-y-auto overscroll-contain bg-white rounded-t-[28px]" style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom))" }} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-center pt-3 pb-2">
               <div className="w-10 h-1 rounded-full bg-gray-200" />
             </div>
@@ -621,7 +624,7 @@ export default function FriendsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </div></OverlayPortal>
       )}
     </main>
     </PageContainer>
