@@ -1,16 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword, type User } from "firebase/auth";
 import { auth, db } from "../firebase";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, doc, getDoc, query, where, getDocs } from "firebase/firestore";
 import { saveFCMToken } from "../hooks/usePushSubscription";
 import { ArrowRight, Check, Mail, UserRound, Phone, CalendarDays, ShieldCheck, LoaderCircle } from "lucide-react";
 import AuthShell from "@/components/AuthShell";
 import { AuthInput, AuthPasswordInput } from "@/components/AuthInput";
 import styles from "@/app/welcome.module.css";
+import { signInWithApple } from "@/lib/apple-sign-in";
 
 const STEPS = ["기본 정보", "연락처", "약관"];
 
@@ -25,6 +26,8 @@ export default function SignupPage() {
   const [birthdate, setBirthdate] = useState("");
   const [phone, setPhone] = useState("");
   const [agreed, setAgreed] = useState(false);
+  const [appleUser, setAppleUser] = useState<User | null>(null);
+  const [appleBusy, setAppleBusy] = useState(false);
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -33,6 +36,35 @@ export default function SignupPage() {
   const signupLock = useRef(false);
   const [checking, setChecking] = useState(false);
 
+  useEffect(() => {
+    const current = auth.currentUser;
+    if (!current) return;
+    void (async () => {
+      const existing = await getDoc(doc(db, "users", current.uid));
+      if (existing.exists()) { router.replace("/home"); return; }
+      pendingUser.current = current;
+      setAppleUser(current);
+      if (current.displayName) setNickname(previous => previous || current.displayName!.slice(0, 30));
+    })();
+  }, [router]);
+
+  const handleAppleSignup = async () => {
+    if (advanceLock.current) return;
+    advanceLock.current = true; setError(""); setAppleBusy(true);
+    try {
+      const user = await signInWithApple();
+      const existing = await getDoc(doc(db, "users", user.uid));
+      if (existing.exists()) { router.replace("/home"); return; }
+      pendingUser.current = user;
+      setAppleUser(user);
+      if (user.displayName) setNickname(previous => previous || user.displayName!.slice(0, 30));
+    } catch (err: any) {
+      if (!/cancel/i.test(err?.message || "")) setError("Apple 로그인에 실패했어. 다시 시도해 줘.");
+    } finally {
+      advanceLock.current = false; setAppleBusy(false);
+    }
+  };
+
   const nextStep = async () => {
     if (advanceLock.current || step >= 3) return;
     advanceLock.current = true; setChecking(true); setError("");
@@ -40,9 +72,11 @@ export default function SignupPage() {
     if (step === 1) {
       if (nickname.trim().length < 2) { setError("닉네임은 2자 이상이어야 해요."); return; }
       if (nickname.trim().length > 30 || /[\/\x00-\x1f]/.test(nickname)) { setError("닉네임은 30자 이내로, 슬래시 없이 입력해 줘."); return; }
-      if (!email) { setError("이메일을 입력해주세요."); return; }
-      if (password.length < 6) { setError("비밀번호는 6자 이상이어야 해요."); return; }
-      if (password !== confirmPassword) { setError("비밀번호가 일치하지 않아요."); return; }
+      if (!appleUser) {
+        if (!email) { setError("이메일을 입력해주세요."); return; }
+        if (password.length < 6) { setError("비밀번호는 6자 이상이어야 해요."); return; }
+        if (password !== confirmPassword) { setError("비밀번호가 일치하지 않아요."); return; }
+      }
       try {
         const nickSnap = await getDocs(query(collection(db, "users"), where("nickname", "==", nickname.trim())));
         if (!nickSnap.empty) { setError("이미 사용 중인 닉네임이에요."); return; }
@@ -92,13 +126,24 @@ export default function SignupPage() {
   };
 
   return <AuthShell mode="signup" title={step === 1 ? "우리, 와기에서 만나요" : step === 2 ? "조금 더 알려 주세요" : "이제 거의 다 됐어요"} description={step === 1 ? "작은 안부를 나눌 나만의 계정을 만들어요." : step === 2 ? "친구들과 연결될 정보를 입력해 주세요." : "아래 내용을 확인하면 바로 시작할 수 있어요."}>
+    {step === 1 && !appleUser && <>
+      <div className={styles.socialRow}>
+        <button type="button" disabled={appleBusy} onClick={handleAppleSignup} className={styles.appleButton}>
+          {appleBusy ? <LoaderCircle className={styles.spinner} size={18}/> : <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16.365 1.43c0 1.14-.47 2.2-1.17 2.98-.78.9-2.07 1.6-3.12 1.5-.13-1.1.42-2.25 1.15-3 .78-.87 2.16-1.52 3.14-1.48zm2.96 17.1c-.4.92-.6 1.33-1.12 2.14-.72 1.12-1.74 2.52-3 2.53-1.12.02-1.41-.73-2.93-.72-1.52.01-1.84.74-2.96.72-1.26-.02-2.22-1.27-2.94-2.39-2.02-3.12-2.23-6.78-.98-8.73.88-1.38 2.28-2.19 3.6-2.19 1.34 0 2.18.74 3.29.74 1.08 0 1.73-.74 3.28-.74 1.17 0 2.42.64 3.3 1.74-2.9 1.59-2.43 5.73.46 6.9z"/></svg>}
+          Apple로 계속하기
+        </button>
+      </div>
+      <div className={styles.socialDivider}>또는</div>
+    </>}
     <ol className={styles.steps} aria-label="회원가입 진행 단계">{STEPS.map((label,index) => <li key={label} aria-current={step === index + 1 ? "step" : undefined} data-active={step >= index + 1}><span>{step > index + 1 ? <Check size={13} strokeWidth={2}/> : index + 1}</span><span>{label}</span></li>)}</ol>
     <form className={styles.form} onKeyDown={event => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} aria-busy={loading || checking} onSubmit={event => { event.preventDefault(); if (step === 3) void handleSignup(); else void nextStep(); }}>
       {step === 1 && <>
         <AuthInput id="signup-nickname" name="nickname" label="닉네임" type="text" autoComplete="nickname" maxLength={30} placeholder="친구들이 불러 줄 이름" icon={<UserRound size={17} strokeWidth={1.6}/>} value={nickname} onChange={event => setNickname(event.target.value)} disabled={loading || checking} required />
-        <AuthInput id="signup-email" name="email" label="이메일" type="email" autoComplete="email" placeholder="name@example.com" icon={<Mail size={17} strokeWidth={1.6}/>} value={email} onChange={event => setEmail(event.target.value)} disabled={loading || checking} required />
-        <AuthPasswordInput id="signup-password" name="new-password" label="비밀번호" autoComplete="new-password" minLength={6} placeholder="6자 이상 입력해 주세요" value={password} onChange={event => setPassword(event.target.value)} disabled={loading || checking} required />
-        <AuthPasswordInput id="signup-confirm-password" name="confirm-password" label="비밀번호 확인" autoComplete="new-password" placeholder="비밀번호를 한 번 더 입력해 주세요" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} disabled={loading || checking} required />
+        {!appleUser && <>
+          <AuthInput id="signup-email" name="email" label="이메일" type="email" autoComplete="email" placeholder="name@example.com" icon={<Mail size={17} strokeWidth={1.6}/>} value={email} onChange={event => setEmail(event.target.value)} disabled={loading || checking} required />
+          <AuthPasswordInput id="signup-password" name="new-password" label="비밀번호" autoComplete="new-password" minLength={6} placeholder="6자 이상 입력해 주세요" value={password} onChange={event => setPassword(event.target.value)} disabled={loading || checking} required />
+          <AuthPasswordInput id="signup-confirm-password" name="confirm-password" label="비밀번호 확인" autoComplete="new-password" placeholder="비밀번호를 한 번 더 입력해 주세요" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} disabled={loading || checking} required />
+        </>}
       </>}
       {step === 2 && <><AuthInput id="signup-birthdate" name="birthdate" label="생년월일" type="date" icon={<CalendarDays size={17} strokeWidth={1.6}/>} value={birthdate} onChange={event => setBirthdate(event.target.value)} disabled={loading || checking} required /><AuthInput id="signup-phone" name="phone" label="전화번호" type="tel" autoComplete="tel" inputMode="tel" placeholder="010-1234-5678" icon={<Phone size={17} strokeWidth={1.6}/>} value={phone} onChange={event => setPhone(event.target.value)} disabled={loading || checking} required /><p className={styles.fieldHint}>전화번호는 숫자만 입력해도 괜찮아요.</p></>}
       {step === 3 && <><div className={styles.agreementCard}><span className={styles.agreementIcon}><ShieldCheck size={24} strokeWidth={1.5}/></span><h2>서로를 배려하는 대화의 시작</h2><p>개인정보는 소중하게, 대화는 따뜻하게.<br/>와기 이용 약관과 <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">개인정보 처리방침</Link>을 확인해 주세요.</p></div><label className={styles.agreement}><input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)} disabled={loading} required/><span>WAGIE 이용 약관과 개인정보 처리 안내를 확인했어요.</span></label></>}
