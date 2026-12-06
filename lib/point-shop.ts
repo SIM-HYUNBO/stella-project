@@ -1,6 +1,10 @@
 export type CosmeticKind = "frame" | "bubble" | "nickname" | "duck" | "background" | "character";
 export const CHARACTER_IMAGES: Record<string, string> = {
   "character-skybot": "/characters/skybot.webp",
+  "character-pinkbot": "/characters/pinkbot.png",
+  "character-mintbot": "/characters/mintbot.png",
+  "character-lavenderbot": "/characters/lavenderbot.png",
+  "character-peachbot": "/characters/peachbot.png",
 };
 export const POINT_ITEMS = [
   { id: "frame-water", kind: "frame", name: "물방울 액자", price: 15, detail: "맑은 하늘색 유리 테두리" },
@@ -62,6 +66,10 @@ export const POINT_ITEMS = [
   {"id": "background-solid-gray", "kind": "background", "name": "라이트 그레이 단색", "price": 10, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
   {"id": "background-solid-navy", "kind": "background", "name": "네이비 단색", "price": 10, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
   {"id": "character-skybot", "kind": "character", "name": "스카이봇", "price": 20, "detail": "AI 답변 옆과 화면 구석에 늘 함께하는 하늘빛 로봇"},
+  {"id": "character-pinkbot", "kind": "character", "name": "핑크봇", "price": 20, "detail": "사랑스러운 분홍빛 로봇 친구"},
+  {"id": "character-mintbot", "kind": "character", "name": "민트봇", "price": 20, "detail": "싱그러운 민트빛 로봇 친구"},
+  {"id": "character-lavenderbot", "kind": "character", "name": "라벤더봇", "price": 20, "detail": "포근한 라벤더빛 로봇 친구"},
+  {"id": "character-peachbot", "kind": "character", "name": "피치봇", "price": 20, "detail": "따뜻한 살구빛 로봇 친구"},
 ] as const;
 export const AI_PROFILE_PRICE = 20;
 export type CosmeticSelection = Partial<Record<CosmeticKind, string>>;
