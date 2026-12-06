@@ -9,11 +9,12 @@ function fixture(){
  function ref(key){return {key,id:key.split('/').pop(),get:async()=>snapshot(key),set:async(v,o)=>o?.merge?change(key,v):data.set(key,v),update:async v=>change(key,v),delete:async()=>data.delete(key),collection:name=>collection(`${key}/${name}`)};}
  function collection(key,filters=[],maximum=Infinity){return {key,doc:id=>ref(`${key}/${id||'auto'+(++count)}`),where:(f,op,v)=>collection(key,[...filters,[f,op,v]],maximum),limit:n=>collection(key,filters,n),get:async()=>{const docs=[...data.keys()].filter(k=>k.startsWith(key+'/')&&k.split('/').length===key.split('/').length+1).filter(k=>filters.every(([f,op,v])=>op==='array-contains'?data.get(k)[f]?.includes(v):data.get(k)[f]===v)).slice(0,maximum).map(snapshot);return {docs,empty:!docs.length};},add:async value=>{const r=ref(`${key}/auto${++count}`);await r.set(value);return r;}};}
  const db={collection,collectionGroup:()=>({where:()=>({get:async()=>({docs:[]})})}),doc:ref,runTransaction:async fn=>{const writes=[];const out=await fn({get:r=>r.get(),set:(r,v,o)=>writes.push(()=>r.set(v,o)),update:(r,v)=>writes.push(()=>r.update(v)),delete:r=>writes.push(()=>r.delete())});for(const w of writes)await w();return out;},recursiveDelete:async r=>{for(const key of [...data.keys()])if(key===r.key||key.startsWith(r.key+'/'))data.delete(key);}};
- const sends=[];const admin={firestore:Object.assign(()=>db,{FieldValue:{serverTimestamp:()=>123,arrayRemove:v=>({remove:v})}}),auth:()=>({verifyIdToken:async token=>{if(!['a','b','c'].includes(token))throw Error('invalid');return {uid:token};},deleteUser:async uid=>authDeleted.push(uid)}),messaging:()=>({send:async message=>sends.push(message)})};
- const user=load('lib/api-user.ts',()=>()=>admin);
+ const sends=[];const admin={firestore:Object.assign(()=>db,{FieldValue:{serverTimestamp:()=>123,arrayRemove:v=>({remove:v})}}),auth:()=>({verifyIdToken:async token=>{if(!['a','b','c'].includes(token))throw Error('invalid');return {uid:token,auth_time:Math.floor(Date.now()/1000)};},deleteUser:async uid=>authDeleted.push(uid)}),messaging:()=>({send:async message=>sends.push(message)})};
+ const guard=load('lib/moderation-server.ts',name=>name==='./moderation'?load('lib/moderation.ts',require):require(name));
+ const user=load('lib/api-user.ts',name=>name==='@/lib/moderation-server'?guard:()=>admin);
  const hidden=load('lib/hidden-friends-server.ts',require);
  const delivery=load('lib/push-delivery.ts',require);
- const api=file=>load(file,name=>name==='next/server'?next:name==='@/lib/api-user'?user:name==='@/lib/push-delivery'?delivery:name==='@/lib/hidden-friends-server'?hidden:()=>admin);
+ const api=file=>load(file,name=>name==='@/lib/moderation-server'?guard:name==='next/server'?next:name==='@/lib/api-user'?user:name==='@/lib/push-delivery'?delivery:name==='@/lib/hidden-friends-server'?hidden:()=>admin);
  const req=(uid,body)=>({headers:new Headers(uid?{Authorization:`Bearer ${uid}`} : {}),json:async()=>body});
  return {data,db,admin,user,api,req,sends,authDeleted};
 }
@@ -33,6 +34,8 @@ function fixture(){
  f=fixture();await f.user.apiRateLimit(f.db,'a','ai',1);await assert.rejects(f.user.apiRateLimit(f.db,'a','ai',1),e=>e.status===429);
  f=fixture();f.data.set('group_rooms/g',{members:['Alice','Bob']});f.data.set('meeting_rooms/m',{members:['Alice','Bob']});
  const deletion=f.api('app/api/delete-account/route.ts');res=await deletion.POST(f.req('a',{idToken:'a',nickname:'Bob'}));assert.equal(res.status,200);assert.ok(f.data.has('users/b'));assert.ok(f.data.has('fcm_tokens/Bob'));assert.equal(f.data.get('group_rooms/g').members.includes('Alice'),false);assert.equal(f.data.get('meeting_rooms/m').members.includes('Alice'),false);assert.deepEqual(f.authDeleted,['a']);
+ f=fixture();f.admin.auth=()=>({verifyIdToken:async()=>({uid:'a',auth_time:Math.floor(Date.now()/1000)-301}),deleteUser:async uid=>f.authDeleted.push(uid)});
+ res=await f.api('app/api/delete-account/route.ts').POST(f.req('a',{idToken:'a'}));assert.equal(res.status,401);assert.ok(f.data.has('users/a'));assert.ok(f.data.has('friends/ab'));assert.equal(f.authDeleted.length,0);
  f=fixture();f.data.set('messages/msg',{from:'Alice',to:'Bob',readBy:['Alice']});f.data.set('group_rooms/g',{members:['Alice','Bob']});f.data.set('group_rooms/g/messages/other',{from:'Bob',readBy:['Alice']});
  const rename=f.api('app/api/migrate-nickname/route.ts');res=await rename.POST(f.req('a',{idToken:'a',from:'Alice',to:'Alicia'}));assert.equal(res.status,200);assert.equal(f.data.get('users/a').nickname,'Alicia');assert.equal(f.data.get('messages/msg').from,'Alicia');assert.equal(f.data.get('messages/msg').fromUid,'a');assert.equal(f.data.get('group_rooms/g/messages/other').readBy[0],'Alicia');assert.equal((await rename.POST(f.req('a',{idToken:'a',from:'Alice',to:'Alicia'}))).status,200);
  res=await rename.POST(f.req('c',{idToken:'c',from:'Bob',to:'Taken'}));assert.equal(res.status,403);

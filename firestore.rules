@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function active() {
+      let path = /databases/$(database)/documents/accountModeration/$(request.auth.uid);
+      return !exists(path) ||
+        (get(path).data.terminated != true &&
+         (get(path).data.suspendedUntil == null || get(path).data.suspendedUntil <= request.time));
+    }
+    // Moderation metadata and reports can only be written through the Admin SDK.
+    match /accountModeration/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /{root}/{document=**} {
+      allow read, write: if request.auth != null &&
+        !(root in ['accountModeration', 'moderationReports', 'moderationActions']) && active();
+    }
+  }
+}

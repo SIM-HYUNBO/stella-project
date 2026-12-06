@@ -10,6 +10,10 @@ export async function POST(req: NextRequest) {
 
     // ID 토큰 검증
     const decoded = await admin.auth().verifyIdToken(idToken);
+    const now = Math.floor(Date.now() / 1000);
+    if (typeof decoded.auth_time !== "number" || !Number.isFinite(decoded.auth_time) || decoded.auth_time > now + 60 || now - decoded.auth_time > 300) {
+      return NextResponse.json({ ok: false, error: "계정 삭제 전에 다시 로그인해서 본인을 확인해 줘." }, { status: 401 });
+    }
     const uid = decoded.uid;
 
     const db = admin.firestore();

@@ -1,27 +1,29 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), ts = require('typescript');
-function pageHarness(kind) {
+function pageHarness(kind, options = {}) {
  const hooks = []; let cursor = 0, tree;
- const calls = { signup: 0, login: 0, profile: [], routes: [], persistence: [] };
+ const calls = { signup: 0, login: 0, profile: [], routes: [], persistence: [], deleted: 0 };
  const jsx = (type, props) => ({ type, ...props });
- const user = { uid: 'test-user', getIdToken: async () => 'test-only-token', delete: async () => {} };
+ const user = { uid: 'test-user', getIdToken: async () => 'test-only-token', delete: async () => { calls.deleted++; } };
  const react = {
+  useEffect() {},
   useState(initial) { const key = cursor++; if (!(key in hooks)) hooks[key] = initial; return [hooks[key], value => { hooks[key] = typeof value === 'function' ? value(hooks[key]) : value; }]; },
   useRef(initial) { const key = cursor++; if (!(key in hooks)) hooks[key] = { current: initial }; return hooks[key]; },
  };
  const subject = {};
  const code = ts.transpileModule(fs.readFileSync(`app/${kind}/page.tsx`, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText;
- vm.runInNewContext(code, { exports: subject, navigator: {}, window: {}, alert() {}, fetch: async (url, options) => { calls.profile.push({ url, options }); return { ok: true }; }, require(name) {
+ vm.runInNewContext(code, { exports: subject, navigator: {}, window: {}, alert() {}, fetch: async (url, requestOptions) => { calls.profile.push({ url, options: requestOptions }); return options.conflictOnce && calls.profile.length === 1 ? { ok: false, status: 409, json: async () => ({error:'nickname taken'}) } : { ok: true }; }, require(name) {
   if (name === 'react') return react;
   if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
   if (name === 'next/link') return { __esModule: true, default: 'Link' };
   if (name === 'next/navigation') return { useRouter: () => ({ replace: path => calls.routes.push(path), push: path => calls.routes.push(path) }) };
-  if (name === 'firebase/auth') return { browserLocalPersistence: 'local', browserSessionPersistence: 'session', setPersistence: async (_auth, value) => calls.persistence.push(value), signInWithEmailAndPassword: async () => { calls.login++; return { user }; }, createUserWithEmailAndPassword: async () => { calls.signup++; return { user }; } };
-  if (name === 'firebase/firestore') return { collection() {}, query() {}, where() {}, doc() {}, getDoc: async () => ({ exists: () => false }), getDocs: async () => { await new Promise(setImmediate); return { empty: true }; } };
+  if (name === 'firebase/auth') return { onAuthStateChanged: () => () => {}, browserLocalPersistence: 'local', browserSessionPersistence: 'session', setPersistence: async (_auth, value) => calls.persistence.push(value), signInWithEmailAndPassword: async () => { calls.login++; return { user }; }, createUserWithEmailAndPassword: async () => { calls.signup++; return { user }; } };
+  if (name === 'firebase/firestore') return { collection() {}, query() {}, where() {}, doc() {}, getDoc: async () => ({ exists: () => kind === 'login', data: () => ({nickname:'테스트'}) }), getDocs: async () => { await new Promise(setImmediate); return { empty: true }; } };
   if (name.includes('firebase')) return { auth: {}, db: {} };
   if (name.includes('usePushSubscription')) return { saveFCMToken: async () => {} };
   if (name.includes('AuthShell')) return { __esModule: true, default: 'AuthShell' };
+  if (name.includes('SocialAuthButtons')) return { __esModule: true, default: 'SocialAuthButtons' };
   if (name.includes('AuthInput')) return { AuthInput: 'AuthInput', AuthPasswordInput: 'AuthPasswordInput' };
   if (name.endsWith('.css')) return { __esModule: true, default: {} };
   if (name === 'lucide-react') return {};
@@ -32,7 +34,7 @@ function pageHarness(kind) {
  const change = (id, value) => { find(node => node.id === id).onChange({ target: { value } }); render(); };
  const submit = () => find(node => node.type === 'form').onSubmit({ preventDefault() {} });
  const settle = async () => { await new Promise(setImmediate); await new Promise(setImmediate); render(); };
- render(); return { render, find, change, submit, settle, calls };
+ render(); return { render, find, change, submit, settle, calls, user };
 }
 test('signup goes basic → contact → agreement → signup with no empty fourth step or duplicate account', async () => {
  const h = pageHarness('signup');
@@ -50,4 +52,25 @@ test('signup rejects mismatched passwords before advancing', async()=>{
 });
 test('login keeps the selected persistence and only submits once',async()=>{
  const h=pageHarness('login');h.change('login-email','sample@example.com');h.change('login-password','sample123');h.find(node=>node.role==='switch').onClick();h.render();h.submit();h.submit();await h.settle();assert.equal(h.calls.login,1);assert.deepEqual(h.calls.persistence,['session']);assert.deepEqual(h.calls.routes,['/home']);
+});
+
+test('social signup completes a profile without creating a password account',async()=>{
+ const h=pageHarness('signup');
+ await h.find(node=>node.type==='SocialAuthButtons').onSuccess(h.user);h.render();
+ assert.equal(h.find(node=>node.id==='signup-password'),undefined);
+ h.change('signup-nickname','새친구');h.submit();await h.settle();
+ h.change('signup-birthdate','2000-01-01');h.change('signup-phone','01012345678');h.submit();await h.settle();
+ h.find(node=>node.type==='checkbox').onChange({target:{checked:true}});h.render();h.submit();await h.settle();
+ assert.equal(h.calls.signup,0);assert.equal(h.calls.profile.length,1);assert.deepEqual(h.calls.routes,['/home']);
+});
+
+test('nickname conflict preserves authenticated social account and allows retry',async()=>{
+ const h=pageHarness('signup',{conflictOnce:true});
+ await h.find(node=>node.type==='SocialAuthButtons').onSuccess(h.user);h.render();
+ h.change('signup-nickname','닉네임');h.submit();await h.settle();
+ h.change('signup-birthdate','2000-01-01');h.change('signup-phone','01012345678');h.submit();await h.settle();
+ h.find(node=>node.type==='checkbox').onChange({target:{checked:true}});h.render();h.submit();await h.settle();
+ assert.equal(h.calls.deleted,0);assert.ok(h.find(node=>node.id==='signup-nickname'));
+ h.change('signup-nickname','다른이름');h.submit();await h.settle();h.submit();await h.settle();h.submit();await h.settle();
+ assert.equal(h.calls.signup,0);assert.equal(h.calls.profile.length,2);assert.deepEqual(h.calls.routes,['/home']);
 });

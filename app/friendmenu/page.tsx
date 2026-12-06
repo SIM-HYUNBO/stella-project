@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import ReportUserButton from "@/components/ReportUserButton";
 import listCards from "@/app/avatar/friend-list.module.css";
 
 import { useHiddenFriends } from "@/components/HiddenFriends";
@@ -512,6 +513,7 @@ export default function FriendsPage() {
               )}
             </div>
 
+            <div className="flex justify-center"><ReportUserButton uid={profileView.uid} name={profileView.nickname}/></div>
             {/* 버튼 */}
             <div className="flex gap-3 px-6 pb-8">
               <button
@@ -594,6 +596,7 @@ export default function FriendsPage() {
               </div>
             </div>
             <div className="mt-1">
+              <ReportUserButton uid={actionSheet.uid} name={actionSheet.nickname}/>
               <button onClick={() => { toggleFavorite(actionSheet); setActionSheet(null); }}
                 className="w-full px-5 py-4 text-left text-sm font-semibold text-slate-800 flex items-center gap-3 active:bg-sky-50">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill={favoriteDocs[actionSheet.uid] ? "#f59e0b" : "none"} stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

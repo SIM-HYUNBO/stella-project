@@ -26,7 +26,7 @@ function fixture() {
   const collection = key => ({ doc: id => ref(`${key}/${id}`), where: (field, op, value) => ({ get: async () => ({ docs: Array.from(store.keys()).filter(k => k.startsWith(key + '/') && store.get(k)[field]?.includes(value)).map(snapshot) }) }) });
   // Serialize mock transactions, like Firestore's retry/lock behavior for contending calls.
   let chain = Promise.resolve();
-  const db = { collection, runTransaction: callback => {
+  const db = { doc: ref, collection, runTransaction: callback => {
     const run = chain.then(async () => {
       const writes = [];
       const result = await callback({ get: r => r.get(), set: (r, d, o) => writes.push(() => r.set(d, o)), update: (r, d) => writes.push(() => r.set(d, { merge: true })) });
@@ -37,7 +37,7 @@ function fixture() {
     return run;
   } };
   const admin = { firestore: () => db, auth: () => ({ verifyIdToken: async token => { if (!['alice', 'bob', 'eve', 'cara', 'dan'].includes(token)) throw Error('invalid'); return { uid: token }; } }), messaging: () => ({ send: async () => { pushes++; } }) };
-  const api = load('app/api/video-call/route.ts', name => name === 'next/server' ? { NextResponse: { json: (body, options) => ({ body, status: options.status }) } } : name === '@/lib/hidden-friends-server' ? load('lib/hidden-friends-server.ts', require) : name === '@/lib/firebaseAdmin' ? () => admin : name === 'crypto' ? require('node:crypto') : rules, { process: { env: {} } });
+  const api = load('app/api/video-call/route.ts', name => name === '@/lib/moderation-server' ? load('lib/moderation-server.ts', key => key === './moderation' ? load('lib/moderation.ts', require) : require(key), { process: { env: {} } }) : name === 'next/server' ? { NextResponse: { json: (body, options) => ({ body, status: options.status }) } } : name === '@/lib/hidden-friends-server' ? load('lib/hidden-friends-server.ts', require) : name === '@/lib/firebaseAdmin' ? () => admin : name === 'crypto' ? require('node:crypto') : rules, { process: { env: {} } });
   const req = (uid, body, search = '') => ({ headers: { get: () => uid ? `Bearer ${uid}` : null }, text: async () => JSON.stringify(body), nextUrl: new URL('https://example.test/api/video-call' + search) });
   const post = (uid, body) => api.POST(req(uid, body));
   const get = (uid, search = '') => api.GET(req(uid, undefined, search));

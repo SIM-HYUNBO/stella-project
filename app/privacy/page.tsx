@@ -26,6 +26,7 @@ export default function PrivacyPage() {
       <section><h2>2. 처리하는 정보와 목적</h2>
         <div className={styles.tableWrap}><table><thead><tr><th>구분</th><th>정보</th><th>목적</th></tr></thead><tbody>
           <tr><th>회원가입·로그인</th><td>이메일, 비밀번호, 닉네임, 생년월일, 전화번호, 계정 식별자</td><td>회원 식별, 로그인, 계정 관리 및 친구 연결. 비밀번호 인증은 Firebase Authentication에서 처리합니다.</td></tr>
+          <tr><th>선택한 소셜 로그인</th><td>Google·Apple가 제공하는 계정 식별자, 동의한 이메일과 표시 이름, 인증 결과</td><td>선택한 제공자로 가입·로그인합니다. 제공자 비밀번호는 와기가 수집하지 않으며, Apple 이메일 가리기를 사용할 수 있습니다.</td></tr>
           <tr><th>프로필·친구</th><td>프로필 사진, 배경, 상태 메시지, 꾸미기 설정, 친구 관계, 차단·숨김 설정</td><td>프로필 표시, 친구 관리 및 이용 환경 제공</td></tr>
           <tr><th>대화·공유</th><td>메시지, 사진, 동영상, 음성 메시지, 손글씨·이모티콘, 참여 방, 발신자·발송 시각·읽음 정보</td><td>메시지 전달, 동기화, 검색 및 대화 기능 제공</td></tr>
           <tr><th>AI</th><td>AI에 보낸 질문·첨부 자료, 답변, 대화 제목·기록 및 응답 관련 설정</td><td>일반·학습용 AI 답변, 대화 관리 및 요청한 자료 분석</td></tr>
@@ -54,6 +55,7 @@ export default function PrivacyPage() {
         <p>와기는 다음 외부 서비스를 기능 제공에 사용합니다. 해당 기능을 사용하면 필요한 정보가 제공업체에 전송될 수 있으며, 국외 사업자의 서버에서 처리될 수 있습니다.</p>
         <ul>
           <li><strong>Google Firebase:</strong> 계정 인증, 데이터베이스·파일 저장, 실시간 동기화 및 푸시 알림을 위해 계정 정보·작성 콘텐츠·푸시 토큰 등을 처리합니다. iOS 알림 전달에는 Apple의 알림 서비스가 관여할 수 있습니다.</li>
+          <li><strong>Google·Apple 로그인:</strong> 이용자가 선택한 경우 해당 제공자가 본인 인증과 동의 절차를 처리합니다. 제공자별 연결 설정이 완료된 환경에서만 이용할 수 있습니다.</li>
           <li><strong>Vercel:</strong> 웹사이트·API 호스팅과 요청 처리를 위해 접속·요청 정보 및 API로 전달한 데이터를 처리합니다.</li>
           <li><strong>Groq:</strong> AI에 보낸 대화와 분석에 필요한 첨부 자료 등을 처리해 답변을 생성합니다. 웹 검색을 사용하는 경우 검색에 필요한 질의가 검색 제공자에게 전달될 수 있습니다.</li>
           <li><strong>Open-Meteo:</strong> 날씨 질문 시 지역명 또는 반올림한 좌표로 지역 검색·날씨 예보를 요청합니다.</li>

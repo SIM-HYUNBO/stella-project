@@ -4,10 +4,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
 const path = require('node:path');
-function load(file, require) {
+function load(file, require, globals = {}) {
   const exports = {};
   const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-  vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText, { exports, require });
+  vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText, { exports, require, process: { env: {} }, ...globals });
   return exports;
 }
 const rules = load('lib/room.ts');
@@ -20,14 +20,14 @@ function fixture() {
   const snapshot = key => ({ id: key.split('/').pop(), exists: store.has(key), data: () => store.get(key) });
   const ref = key => ({ key, get: async () => snapshot(key), set: async (data, options) => { store.set(key, options?.merge ? { ...store.get(key), ...data } : data); }, collection: name => collection(`${key}/${name}`) });
   const collection = key => ({ doc: id => ref(`${key}/${id}`), where: (field, op, value) => ({ get: async () => ({ docs: Array.from(store.keys()).filter(k => k.startsWith(key + '/') && k.split('/').length === key.split('/').length + 1).filter(k => op === 'array-contains' ? store.get(k)[field]?.includes(value) : store.get(k)[field] === value).map(snapshot) }) }) });
-  const db = { collection, runTransaction: async callback => {
+  const db = { doc: ref, collection, runTransaction: async callback => {
     const writes = [];
     const result = await callback({ get: r => r.get(), set: (r, data, options) => writes.push(() => r.set(data, options)), update: (r, data) => writes.push(() => r.set(data, { merge: true })) });
     for (const write of writes) await write();
     return result;
   } };
   const admin = { firestore: Object.assign(() => db, { FieldValue: { serverTimestamp: () => 1 } }), auth: () => ({ verifyIdToken: async token => { if (!['sender', 'receiver', 'stranger'].includes(token)) throw Error('invalid'); return { uid: token }; } }), messaging: () => ({ send: async () => { notifications++; } }) };
-  const api = load('app/api/room/route.ts', name => name === 'next/server' ? { NextResponse: { json: (body, options) => ({ body, status: options.status }) } } : name === '@/lib/hidden-friends-server' ? load('lib/hidden-friends-server.ts', require) : name === '@/lib/firebaseAdmin' ? () => admin : rules);
+  const api = load('app/api/room/route.ts', name => name === '@/lib/moderation-server' ? load('lib/moderation-server.ts', key => key === './moderation' ? load('lib/moderation.ts', require) : require(key), { process: { env: {} } }) : name === 'next/server' ? { NextResponse: { json: (body, options) => ({ body, status: options.status }) } } : name === '@/lib/hidden-friends-server' ? load('lib/hidden-friends-server.ts', require) : name === '@/lib/firebaseAdmin' ? () => admin : rules);
   const req = (uid, body) => ({ headers: { get: () => uid ? `Bearer ${uid}` : null }, text: async () => JSON.stringify(body) });
   return { store, api, req, notifications: () => notifications };
 }

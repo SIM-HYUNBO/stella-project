@@ -1,3 +1,4 @@
+import { assertAccountActive } from "@/lib/moderation-server";
 import { NextRequest, NextResponse } from "next/server";
 import { hasHiddenFriend } from "@/lib/hidden-friends-server";
 import { sendUserPush } from "@/lib/push-delivery";
@@ -12,7 +13,7 @@ async function context(req: NextRequest) {
   if (!admin) throw new Failure(503, "우편함을 준비하지 못했어. 잠시 후 다시 들어와 줘.");
   const token = req.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
   if (!token) throw new Failure(401, "로그인이 필요해.");
-  try { const user = await admin.auth().verifyIdToken(token); return { admin, db: admin.firestore(), uid: user.uid }; }
+  try { const user = await admin.auth().verifyIdToken(token); await assertAccountActive(admin.firestore(), user.uid); return { admin, db: admin.firestore(), uid: user.uid }; }
   catch { throw new Failure(401, "로그인이 만료됐어. 다시 로그인해 줘."); }
 }
 function fail(error: unknown) { return error instanceof Failure ? answer({ error: error.message }, error.status) : answer({ error: "처리하지 못했어. 연결을 확인하고 다시 시도해 줘." }, 500); }

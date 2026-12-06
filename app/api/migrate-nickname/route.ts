@@ -1,3 +1,4 @@
+import { assertAccountActive } from "@/lib/moderation-server";
 import { NextRequest, NextResponse } from "next/server";
 import getAdmin from "@/lib/firebaseAdmin";
 
@@ -12,6 +13,7 @@ export async function POST(req: NextRequest) {
     const uid = decoded.uid;
 
     const db = admin.firestore();
+    await assertAccountActive(db, decoded.uid);
 
     const userSnap = await db.collection("users").doc(uid).get();
     const callerNickname = userSnap.data()?.nickname;

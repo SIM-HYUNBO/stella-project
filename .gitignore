@@ -43,6 +43,7 @@ next-env.d.ts
 
 # iOS build output and signing material
 /output/ios/
+/output/video-tools/
 *.p12
 *.mobileprovision
 *.p8

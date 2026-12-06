@@ -31,6 +31,8 @@ export default function ProfilePage() {
   const [editStatus, setEditStatus] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [password, setPassword] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const deleteLock = useRef(false);
   const [coverGradient, setCoverGradient] = useState<string | null>(null);
   const [nicknameSaving, setNicknameSaving] = useState(false);
   const [showQR, setShowQR] = useState(false);
@@ -156,12 +158,20 @@ export default function ProfilePage() {
   };
 
   const handleDelete = async () => {
-    if (!user) return;
-    if (!password) return alert("비밀번호 입력");
+    if (!user || deleteLock.current) return;
+    const passwordAccount = user.providerData.some((provider: { providerId: string }) => provider.providerId === "password");
+    if (passwordAccount && !password) return alert("비밀번호를 입력해 줘.");
+    deleteLock.current = true; setDeleting(true);
     try {
-      const credential = EmailAuthProvider.credential(user.email!, password);
-      await reauthenticateWithCredential(user, credential);
-      const idToken = await user.getIdToken();
+      if (passwordAccount) {
+        const credential = EmailAuthProvider.credential(user.email!, password);
+        await reauthenticateWithCredential(user, credential);
+      } else {
+        const result = await user.getIdTokenResult(true);
+        const authenticatedAt = Date.parse(result.authTime);
+        if (!Number.isFinite(authenticatedAt) || Date.now() - authenticatedAt > 300_000) throw Error("안전한 계정 삭제를 위해 로그아웃한 뒤 가입한 소셜 계정으로 다시 로그인하고, 5분 안에 탈퇴를 눌러 줘.");
+      }
+      const idToken = await user.getIdToken(true);
       const res = await fetch("/api/delete-account", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -169,11 +179,12 @@ export default function ProfilePage() {
       });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "서버 오류");
+      await signOut(auth);
       alert("탈퇴 완료");
-      router.push("/");
+      router.replace("/");
     } catch (err: any) {
       alert("탈퇴 실패: " + (err?.message ?? ""));
-    }
+    } finally { deleteLock.current = false; setDeleting(false); }
   };
 
   if (loading) return <LoadingScreen />;
@@ -229,16 +240,16 @@ export default function ProfilePage() {
             <div className="text-center">
               <span className="text-4xl">😢</span>
               <p className="font-black text-slate-800 text-lg mt-3">정말 탈퇴하시겠어요?</p>
-              <p className="text-sky-600 text-sm mt-1">모든 데이터가 삭제되고 복구할 수 없어요.</p>
+              <p className="text-sky-600 text-sm mt-1">계정을 삭제하면 되돌릴 수 없어요. 남는 기록과 삭제 범위는 개인정보 처리방침을 확인해 줘.</p>
             </div>
-            <input type="password" placeholder="비밀번호 확인" value={password}
+            {user.providerData.some((provider: { providerId: string }) => provider.providerId === "password") ? <input type="password" placeholder="비밀번호 확인" value={password} disabled={deleting}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-red-50 border border-red-100 rounded-[16px] px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-red-200" />
+              className="w-full bg-red-50 border border-red-100 rounded-[16px] px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-red-200" /> : <p className="text-sm text-slate-600">소셜 계정은 별도 비밀번호 없이 최근 로그인으로 본인을 확인해요. 다시 로그인한 후 5분 안에 진행해 주세요.</p>}
             <div className="flex gap-3">
-              <button onClick={() => setConfirmDelete(false)}
+              <button disabled={deleting} onClick={() => setConfirmDelete(false)}
                 className="flex-1 h-12 rounded-[16px] bg-gray-50 text-sky-800 font-black text-sm">취소</button>
-              <button onClick={handleDelete}
-                className="flex-1 h-12 rounded-[16px] bg-red-500 text-white font-black text-sm">탈퇴</button>
+              <button disabled={deleting} onClick={handleDelete}
+                className="flex-1 h-12 rounded-[16px] bg-red-500 text-white font-black text-sm">{deleting ? "삭제 중…" : "탈퇴"}</button>
             </div>
           </div>
         </div>

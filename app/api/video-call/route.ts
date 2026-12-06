@@ -1,3 +1,4 @@
+import { assertAccountActive } from "@/lib/moderation-server";
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac } from "crypto";
 import getAdmin from "@/lib/firebaseAdmin";
@@ -14,7 +15,7 @@ async function context(req: NextRequest) {
   if (!admin) throw new Failure(503, "통화 서버를 준비하지 못했어. 잠시 후 다시 시도해 줘.");
   const token = req.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
   if (!token) throw new Failure(401, "로그인이 필요해.");
-  try { const { uid } = await admin.auth().verifyIdToken(token); return { admin, db: admin.firestore(), uid }; }
+  try { const { uid } = await admin.auth().verifyIdToken(token); await assertAccountActive(admin.firestore(), uid); return { admin, db: admin.firestore(), uid }; }
   catch { throw new Failure(401, "다시 로그인해 줘."); }
 }
 const fail = (e: unknown) => e instanceof Failure ? json({ error: e.message }, e.status) : json({ error: "통화 서버에 연결하지 못했어. 잠시 후 다시 시도해 줘." }, 500);

@@ -1,0 +1,12 @@
+.section { margin: 22px 0; }
+.buttons { display: grid; gap: 10px; }
+.buttons button { min-height: 48px; width: 100%; display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 18px; border:1px solid transparent; border-radius:14px; font:inherit; font-size:14px; font-weight:600; transition:transform .18s,box-shadow .18s; }
+.buttons button:enabled:hover { transform:translateY(-2px); box-shadow:0 6px 18px #192e4517; }
+.buttons button:focus-visible { outline:3px solid #38bdf8; outline-offset:3px; }
+.buttons button:disabled { opacity:.55; cursor:wait; }
+.google { background:white; color:#263649; border-color:#dce5eb!important; }
+.apple { background:#111; color:white; }
+.divider { display:flex; align-items:center; gap:12px; color:#8895a6; font-size:12px; margin-top:22px; }
+.divider span { flex:1; height:1px; background:#e2eaf0; }
+.error { font-size:13px; line-height:1.6; color:#b42339; margin:12px 0; }
+@media(prefers-reduced-motion:reduce) { .buttons button { transition:none; } }

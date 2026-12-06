@@ -22,6 +22,7 @@ import { FontProvider } from "./FontContext";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import FCMToken from "@/components/FCMToken";
 import NativePush from "@/components/NativePush";
+import AccountModerationGate from "@/components/AccountModerationGate";
 import AppBadge from "@/components/AppBadge";
 import { HiddenFriendsProvider } from "@/components/HiddenFriends";
 import { AppInstallProvider } from "@/components/AppInstall";
@@ -72,7 +73,7 @@ export default function RootLayout({ children }) {
             <ServiceWorkerRegister />
 
             {/* FCM 초기화 */}
-            <HiddenFriendsProvider>
+            <AccountModerationGate><HiddenFriendsProvider>
             <FCMToken />
             <NativePush />
 
@@ -90,7 +91,7 @@ export default function RootLayout({ children }) {
             <IncomingVideoCall />
 
             <PointCosmeticsProvider><AppInstallProvider>{children}</AppInstallProvider></PointCosmeticsProvider>
-            </HiddenFriendsProvider>
+            </HiddenFriendsProvider></AccountModerationGate>
 
           </FontProvider>
         </ThemeProvider>
