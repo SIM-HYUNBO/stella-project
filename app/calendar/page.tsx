@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import PageContainer from "@/components/PageContainer";
 import LoadingScreen from "@/components/LoadingScreen";
+import { eventOccursOn } from "@/lib/calendar-events";
 import { db } from "@/app/firebase";
 import { watchAuthState } from "../authService";
 import {
@@ -49,9 +50,6 @@ function timeToMin(t: string) {
   const [h, m] = t.split(":").map(Number);
   return h * 60 + m;
 }
-function minToPercent(min: number) {
-  return (min / (24 * 60)) * 100;
-}
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -71,6 +69,8 @@ export default function CalendarPage() {
   const [newEnd, setNewEnd] = useState("10:00");
   const [newRepeat, setNewRepeat] = useState<"none"|"daily"|"weekly"|"monthly"|"yearly">("none");
   const [adding, setAdding] = useState(false);
+  const [error, setError] = useState("");
+  const [eventsLoading, setEventsLoading] = useState(true);
 
   const [nowMin, setNowMin] = useState(0);
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -80,14 +80,15 @@ export default function CalendarPage() {
       if (!user) { router.replace("/login"); return; }
       setUid(user.uid);
     });
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!uid) return;
     const q = query(collection(db, "calendar_events"), where("userId", "==", uid));
     return onSnapshot(q, (snap) => {
       setEvents(snap.docs.map((d) => ({ id: d.id, ...d.data() } as CalEvent)));
-    });
+      setEventsLoading(false);
+    }, () => { setEventsLoading(false); setError("일정을 불러오지 못했어. 잠시 후 다시 접속해 줘."); });
   }, [uid]);
 
   // 현재 시각 선
@@ -104,8 +105,10 @@ export default function CalendarPage() {
   // 시간표 뷰 열릴 때 현재 시각으로 스크롤
   useEffect(() => {
     if (viewMode === "day" && timelineRef.current) {
-      const scrollTo = Math.max(0, (nowMin / 60 - 2) * HOUR_HEIGHT);
-      setTimeout(() => timelineRef.current?.scrollTo({ top: scrollTo, behavior: "smooth" }), 100);
+      const now = new Date();
+      const scrollTo = Math.max(0, (now.getHours() + now.getMinutes() / 60 - 2) * HOUR_HEIGHT);
+      const timer = setTimeout(() => timelineRef.current?.scrollTo({ top: scrollTo, behavior: "smooth" }), 100);
+      return () => clearTimeout(timer);
     }
   }, [viewMode, selectedDate]);
 
@@ -133,19 +136,7 @@ export default function CalendarPage() {
   }, [year, month, firstDay, daysInMonth, daysInPrev, totalCells]);
 
   const eventAppliesToDate = (e: CalEvent, key: string): boolean => {
-    if (key < e.date) return false;
-    if (!e.repeat || e.repeat === "none") return e.date === key;
-    const [ty, tm, td] = key.split("-").map(Number);
-    const [, em, ed] = e.date.split("-").map(Number);
-    const target = new Date(ty, tm - 1, td);
-    const start = new Date(e.date);
-    switch (e.repeat) {
-      case "daily":   return true;
-      case "weekly":  return target.getDay() === start.getDay();
-      case "monthly": return td === ed;
-      case "yearly":  return tm === em && td === ed;
-      default: return e.date === key;
-    }
+    return eventOccursOn(e, key);
   };
 
   const getEventsForDate = (key: string) =>
@@ -175,18 +166,28 @@ export default function CalendarPage() {
   };
 
   const addEvent = async () => {
-    if (!newTitle.trim() || !uid) return;
+    if (!newTitle.trim() || !uid || adding) return;
+    if (!newAllDay && (!newStart || !newEnd || newEnd <= newStart)) {
+      setError("종료 시간은 시작 시간보다 늦게 선택해 줘."); return;
+    }
+    setError("");
     setAdding(true);
-    await addDoc(collection(db, "calendar_events"), {
-      userId: uid, date: selectedDate, title: newTitle.trim(), color: newColor,
-      allDay: newAllDay, startTime: newAllDay ? null : newStart, endTime: newAllDay ? null : newEnd,
-      repeat: newRepeat, createdAt: serverTimestamp(),
-    });
-    setNewTitle(""); setShowAdd(false); setAdding(false); setNewRepeat("none");
+    try {
+      await addDoc(collection(db, "calendar_events"), {
+        userId: uid, date: selectedDate, title: newTitle.trim(), color: newColor,
+        allDay: newAllDay, startTime: newAllDay ? null : newStart, endTime: newAllDay ? null : newEnd,
+        repeat: newRepeat, createdAt: serverTimestamp(),
+      });
+      setNewTitle(""); setShowAdd(false); setNewRepeat("none");
+    } catch { setError("일정을 저장하지 못했어. 입력한 내용은 그대로 있으니 다시 시도해 줘."); }
+    finally { setAdding(false); }
   };
 
   const deleteEvent = async (id: string) => {
-    await deleteDoc(doc(db, "calendar_events", id));
+    const event = events.find(e => e.id === id);
+    if (!window.confirm(event?.repeat && event.repeat !== "none" ? "반복되는 일정 전체를 삭제할까?" : "이 일정을 삭제할까?")) return;
+    try { await deleteDoc(doc(db, "calendar_events", id)); }
+    catch { setError("일정을 삭제하지 못했어. 다시 시도해 줘."); }
   };
 
   const [selY, selM, selD] = selectedDate.split("-").map(Number);
@@ -204,10 +205,20 @@ export default function CalendarPage() {
 
   return (
     <PageContainer>
-      <div className="flex flex-col h-[calc(100vh-48px)] bg-white -m-4 overflow-hidden">
+      <div className="calendar-shell flex flex-col overflow-hidden rounded-[32px] border-2 border-white bg-white/60 shadow-[0_18px_55px_-25px_rgba(14,116,144,0.35)]" style={{ height: "calc(100dvh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom))", minHeight: 520 }}>
+
+        <div className="calendar-hero relative shrink-0 overflow-hidden px-5 py-5 sm:px-7">
+          <div className="pointer-events-none absolute -right-5 -top-12 h-40 w-40 rounded-full border-[18px] border-white/30" />
+          <p className="relative text-[10px] font-bold tracking-[0.24em] text-sky-700/70">A LITTLE PLAN, A LOVELY DAY</p>
+          <div className="relative mt-2 flex items-center justify-between gap-3">
+            <div><h1 className="text-2xl font-bold tracking-tight text-sky-950">와기 캘린더</h1><p className="mt-1 text-xs text-sky-800/70">소중한 약속부터 작은 일상까지.</p></div>
+            <button aria-label="일정 추가" onClick={() => { setError(""); setShowAdd(true); }} className="jelly-control flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-sky-700"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+        {error && !showAdd && <p role="alert" className="shrink-0 bg-red-50 px-5 py-3 text-xs text-red-600">{error}</p>}
 
         {/* ── 상단 헤더 ── */}
-        <div className="shrink-0 px-4 pt-3 pb-0 bg-white">
+        <div className="shrink-0 px-4 pt-4 pb-2 bg-white/70">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-baseline gap-2">
               <span className="text-2xl font-black text-[#1c1c1e]">{month + 1}월</span>
@@ -246,7 +257,7 @@ export default function CalendarPage() {
         {/* ── 월 뷰 ── */}
         {viewMode === "month" && (
           <div className="flex flex-col flex-1 overflow-hidden">
-            <div className="grid grid-cols-7 bg-white px-1 pt-1 shrink-0">
+            <div className="grid grid-cols-7 bg-white/70 px-2 pt-1 pb-3 shrink-0">
               {cells.map((cell, i) => {
                 const col = i % 7;
                 const isToday = cell.key === tk;
@@ -277,7 +288,7 @@ export default function CalendarPage() {
             </div>
 
             {/* 선택된 날 목록 */}
-            <div className="flex-1 bg-gray-50 overflow-y-auto">
+            <div className="min-h-0 flex-1 bg-gradient-to-br from-sky-50/80 to-amber-50/50 overflow-y-auto">
               <div className="flex items-center justify-between px-5 py-3">
                 <div className="flex items-baseline gap-1.5">
                   <span className="font-black text-[#1c1c1e]">{selM}월 {selD}일</span>
@@ -287,7 +298,7 @@ export default function CalendarPage() {
                 <div className="flex items-center gap-1.5">
                   <button onClick={() => setViewMode("day")}
                     className="jelly-control px-2.5 py-1 rounded-xl bg-gray-100 text-gray-500 text-xs font-black">시간표</button>
-                  <button onClick={() => { setShowAdd(true); setNewTitle(""); setNewColor(EVENT_COLORS[0]); setNewAllDay(false); setNewStart("09:00"); setNewEnd("10:00"); setNewRepeat("none"); }}
+                  <button aria-label="일정 추가" onClick={() => { setError(""); setShowAdd(true); setNewTitle(""); setNewColor(EVENT_COLORS[0]); setNewAllDay(false); setNewStart("09:00"); setNewEnd("10:00"); setNewRepeat("none"); }}
                     className="jelly-control w-7 h-7 rounded-full bg-sky-600 text-white flex items-center justify-center active:scale-90 transition">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
@@ -301,12 +312,13 @@ export default function CalendarPage() {
                 </div>
               )}
               <div className="px-5 space-y-2 pb-6">
-                {selectedEvents.length === 0 && !selectedHoliday && (
+                {eventsLoading && <p className="py-5 text-center text-sm text-sky-600">일정 불러오는 중…</p>}
+                {!eventsLoading && selectedEvents.length === 0 && !selectedHoliday && (
                   <div className="flex flex-col items-center py-8 text-gray-300">
                     <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-2">
                       <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
                     </svg>
-                    <p className="text-sm font-semibold">일정 없음</p>
+                    <p className="text-sm font-semibold text-slate-500">아직 비어 있는 하루</p><p className="mt-1 text-xs text-slate-400">＋를 눌러 첫 일정을 남겨 봐.</p>
                   </div>
                 )}
                 {selectedEvents.map((e) => (
@@ -416,8 +428,8 @@ export default function CalendarPage() {
                     >
                       <div className="flex items-start justify-between gap-1">
                         <div className="min-w-0">
-                          <div className="text-white font-black text-xs truncate">{e.title}</div>
-                          <div className="text-white/80 text-[10px]">
+                          <div className="text-slate-900 font-bold text-xs truncate">{e.title}</div>
+                          <div className="text-slate-700 text-[10px]">
                             {e.startTime}{e.endTime ? ` ~ ${e.endTime}` : ""}
                           </div>
                         </div>
@@ -436,7 +448,7 @@ export default function CalendarPage() {
 
             {/* 추가 버튼 */}
             <button
-              onClick={() => { setShowAdd(true); setNewTitle(""); setNewColor(EVENT_COLORS[0]); setNewAllDay(false); setNewStart("09:00"); setNewEnd("10:00"); setNewRepeat("none"); }}
+              aria-label="일정 추가" onClick={() => { setError(""); setShowAdd(true); setNewTitle(""); setNewColor(EVENT_COLORS[0]); setNewAllDay(false); setNewStart("09:00"); setNewEnd("10:00"); setNewRepeat("none"); }}
               className="jelly-control absolute bottom-20 right-5 w-12 h-12 rounded-full bg-sky-600 text-white flex items-center justify-center active:scale-90 transition z-30"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -448,8 +460,8 @@ export default function CalendarPage() {
 
         {/* ── 일정 추가 모달 ── */}
         {showAdd && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 backdrop-blur-sm" onClick={() => setShowAdd(false)}>
-            <div className="jelly-panel w-full bg-white rounded-t-[28px] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-sky-950/25 backdrop-blur-sm p-3" onClick={() => { if (!adding) setShowAdd(false); }}>
+            <div role="dialog" aria-modal="true" aria-label="일정 추가" className="jelly-panel w-full max-w-md max-h-[85dvh] overflow-y-auto bg-white rounded-[28px] p-6 space-y-4" style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom))" }} onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between">
                 <span className="text-lg font-black text-[#1c1c1e]">일정 추가</span>
                 <span className={`text-sm font-bold ${isSelSun ? "text-red-400" : isSelSat ? "text-blue-400" : "text-gray-400"}`}>
@@ -460,7 +472,7 @@ export default function CalendarPage() {
 
               <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addEvent()}
-                placeholder="일정 제목" autoFocus
+                placeholder="어떤 하루를 계획하고 있어?" aria-label="일정 제목" maxLength={120} autoFocus
                 className="jelly-input w-full h-12 rounded-2xl bg-white border border-gray-200 px-4 text-sm outline-none text-[#1c1c1e] placeholder:text-gray-300 focus:ring-2 focus:ring-orange-200"/>
 
               {/* 종일 토글 */}
@@ -496,8 +508,8 @@ export default function CalendarPage() {
                     { v: "none", l: "없음" },
                     { v: "daily", l: "매일" },
                     { v: "weekly", l: "매주" },
-                    { v: "monthly", l: "매월" },
-                    { v: "yearly", l: "매년" },
+                    { v: "monthly", l: "매달" },
+                    { v: "yearly", l: "매해" },
                   ] as const).map(({ v, l }) => (
                     <button key={v} onClick={() => setNewRepeat(v)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-black transition ${newRepeat === v ? "bg-sky-500 text-white" : "bg-gray-100 text-gray-500"}`}>
@@ -505,6 +517,7 @@ export default function CalendarPage() {
                     </button>
                   ))}
                 </div>
+                {(newRepeat === "monthly" || newRepeat === "yearly") && <p className="mt-2 text-[11px] text-slate-400">해당 날짜가 없는 달에는 마지막 날에 표시돼.</p>}
               </div>
 
               {/* 색상 */}
@@ -519,15 +532,23 @@ export default function CalendarPage() {
                 </div>
               </div>
 
+              {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
               <button onClick={addEvent} disabled={adding || !newTitle.trim()}
-                className="jelly-control w-full h-12 rounded-2xl bg-sky-200 text-white font-black active:scale-95 transition disabled:opacity-50">
-                추가
+                className="jelly-control w-full h-12 rounded-2xl bg-sky-500 text-white font-bold active:scale-95 transition disabled:opacity-50">
+                {adding ? "저장하는 중…" : "일정 저장하기"}
               </button>
+              <button disabled={adding} onClick={() => setShowAdd(false)} className="w-full py-2 text-xs text-slate-400">닫기</button>
             </div>
           </div>
         )}
 
       </div>
+      <style jsx>{`
+        .calendar-hero { background: linear-gradient(120deg, #fff5b8 0%, #e5f5f5 48%, #a7dcfa 100%); }
+        .calendar-shell { animation: calendarIn .45s ease-out; }
+        @keyframes calendarIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @media (prefers-reduced-motion: reduce) { .calendar-shell { animation: none; } }
+      `}</style>
     </PageContainer>
   );
 }
