@@ -13,4 +13,10 @@ module.exports = withPWA({
   reactStrictMode: true,
   swcMinify: true,
   transpilePackages: ["@vladmandic/face-api"],
+  async headers() {
+    return ["/login", "/signup"].map(source => ({
+      source,
+      headers: [{ key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }],
+    }));
+  },
 });

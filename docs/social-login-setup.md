@@ -2,7 +2,7 @@
 
 ## 구현 범위와 현재 제한
 
-- 웹: Google / Apple Firebase 팝업 인증.
+- 웹: Google Identity Services 인증 후 기존 계정 검사 → 비밀번호 계정은 비밀번호 인증 후 명시적 연결. Apple은 Firebase 팝업 인증.
 - iOS: 기존 SignInWithApple 플러그인 경로 유지. Google는 아직 네이티브 브리지가 없으므로 웹뷰에 OAuth를 띄우지 않고 안내한다. Google의 네이티브 로그인은 별도 구현·새 빌드·기기 테스트가 필요하다.
 - 이메일 가입 유지. 소셜 인증 후 처음 온 사용자는 `/signup?social=1`에서 닉네임·연락처·약관 절차를 마쳐야 한다. 인증만으로 멤버십이나 관리자 권한이 생기지 않는다.
 - 외부 제공자 실제 로그인은 사용자 본인 계정·동의 화면으로 테스트해야 한다. 단위 테스트 통과가 실제 로그인 검증을 대신하지 않는다.
@@ -12,6 +12,9 @@
 Firebase Authentication → Sign-in method → Google 활성화. 현재 프로젝트는 활성화되어 있다.
 설정 → Authorized domains에 `www.wagie.net`, `wagie.net`을 확인한다.
 Google Cloud OAuth 동의 화면의 앱 이름·지원 이메일·게시 상태도 확인한다.
+Google Identity Services 사용을 위해 Firebase Google 제공자에 설정된 OAuth 웹 클라이언트의 **승인된 JavaScript 원본**에 `https://www.wagie.net`과 `https://wagie.net`이 있어야 한다. Firebase의 Authorized domains와 별도 설정이다. 로컬 테스트는 실제 포트를 포함한 원본을 별도로 등록한다.
+Google 버튼은 Firebase `signInWithPopup`을 호출하지 않는다. 서버는 Google 액세스 토큰의 클라이언트 대상과 만료를 검사한 뒤 Google userinfo로 소유자를 확인한다. 기존 비밀번호 계정이 발견되면 Firebase 로그인/계정 변경 없이 비밀번호 인증을 요구한다. 비밀번호 인증 성공 후에만 `linkWithCredential`로 Google을 연결한다. 이미 Google이 연결된 계정은 검증된 Google subject로 기존 UID에 로그인한다. 미연결 Apple 계정 등은 자동 병합하지 않는다.
+인증 토큰과 연결 대기 정보는 메모리에만 보관하며 로그/스토리지에 저장하지 않는다. 기존에 제거된 비밀번호는 복원할 수 없으므로 사용자가 재설정 메일에서 새 비밀번호를 정해야 한다. Apple 제공자는 별도 기존 동작이며 이 변경이 Apple의 자동 연결 정책까지 방지한다고 간주하지 않는다.
 브라우저 팝업을 차단하면 오류 안내가 표시된다. 네이티브 웹뷰에서 Google OAuth 웹페이지를 직접 열지 않는다.
 
 ## Apple

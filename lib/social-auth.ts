@@ -1,17 +1,16 @@
 import { Capacitor } from "@capacitor/core";
-import { GoogleAuthProvider, signInWithPopup, type User } from "firebase/auth";
-import { auth } from "@/app/firebase";
+import { type User } from "firebase/auth";
 import { signInWithApple } from "@/lib/apple-sign-in";
+import { startGoogleLogin } from "@/lib/google-login";
 
 export type SocialProvider = "google" | "apple";
 
-export async function socialSignIn(provider: SocialProvider): Promise<User> {
+export async function socialSignIn(provider: SocialProvider, googleClientId?: string): Promise<User> {
   if (provider === "apple") return signInWithApple();
   // Google disallows authentication inside embedded webviews. Do not open a broken flow.
   if (Capacitor.isNativePlatform()) throw Error("구글 앱 로그인은 네이티브 인증 설정과 앱 업데이트가 필요해. 현재는 브라우저에서 이용해 줘.");
-  const google = new GoogleAuthProvider();
-  google.setCustomParameters({ prompt: "select_account" });
-  return (await signInWithPopup(auth, google)).user;
+  if (!googleClientId) throw Error("구글 로그인 연결을 준비 중이에요. 잠시 후 다시 눌러 주세요.");
+  return startGoogleLogin(googleClientId);
 }
 
 export function socialAuthMessage(error: unknown): string {
