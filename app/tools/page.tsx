@@ -196,6 +196,7 @@ export default function SettingsPage() {
   const navItems = [
     { icon: "✦", label: "라이트 · 프리미엄", path: "/upgrade" },
     { icon: "ℹ️", label: "앱 정보", path: "/tools/appinfo" },
+    { icon: "🛡️", label: "개인정보 처리방침", path: "/privacy" },
     { icon: "🔔", label: "알림",    path: "/no" },
     { icon: "👥", label: "친구",    path: "/fri" },
     { icon: "✍️", label: "글씨체", path: "/font" },

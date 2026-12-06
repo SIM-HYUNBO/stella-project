@@ -34,6 +34,6 @@ export default function RootPage() {
       <div className={styles.landingArt}><AuthScenery/></div>
 
     </main>
-    <footer className={styles.footer}><span>작은 대화가 시작되는 곳.</span><span>WAGIE · wagging duck</span></footer>
+    <footer className={styles.footer}><span>작은 대화가 시작되는 곳.</span><Link href="/privacy">개인정보 처리방침</Link><span>WAGIE · wagging duck</span></footer>
   </div>;
 }
