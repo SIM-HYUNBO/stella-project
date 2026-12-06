@@ -23,7 +23,9 @@ export async function apiFetch(url: string, options: RequestInit = {}) {
     } catch { /* Invalid bodies are validated by the API. */ }
   }
   const headers = new Headers(options.headers);
-  headers.set("Authorization", `Bearer ${await user.getIdToken()}`);
+  // Refresh administrator claims after operator permissions have changed.
+  const refreshClaims = url.startsWith("/api/admin/reports") && (!options.method || options.method.toUpperCase() === "GET");
+  headers.set("Authorization", `Bearer ${await user.getIdToken(refreshClaims)}`);
   return fetch(url, { ...options, headers });
 }
 
