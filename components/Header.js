@@ -32,16 +32,16 @@ const Header = () => {
             <span className="absolute -top-1 -right-1 bg-red-400 text-white text-[8px] font-bold px-1 py-0.5 rounded-full leading-none">NEW</span>
             <RobotWelcomeArt color="#38bdf8" icon />
           </Link>
-       <Link
+      <Link
   href="/tools"
   style={{
     display: "grid",
     placeItems: "center",
-    width: "40px",
-    height: "40px",
+    width: "38px",
+    height: "38px",
     border: "1px solid #fff",
     borderRadius: "50%",
-    background: "#ffffffb3",
+    background: "#e0f2fe",
     color: "#50caff",
     boxShadow: "0 3px 12px #31557206",
   }}
