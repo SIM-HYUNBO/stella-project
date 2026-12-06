@@ -16,12 +16,29 @@ export class NaturalAIVoice {
   private gender: AIVoiceGender = "female";
   setVoice(gender: AIVoiceGender) { this.gender = gender === "male" ? "male" : "female"; }
   unlock() {
-    this.context ||= new AudioContext();
+    if (!this.context) {
+      this.context = new AudioContext();
+      // iOS needs a source started in the original tap, before model downloads.
+      const primer = this.context.createBufferSource();
+      primer.buffer = this.context.createBuffer(1, 1, this.context.sampleRate || 44100);
+      primer.connect(this.context.destination);
+      primer.onended = () => primer.disconnect();
+      primer.start();
+    }
     void this.context.resume().catch(() => {});
+  }
+  private workerFailed() {
+    this.worker?.terminate(); this.worker = null; this.ready = null;
+    // Do not invalidate speak's generation: its caller must receive this error.
+    for (const pending of Array.from(this.pending.values())) {
+      clearTimeout(pending.timer);
+      pending.reject(new Error('목소리 엔진을 불러오지 못했어. 기기 목소리로 다시 읽어 줘.'));
+    }
+    this.pending.clear();
   }
   private request(type: string, text?: string, progress?: (message: string) => void, gender = this.gender): Promise<VoiceReply> {
     if (!this.worker) {
-      this.worker = new Worker('/voice/supertonic-worker.js?v=voice-units-3', { type: 'module' });
+      this.worker = new Worker('/voice/supertonic-worker.js?v=voice-playback-4', { type: 'module' });
       this.worker.onmessage = ({ data }: MessageEvent<VoiceReply>) => {
         const pending = this.pending.get(data.id);
         if (!pending) return;
@@ -31,14 +48,16 @@ export class NaturalAIVoice {
         else if (data.voiceId !== pending.voiceId) pending.reject(new Error('선택한 목소리가 반영되지 않았어. 새로고침한 뒤 다시 연결해 줘.'));
         else pending.resolve(data);
       };
-      this.worker.onerror = () => this.dispose();
+      const worker = this.worker;
+      this.worker.onerror = () => { if (this.worker === worker) this.workerFailed(); };
+      this.worker.onmessageerror = () => { if (this.worker === worker) this.workerFailed(); };
     }
     const id = ++this.sequence;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error('목소리 준비가 오래 걸리고 있어. 연결 상태를 확인하고 다시 연결해 줘.'));
-        this.dispose();
+        this.workerFailed();
       }, type === 'init' ? 240000 : 90000);
       this.pending.set(id, { resolve, reject, timer, progress, voiceId: gender === "male" ? "M1" : "F1" });
       this.worker!.postMessage({ id, type, text, voiceId: gender === "male" ? "M1" : "F1" });
@@ -75,6 +94,8 @@ export class NaturalAIVoice {
           if (!ctx || !audio.samples?.length || !audio.sampleRate) throw Error('No audio');
           await ctx.resume();
           if (token !== this.generation) return;
+          if (ctx.state && ctx.state !== 'running') throw Error('기기에서 음성 재생이 중지됐어. 읽어주기를 다시 눌러 줘.');
+          if (!audio.samples.some(sample => Number.isFinite(sample) && Math.abs(sample) > 0.00001)) throw Error('목소리에서 소리를 생성하지 못했어.');
           const buffer = ctx.createBuffer(1, audio.samples.length, audio.sampleRate);
           buffer.getChannelData(0).set(audio.samples);
           const source = ctx.createBufferSource(); this.source = source;

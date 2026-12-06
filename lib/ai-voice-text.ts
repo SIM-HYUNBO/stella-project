@@ -19,6 +19,7 @@ export function spokenAIText(text: string) {
     .replace(/^\s*#{1,6}\s+.*$/gm, " ")
     .replace(/^\s*\|.*\|\s*$/gm, " ")
     .replace(/^\s*(?:[-*+•>]\s+|\d+[.)]\s+)/gm, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/[*#_`|]/g, " ")
     .replace(/\[\[([^\]]+)\]\]/g, "$1")
     .replace(new RegExp("[\\p{Extended_Pictographic}\\uFE0F\\u200D]", "gu"), " ")
