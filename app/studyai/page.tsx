@@ -19,6 +19,7 @@ import AIMediaPicker, { AIMediaPreview } from "@/components/AIMediaPicker";
 import { AIMedia, mediaHistory } from "@/lib/ai-media";
 import AIUserMessage from "@/components/AIUserMessage";
 import RobotWelcomeArt from "@/components/RobotWelcomeArt";
+import AIAssistantPortrait from "@/components/AIAssistantPortrait";
 import { readAIStream } from "@/lib/ai-stream";
 import { db } from "@/app/firebase";
 import { watchAuthState } from "../authService";
@@ -1055,12 +1056,13 @@ function StudyAIPage() {
                 <AIUserMessage content={msg.content} media={msg.media} disabled={isStreaming || mediaBusy} onSave={text => reviseMessage(msg.id, text)} onDelete={async () => { await deleteDoc(doc(db, "studyChats", user.uid, "messages", msg.id)); }} />
               ) : (
                 <div
-                  className="mx-auto w-full max-w-2xl py-4"
+                  className="relative mx-auto min-h-[84px] w-full max-w-2xl py-4 pl-[60px] sm:pl-[75px]"
                   style={{
                     boxShadow:
                       "none",
                   }}
                 >
+                  <AIAssistantPortrait />
                   <div className="mb-4 flex items-center gap-2 text-xs font-medium text-slate-400"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sky-300" />학습용 AI</div>
 
                   <RichContent
@@ -1082,12 +1084,13 @@ function StudyAIPage() {
 
         {isStreaming && !retryingId && (
           <div
-            className="mx-auto w-full max-w-2xl py-4"
+            className="relative mx-auto min-h-[84px] w-full max-w-2xl py-4 pl-[60px] sm:pl-[75px]"
             style={{
               boxShadow:
                 "none",
             }}
           >
+            <AIAssistantPortrait />
             <div className="mb-4 flex items-center gap-2 text-xs font-medium text-slate-400"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sky-300" />학습용 AI</div>
 
             {streamingText ? (

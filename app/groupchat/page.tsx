@@ -1,5 +1,7 @@
 "use client";
 
+import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointment";
+
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { CosmeticName } from "@/components/PointCosmetics";
 import PhotoAlbum from "@/components/PhotoAlbum";
@@ -177,7 +179,8 @@ type GroupMessage = {
   id: string;
   from: string;
   content: string;
-  type?: "text" | "image" | "sticker" | "audio" | "system" | "bundle";
+  type?: "text" | "image" | "sticker" | "audio" | "system" | "bundle" | "appointment";
+  appointmentId?: string;
   bundle?: unknown;
   images?: string[];
   createdAt?: any;
@@ -480,6 +483,7 @@ export default function GroupChat() {
             from: data.from,
             content: data.content,
             type: data.type || "text",
+          appointmentId: data.appointmentId,
           bubbleEffect: data.bubbleEffect,
           spoiler: data.spoiler === true,
           drawingStrokes: data.drawingStrokes,
@@ -977,6 +981,7 @@ export default function GroupChat() {
     if (longPressTimer.current) { clearTimeout(longPressTimer.current); longPressTimer.current = null; }
   };
   const deleteGroupMsg = async (msgId: string) => {
+    if (messages.find(m => m.id === msgId)?.type === "appointment") { alert("약속 카드의 취소 버튼을 이용해 줘."); setCtxMenu(null); return; }
     if (!currentRoom) return;
     await deleteDoc(doc(db, "group_rooms", currentRoom.id, "messages", msgId));
     setCtxMenu(null);
@@ -984,7 +989,7 @@ export default function GroupChat() {
 
   const editGroupMsg = (msgId: string) => {
     const msg = messages.find((m) => m.id === msgId);
-    if (!msg) return;
+    if (!msg || msg.type === "appointment") return;
     setEditingMsgId(msgId);
     setEditingText(msg.content);
     setCtxMenu(null);
@@ -1629,7 +1634,7 @@ export default function GroupChat() {
           const isMine =
             m.from === nickname;
           const emojiOnly = !m.spoiler && (m.type === "text" || !m.type) && isEmojiOnly(m.content);
-          const bareMessage = editingMsgId !== m.id && (m.type === "image" || m.type === "sticker" || emojiOnly);
+          const bareMessage = editingMsgId !== m.id && (m.type === "image" || m.type === "sticker" || m.type === "appointment" || emojiOnly);
 
           const prev = messages[i - 1];
 
@@ -1715,6 +1720,8 @@ export default function GroupChat() {
                       </div>
                     ) : m.type === "image" && m.images && m.images.length > 1 ? (
                       <PhotoAlbum images={m.images} onOpen={setLightboxSrc} />
+                    ) : m.type === "appointment" && m.appointmentId ? (
+                      <AppointmentCard id={m.appointmentId} />
                     ) : m.type === "bundle" ? (
                       <ForwardBundle items={m.bundle} />
                     ) : m.spoiler ? (
@@ -1856,6 +1863,7 @@ export default function GroupChat() {
         <div className="relative shrink-0">
           {showPlusMenu && (
             <div className={`${plusMenuStyles.menu} absolute bottom-[52px] left-0 z-50 animate-[fadeInUp_0.15s_ease]`}>
+              <AppointmentLauncher context={{ kind: "group", roomId: currentRoom.id }} onOpen={() => setShowPlusMenu(false)} />
               <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setShowEffectPicker(true); setShowPlusMenu(false); }}
                 className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 text-sky-600 active:scale-95 transition">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/><path d="M20 2v4m-2-2h4"/></svg>
@@ -2292,7 +2300,7 @@ export default function GroupChat() {
               <button className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => { setReplyTo({ id: ctxMenu.msgId, from: ctxMenu.msg.from, content: ctxMenu.msg.content, type: ctxMenu.msg.type, spoiler: ctxMenu.msg.spoiler || false }); setCtxMenu(null); }}>↩ 답장</button>
               {ctxMenu.isMine && (
                 <>
-                  <button hidden={ctxMenu.msg.type === "sticker" || ctxMenu.msg.type === "bundle"} className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => editGroupMsg(ctxMenu.msgId)}>✏️ 수정</button>
+                  <button hidden={ctxMenu.msg.type === "sticker" || ctxMenu.msg.type === "bundle" || ctxMenu.msg.type === "appointment"} className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => editGroupMsg(ctxMenu.msgId)}>✏️ 수정</button>
                   <button className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm" onClick={() => deleteGroupMsg(ctxMenu.msgId)}>🗑️ 삭제</button>
                 </>
               )}

@@ -17,6 +17,7 @@ import theme from "./robot-theme.module.css";
 
 import { readAIStream } from "@/lib/ai-stream";
 import AIResponse from "@/components/AIResponse";
+import AIAssistantPortrait from "@/components/AIAssistantPortrait";
 import AIThinking from "@/components/AIThinking";
 import AIMediaPicker, { AIMediaPreview } from "@/components/AIMediaPicker";
 import { AIMedia, mediaHistory } from "@/lib/ai-media";
@@ -442,7 +443,8 @@ function RobotPage() {
                 <AIUserMessage tone="sunny" content={msg.content} media={msg.media} disabled={isStreaming || mediaBusy} onSave={text => reviseMessage(msg.id, text)} onDelete={async () => { await deleteDoc(doc(db, "robotChats", user.uid, "messages", msg.id)); }} />
 
               ) : (
-                <article className="py-3 text-[15px] leading-7 text-slate-800">
+                <article className="relative min-h-[84px] py-3 pl-[60px] text-[15px] leading-7 text-slate-800 sm:pl-[75px]">
+                  <AIAssistantPortrait />
                   <p className={`mb-2 text-xs font-medium ${theme.answerName}`}>{robotName}</p>
                   <div className="whitespace-pre-wrap break-words"><AIResponse text={msg.content} /></div>
                   {retryingId === msg.id && <p role="status" className="mt-2 animate-pulse text-xs text-sky-500">새 답변을 만들고 있어…</p>}
@@ -454,7 +456,8 @@ function RobotPage() {
             </div>
           ))}
           {isStreaming && !retryingId && (
-            <article aria-busy="true" className="relative mx-auto w-full max-w-2xl py-3 text-[15px] leading-7 text-slate-800">
+            <article aria-busy="true" className="relative mx-auto min-h-[84px] w-full max-w-2xl py-3 pl-[60px] text-[15px] leading-7 text-slate-800 sm:pl-[75px]">
+              <AIAssistantPortrait />
               <p className={`mb-2 text-xs font-medium ${theme.answerName}`}>{robotName}</p>
               <div className="whitespace-pre-wrap break-words">
                 {streamingText ? <><AIResponse text={streamingText} reveal /><span className="ml-1 inline-block h-4 w-0.5 bg-sky-400 align-middle animate-pulse motion-reduce:animate-none" /></> : <AIThinking />}

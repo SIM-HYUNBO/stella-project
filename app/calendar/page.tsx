@@ -38,6 +38,7 @@ type CalEvent = {
   id: string; date: string; title: string; color: string; userId: string;
   startTime?: string; endTime?: string; allDay?: boolean;
   repeat?: "none" | "daily" | "weekly" | "monthly" | "yearly";
+  appointmentId?: string; location?: string; sourceUrl?: string;
 };
 
 function toKey(y: number, m: number, d: number) {
@@ -75,6 +76,14 @@ export default function CalendarPage() {
 
   const [nowMin, setNowMin] = useState(0);
   const timelineRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const key = new URLSearchParams(window.location.search).get("date");
+    if (!key || !/^20\d{2}-\d{2}-\d{2}$/.test(key)) return;
+    const [y, m, d] = key.split("-").map(Number);
+    if (new Date(y, m - 1, d).getMonth() !== m - 1 || d < 1) return;
+    setYear(y); setMonth(m - 1); setSelectedDate(key);
+  }, []);
 
   useEffect(() => {
     return watchAuthState((user) => {
@@ -186,6 +195,10 @@ export default function CalendarPage() {
 
   const deleteEvent = async (id: string) => {
     const event = events.find(e => e.id === id);
+    if (event?.appointmentId) {
+      if (event.sourceUrl) router.push(event.sourceUrl);
+      return;
+    }
     if (!window.confirm(event?.repeat && event.repeat !== "none" ? "반복되는 일정 전체를 삭제할까?" : "이 일정을 삭제할까?")) return;
     try { await deleteDoc(doc(db, "calendar_events", id)); }
     catch { setError("일정을 삭제하지 못했어. 다시 시도해 줘."); }
@@ -327,6 +340,7 @@ export default function CalendarPage() {
                     <div className="w-3 h-3 rounded-full shrink-0" style={{ background: e.color }} />
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-bold text-[#1c1c1e] truncate">{e.title}</div>
+                      {e.appointmentId && <p className="mt-0.5 text-[10px] font-semibold text-sky-600">채팅 약속{e.location ? ` · ${e.location}` : ""}</p>}
                       <div className="text-xs text-gray-400 flex items-center gap-1">
                         <span>{e.allDay || !e.startTime ? "종일" : `${e.startTime}${e.endTime ? ` ~ ${e.endTime}` : ""}`}</span>
                         {e.repeat && e.repeat !== "none" && (
@@ -336,10 +350,11 @@ export default function CalendarPage() {
                         )}
                       </div>
                     </div>
-                    <button onClick={() => deleteEvent(e.id)} className="jelly-control w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center active:scale-90 transition shrink-0">
+                    <button aria-label={e.appointmentId ? "채팅에서 약속 보기" : "일정 삭제"} title={e.appointmentId ? "채팅에서 응답을 바꿀 수 있어" : "일정 삭제"} onClick={() => deleteEvent(e.id)} className="jelly-control w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center active:scale-90 transition shrink-0">
+                      {e.appointmentId ? <span className="text-xs text-sky-600">↗</span> :
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                      </svg>
+                      </svg>}
                     </button>
                   </div>
                 ))}

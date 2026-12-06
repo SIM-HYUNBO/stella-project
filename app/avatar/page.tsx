@@ -1,5 +1,7 @@
 "use client";
 
+import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointment";
+
 import { ChevronLeft as BackIcon } from "lucide-react";
 import TextAvatar from "@/components/TextAvatar";
 import { CosmeticName } from "@/components/PointCosmetics";
@@ -79,7 +81,8 @@ type Message = {
   fromUid?: string;
   toUid?: string;
   content: string;
-  type?: "text" | "image" | "sticker" | "audio" | "system" | "bundle";
+  type?: "text" | "image" | "sticker" | "audio" | "system" | "bundle" | "appointment";
+  appointmentId?: string;
   bundle?: unknown;
   images?: string[];
   createdAt?: any;
@@ -774,6 +777,7 @@ export default function Chat() {
           toUid: data.toUid,
           content: data.content,
           type: data.type || "text",
+          appointmentId: data.appointmentId,
           bubbleEffect: data.bubbleEffect,
           spoiler: data.spoiler === true,
           drawingStrokes: data.drawingStrokes,
@@ -1297,13 +1301,14 @@ export default function Chat() {
   };
 
   const deleteMessage = async (id: string) => {
+    if (messages.find(m => m.id === id)?.type === "appointment") { alert("약속 카드의 취소 버튼을 이용해 줘."); setCtxMenu(null); return; }
     await deleteDoc(doc(db, "messages", id));
     setCtxMenu(null);
   };
 
   const editMessage = (id: string) => {
     const msg = messages.find((m) => m.id === id);
-    if (!msg || msg.type === "sticker") return;
+    if (!msg || msg.type === "sticker" || msg.type === "appointment") return;
     setEditingMsgId(id);
     setEditingText(msg.content);
     setCtxMenu(null);
@@ -1492,6 +1497,7 @@ export default function Chat() {
       );
     }
     if (m.type === "image" && m.images && m.images.length > 1) return <PhotoAlbum images={m.images} onOpen={setLightboxSrc} />;
+    if (m.type === "appointment" && m.appointmentId) return <AppointmentCard id={m.appointmentId} />;
     if (m.type === "bundle") return <ForwardBundle items={m.bundle} />;
     if (m.spoiler) return <SpoilerMessage content={m.content}>{renderHighlighted(m.content)}</SpoilerMessage>;
     if (m.type === "image" && validDrawing(m.drawingStrokes)) return <DrawingReplay src={m.content} strokes={m.drawingStrokes} onExpand={() => setLightboxSrc(m.content)} />;
@@ -1717,7 +1723,7 @@ export default function Chat() {
 
           const isMine = m.from === nickname;
           const emojiOnly = !m.spoiler && (m.type === "text" || !m.type) && isEmojiOnly(m.content);
-          const bareMessage = editingMsgId !== m.id && (m.type === "image" || m.type === "sticker" || emojiOnly);
+          const bareMessage = editingMsgId !== m.id && (m.type === "image" || m.type === "sticker" || m.type === "appointment" || emojiOnly);
           const currentDate = formatDateLabel(m.createdAt);
           const prevDate = i > 0 ? formatDateLabel(displayedMessages[i - 1].createdAt) : null;
           const showDate = currentDate && currentDate !== prevDate;
@@ -1952,6 +1958,7 @@ export default function Chat() {
         <div className="relative shrink-0">
           {showPlusMenu && (
             <div className={`${plusMenuStyles.menu} absolute bottom-[52px] left-0 z-50 animate-[fadeInUp_0.15s_ease]`}>
+              <AppointmentLauncher context={{ kind: "dm", peerUid: currentChatUser.id }} onOpen={() => setShowPlusMenu(false)} />
               <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setShowEffectPicker(true); setShowPlusMenu(false); }}
                 className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 text-sky-600 active:scale-95 transition">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/><path d="M20 2v4m-2-2h4"/></svg>
@@ -2154,7 +2161,7 @@ export default function Chat() {
               {ctxMenu.isMine && (
               <>
                 <button
-                  hidden={ctxMenu.msg.type === "sticker" || ctxMenu.msg.type === "bundle"}
+                  hidden={ctxMenu.msg.type === "sticker" || ctxMenu.msg.type === "bundle" || ctxMenu.msg.type === "appointment"}
                   className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm"
                   onClick={() =>
                     editMessage(

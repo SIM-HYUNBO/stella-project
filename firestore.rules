@@ -12,9 +12,19 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
+    match /appointments/{id} {
+      allow read: if request.auth != null && active() && request.auth.uid in resource.data.participantUids;
+      allow write: if false;
+    }
+    match /calendar_events/{id} {
+      allow read: if request.auth != null && active() && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && active() && request.resource.data.userId == request.auth.uid && !('appointmentId' in request.resource.data);
+      allow update: if request.auth != null && active() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid && !('appointmentId' in resource.data) && !('appointmentId' in request.resource.data);
+      allow delete: if request.auth != null && active() && resource.data.userId == request.auth.uid && !('appointmentId' in resource.data);
+    }
     match /{root}/{document=**} {
       allow read, write: if request.auth != null &&
-        !(root in ['accountModeration', 'moderationReports', 'moderationActions']) && active();
+        !(root in ['accountModeration', 'moderationReports', 'moderationActions', 'appointments', 'calendar_events']) && active();
     }
   }
 }
