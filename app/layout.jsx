@@ -31,6 +31,7 @@ import BirthdayNotification from "@/components/BirthdayNotification";
 import FriendRequestPopup from "@/components/FriendRequestPopup";
 import RoomInvitePopup from "@/components/RoomInvitePopup";
 import IncomingVideoCall from "@/components/IncomingVideoCall";
+import FloatingCharacter from "@/components/CharacterCompanion";
 
 import "./globals.css";
 import "./point-cosmetics.css";
@@ -92,6 +93,7 @@ export default function RootLayout({ children }) {
             <IncomingVideoCall />
 
             <PointCosmeticsProvider><AppInstallProvider>{children}</AppInstallProvider></PointCosmeticsProvider>
+            <FloatingCharacter />
             </ActiveChatUsers></HiddenFriendsProvider></AccountModerationGate>
 
           </FontProvider>

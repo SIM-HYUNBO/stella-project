@@ -122,7 +122,7 @@ export async function POST(req: Request) {
         if (saved?.status !== "done") throw new ApiError(400, "완성된 프로필을 먼저 골라 줘.");
         tx.update(db.collection("users").doc(uid), { profileImage: storedProfileImage(saved), avatarEnabled: false });
       } else if (body.itemId === "none" && body.action === "equip") {
-        if (!["frame", "bubble", "nickname", "duck", "background"].includes(body.kind)) throw new ApiError(400, "꾸미기 종류를 확인해 줘.");
+        if (!["frame", "bubble", "nickname", "duck", "background", "character"].includes(body.kind)) throw new ApiError(400, "꾸미기 종류를 확인해 줘.");
         delete state.equipped[body.kind as CosmeticKind];
       } else {
         const item = POINT_ITEMS.find(i => i.id === body.itemId);
