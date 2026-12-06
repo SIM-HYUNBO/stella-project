@@ -32,14 +32,43 @@ const Header = () => {
             <span className="absolute -top-1 -right-1 bg-red-400 text-white text-[8px] font-bold px-1 py-0.5 rounded-full leading-none">NEW</span>
             <RobotWelcomeArt color="#38bdf8" icon />
           </Link>
-          <Link href="/tools"
-            className="w-9 h-9 rounded-full bg-sky-100 flex items-center justify-center active:scale-90 transition-transform">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke="#50caff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
-        </Link>
+          <Link
+  href="/tools"
+  className="w-9 h-9 rounded-full bg-sky-100 flex items-center justify-center active:scale-90 transition-transform"
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#50caff"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="
+      M10 3.5 Q10 2 12 2 Q14 2 14 3.5
+      L14.5 5.5 Q15.8 6 16.65 6.65
+      L18.6 5.85 Q20.1 5.2 21.1 6.925
+      Q22.15 8.65 20.675 9.7
+      L18.925 10.975 Q19.175 12 18.925 13.025
+      L20.675 14.3 Q22.15 15.35 21.1 17.075
+      Q20.1 18.8 18.6 18.15
+      L16.65 17.35 Q15.8 18 14.5 18.5
+      L14 20.5 Q14 22 12 22
+      Q10 22 10 20.5
+      L9.5 18.5 Q8.2 18 7.35 17.35
+      L5.4 18.15 Q3.9 18.8 2.9 17.075
+      Q1.85 15.35 3.325 14.3
+      L5.075 13.025 Q4.825 12 5.075 10.975
+      L3.325 9.7 Q1.85 8.65 2.9 6.925
+      Q3.9 5.2 5.4 5.85
+      L7.35 6.65 Q8.2 6 9.5 5.5 Z
+    " />
+    <circle cx="12" cy="12" r="3.2" />
+  </svg>
+</Link>
         </div>
       </div>
 
