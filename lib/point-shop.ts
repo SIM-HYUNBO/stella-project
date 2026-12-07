@@ -1,10 +1,10 @@
 export type CosmeticKind = "frame" | "bubble" | "nickname" | "duck" | "background" | "character";
 export const CHARACTER_IMAGES: Record<string, string> = {
   "character-skybot": "/characters/skybot.webp",
-  "character-pinkbot": "/characters/pinkbot.png",
-  "character-mintbot": "/characters/mintbot.png",
-  "character-lavenderbot": "/characters/lavenderbot.png",
-  "character-peachbot": "/characters/peachbot.png",
+  "character-heartbot": "/characters/heartbot.webp",
+  "character-sproutbot": "/characters/sproutbot.webp",
+  "character-moonbot": "/characters/moonbot.webp",
+  "character-glassesbot": "/characters/glassesbot.webp",
 };
 export const POINT_ITEMS = [
   { id: "frame-water", kind: "frame", name: "물방울 액자", price: 15, detail: "맑은 하늘색 유리 테두리" },
@@ -66,10 +66,10 @@ export const POINT_ITEMS = [
   {"id": "background-solid-gray", "kind": "background", "name": "라이트 그레이 단색", "price": 10, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
   {"id": "background-solid-navy", "kind": "background", "name": "네이비 단색", "price": 10, "detail": "무늬·그라데이션·움직임 없는 깔끔한 배경"},
   {"id": "character-skybot", "kind": "character", "name": "스카이봇", "price": 20, "detail": "AI 답변 옆과 화면 구석에 늘 함께하는 하늘빛 로봇"},
-  {"id": "character-pinkbot", "kind": "character", "name": "핑크봇", "price": 20, "detail": "사랑스러운 분홍빛 로봇 친구"},
-  {"id": "character-mintbot", "kind": "character", "name": "민트봇", "price": 20, "detail": "싱그러운 민트빛 로봇 친구"},
-  {"id": "character-lavenderbot", "kind": "character", "name": "라벤더봇", "price": 20, "detail": "포근한 라벤더빛 로봇 친구"},
-  {"id": "character-peachbot", "kind": "character", "name": "피치봇", "price": 20, "detail": "따뜻한 살구빛 로봇 친구"},
+  {"id": "character-heartbot", "kind": "character", "name": "하트봇", "price": 20, "detail": "하트를 꼭 안고 있는 분홍빛 로봇"},
+  {"id": "character-sproutbot", "kind": "character", "name": "새싹봇", "price": 20, "detail": "손 흔드는 새싹 머리 민트빛 로봇"},
+  {"id": "character-moonbot", "kind": "character", "name": "달빛봇", "price": 20, "detail": "달빛 아래 눈 감고 쉬는 라벤더빛 로봇"},
+  {"id": "character-glassesbot", "kind": "character", "name": "안경봇", "price": 20, "detail": "동그란 안경을 쓴 복숭아빛 로봇"},
 ] as const;
 export const AI_PROFILE_PRICE = 20;
 export type CosmeticSelection = Partial<Record<CosmeticKind, string>>;
