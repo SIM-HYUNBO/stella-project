@@ -24,7 +24,7 @@ export async function apiFetch(url: string, options: RequestInit = {}) {
   }
   const headers = new Headers(options.headers);
   // Refresh administrator claims after operator permissions have changed.
-  const refreshClaims = url.startsWith("/api/admin/reports") && (!options.method || options.method.toUpperCase() === "GET");
+  const refreshClaims = url.startsWith("/api/admin/") && (!options.method || options.method.toUpperCase() === "GET");
   headers.set("Authorization", `Bearer ${await user.getIdToken(refreshClaims)}`);
   return fetch(url, { ...options, headers });
 }

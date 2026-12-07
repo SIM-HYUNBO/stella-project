@@ -36,6 +36,7 @@ import FloatingCharacter from "@/components/CharacterCompanion";
 import "./globals.css";
 import "./point-cosmetics.css";
 import { PointCosmeticsProvider } from "@/components/PointCosmetics";
+import RecordAppVisit from "@/components/RecordAppVisit";
 
 const geist = localFont({
   src: "./fonts/GeistVF.woff",
@@ -78,6 +79,7 @@ export default function RootLayout({ children }) {
             <AccountModerationGate><HiddenFriendsProvider><ActiveChatUsers>
             <FCMToken />
             <NativePush />
+            <RecordAppVisit />
 
             {/* 앱 아이콘 배지 */}
             <AppBadge />

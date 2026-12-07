@@ -2,6 +2,7 @@
 import { useActiveChatUsers } from "@/components/ActiveChatUsers";
 import { existingSenderCounts, type UnreadMessage } from "@/lib/unread-messages";
 import AdminReportsPanel from "@/components/AdminReportsPanel";
+import AdminActivityPanel from "@/components/AdminActivityPanel";
 import AppNavigator from "@/components/AppNavigator";
 import panels from "./home-panels.module.css";
 
@@ -70,7 +71,7 @@ export default function HomePage() {
 
   // 어드민 상태
   const [adminMode, setAdminMode] = useState(false);
-  const [adminTab, setAdminTab] = useState<"stats" | "notice" | "users" | "qna" | "reports">("stats");
+  const [adminTab, setAdminTab] = useState<"stats" | "notice" | "users" | "activity" | "qna" | "reports">("stats");
   const [migrating, setMigrating] = useState(false);
   const [migrateResult, setMigrateResult] = useState<string | null>(null);
   const [qnaItems, setQnaItems] = useState<any[]>([]);
@@ -297,8 +298,8 @@ export default function HomePage() {
             </div>
           </div>
           <div className="flex border-t border-white/5">
-            {(["stats", "notice", "users", "qna", "reports"] as const).map((t) => {
-              const labels: Record<string, string> = { stats: "📊 통계", notice: "📢 공지", users: "👥 유저", qna: "💬 Q&A", reports: "신고 관리" };
+            {(["stats", "notice", "users", "activity", "qna", "reports"] as const).map((t) => {
+              const labels: Record<string, string> = { stats: "📊 통계", notice: "📢 공지", users: "👥 유저", activity: "활동", qna: "💬 Q&A", reports: "신고 관리" };
               return (
                 <button
                   key={t}
@@ -318,6 +319,7 @@ export default function HomePage() {
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4 pb-10">
 
           {adminTab === "reports" && <AdminReportsPanel/>}
+          {adminTab === "activity" && <AdminActivityPanel />}
           {/* ── 통계 탭 ── */}
           {adminTab === "stats" && (
             <>

@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
     if (cleanupFailed) throw Error("일부 계정 정보를 정리하지 못했어. 다시 탈퇴를 눌러 줘.");
     // Do not report success while the authentication account still exists.
     await admin.auth().deleteUser(uid);
-    await db.doc(`users/${uid}`).delete();
+    await db.batch().delete(db.doc(`users/${uid}`)).delete(db.doc(`userActivity/${uid}`)).commit();
 
     return NextResponse.json({ ok: true });
   } catch (e: any) {
