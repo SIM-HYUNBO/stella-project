@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Headphones, Mic, MicOff, X, RotateCcw, AudioLines } from "lucide-react";
 import { aiReadAloud } from "@/lib/ai-read-aloud";
@@ -9,8 +9,9 @@ import { AIVoiceSession, VoiceState } from "@/lib/ai-voice-session";
 import { NaturalAIVoice, AIVoiceGender } from "@/lib/natural-ai-voice";
 import styles from "./ai-voice.module.css";
 
-export default function AIVoiceConversation({ disabled, name, onSend, retryAt = null }: {
+export default function AIVoiceConversation({ disabled, name, onSend, retryAt = null, renderTrigger }: {
   retryAt?: number | null; disabled: boolean; name: string; onSend: (text: string) => Promise<string | undefined>;
+  renderTrigger?: (open: () => void, disabled: boolean) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<VoiceState>({ phase: "paused" });
@@ -61,8 +62,11 @@ export default function AIVoiceConversation({ disabled, name, onSend, retryAt = 
   }, [open]);
   const paused = state.phase === "paused" || state.phase === "error";
   const status = state.phase === "loading" ? voiceProgress : state.phase === "listening" ? "편하게 이야기해 줘" : state.phase === "thinking" ? "네 말을 생각하고 있어" : state.phase === "speaking" ? "이야기하고 있어" : state.phase === "error" ? "잠깐, 연결을 확인해 줘" : "잠시 쉬어가는 중";
+  const launch = () => { setOpen(true); connect(); };
   return <>
-    <button ref={entry} type="button" title="음성 대화" aria-label="음성 대화" disabled={disabled} onClick={() => { setOpen(true); connect(); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sky-600 hover:bg-sky-50 disabled:opacity-30"><Headphones size={19} strokeWidth={1.7} /></button>
+    {renderTrigger ? renderTrigger(launch, disabled) : (
+      <button ref={entry} type="button" title="음성 대화" aria-label="음성 대화" disabled={disabled} onClick={launch} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sky-600 hover:bg-sky-50 disabled:opacity-30"><Headphones size={19} strokeWidth={1.7} /></button>
+    )}
     {open && createPortal(<div role="dialog" aria-modal="true" aria-label="AI 음성 대화" className={styles.screen} data-phase={state.phase} onKeyDown={event => {
       if (event.key === "Escape") close();
       if (event.key === "Tab") {
