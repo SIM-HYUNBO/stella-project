@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { deleteUnreadAccountMessages } from "@/lib/account-message-cleanup";
+import { deleteAccountDocuments } from "@/lib/login-id-server";
 import { apiUser, ApiError } from "@/lib/api-user";
 import { administrator } from "@/lib/moderation-server";
 import { MODERATION_ACTIONS, suspensionUntil, type ModerationAction } from "@/lib/moderation";
@@ -48,10 +49,7 @@ export async function POST(req: Request) {
         const targetProfile = await db.collection("users").doc(result.targetUid).get();
         if (targetProfile.data()?.nickname) await deleteUnreadAccountMessages(db, result.targetUid, targetProfile.data()!.nickname);
         await admin.auth().deleteUser(result.targetUid).catch((e: { code?: string }) => { if (e.code !== "auth/user-not-found") throw e; });
-        await db.batch()
-          .delete(db.doc(`users/${result.targetUid}`))
-          .delete(db.doc(`userActivity/${result.targetUid}`))
-          .commit();
+        await deleteAccountDocuments(db, result.targetUid);
         await reportRef.update({ cleanupPending: false });
       } catch { return NextResponse.json({ ok: true, warning: "영구 이용 제한은 적용됐지만 계정 삭제 마무리가 필요해. 서버에서 확인해 줘." }); }
     }

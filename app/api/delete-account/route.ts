@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import getAdmin from "@/lib/firebaseAdmin";
 import { deleteUnreadAccountMessages } from "@/lib/account-message-cleanup";
+import { deleteAccountDocuments } from "@/lib/login-id-server";
 
 export async function POST(req: NextRequest) {
   const admin = getAdmin();
@@ -10,7 +11,7 @@ export async function POST(req: NextRequest) {
     const { idToken } = await req.json();
 
     // ID 토큰 검증
-    const decoded = await admin.auth().verifyIdToken(idToken);
+    const decoded = await admin.auth().verifyIdToken(idToken, true);
     const now = Math.floor(Date.now() / 1000);
     if (typeof decoded.auth_time !== "number" || !Number.isFinite(decoded.auth_time) || decoded.auth_time > now + 60 || now - decoded.auth_time > 300) {
       return NextResponse.json({ ok: false, error: "계정 삭제 전에 다시 로그인해서 본인을 확인해 줘." }, { status: 401 });
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest) {
     if (cleanupFailed) throw Error("일부 계정 정보를 정리하지 못했어. 다시 탈퇴를 눌러 줘.");
     // Do not report success while the authentication account still exists.
     await admin.auth().deleteUser(uid);
-    await db.batch().delete(db.doc(`users/${uid}`)).delete(db.doc(`userActivity/${uid}`)).commit();
+    await deleteAccountDocuments(db, uid);
 
     return NextResponse.json({ ok: true });
   } catch (e: any) {

@@ -194,6 +194,7 @@ export default function SettingsPage() {
   };
 
   const navItems = [
+    { icon: "🔑", label: "로그인 아이디 · 보안", path: "/tools/login-id" },
     { icon: "✦", label: "라이트 · 프리미엄", path: "/upgrade" },
     { icon: "ℹ️", label: "앱 정보", path: "/tools/appinfo" },
     { icon: "🛡️", label: "개인정보 처리방침", path: "/privacy" },

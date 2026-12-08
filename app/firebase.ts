@@ -1,3 +1,4 @@
+import { WAGIE_FIREBASE_WEB_KEY } from "@/lib/firebase-public-key";
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getDatabase } from "firebase/database";
 import { getFirestore } from "firebase/firestore";
@@ -14,7 +15,7 @@ import {
 } from "firebase/messaging";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBBSM0axgA9iVrTpqpF31dmBSARajf6Xic",
+  apiKey: WAGIE_FIREBASE_WEB_KEY,
   authDomain: "wagchat-e17ae.firebaseapp.com",
   projectId: "wagchat-e17ae",
   storageBucket: "wagchat-e17ae.firebasestorage.app",

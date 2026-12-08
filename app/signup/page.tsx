@@ -7,7 +7,8 @@ import { createUserWithEmailAndPassword, onAuthStateChanged, type User } from "f
 import { auth, db } from "../firebase";
 import { collection, doc, getDoc, query, where, getDocs } from "firebase/firestore";
 import { saveFCMToken } from "../hooks/usePushSubscription";
-import { ArrowRight, Check, Mail, UserRound, Phone, CalendarDays, ShieldCheck, LoaderCircle } from "lucide-react";
+import { ArrowRight, AtSign, Check, Mail, MapPin, UserRound, Phone, CalendarDays, ShieldCheck, LoaderCircle } from "lucide-react";
+import { LOGIN_ID_PATTERN, LOGIN_ID_RULE, normalizeLoginId } from "@/lib/login-id";
 import AuthShell from "@/components/AuthShell";
 import { AuthInput, AuthPasswordInput } from "@/components/AuthInput";
 import styles from "@/app/welcome.module.css";
@@ -20,11 +21,13 @@ export default function SignupPage() {
   const [step, setStep] = useState(1);
 
   const [nickname, setNickname] = useState("");
+  const [loginId, setLoginId] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [birthdate, setBirthdate] = useState("");
   const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [socialUser, setSocialUser] = useState<User | null>(null);
   const [socialBusy, setSocialBusy] = useState(false);
@@ -65,6 +68,7 @@ export default function SignupPage() {
     advanceLock.current = true; setChecking(true); setError("");
     try {
     if (step === 1) {
+      if (!normalizeLoginId(loginId)) { setError(LOGIN_ID_RULE); return; }
       if (nickname.trim().length < 2) { setError("닉네임은 2자 이상이어야 해요."); return; }
       if (nickname.trim().length > 30 || /[\/\x00-\x1f]/.test(nickname)) { setError("닉네임은 30자 이내로, 슬래시 없이 입력해 줘."); return; }
       if (!socialUser) {
@@ -88,6 +92,8 @@ export default function SignupPage() {
   const handleSignup = async () => {
     if (signupLock.current || socialBusy) return;
     if (!agreed) return setError("약관에 동의해주세요.");
+    const id = normalizeLoginId(loginId);
+    if (!id) { setStep(1); setError(LOGIN_ID_RULE); return; }
     signupLock.current = true;
     setError("");
     setLoading(true);
@@ -96,7 +102,7 @@ export default function SignupPage() {
       pendingUser.current = user;
       const response = await fetch("/api/signup-profile", {
         method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
-        body: JSON.stringify({ nickname, birthdate, phone: phone.replace(/\D/g, "") }),
+        body: JSON.stringify({ loginId: id, nickname, birthdate, phone: phone.replace(/\D/g, ""), address: address.trim() }),
       });
       if (!response.ok) {
         if (response.status === 409) { setSocialUser(user); setStep(1); }
@@ -125,6 +131,10 @@ export default function SignupPage() {
     <ol className={styles.steps} aria-label="회원가입 진행 단계">{STEPS.map((label,index) => <li key={label} aria-current={step === index + 1 ? "step" : undefined} data-active={step >= index + 1}><span>{step > index + 1 ? <Check size={13} strokeWidth={2}/> : index + 1}</span><span>{label}</span></li>)}</ol>
     <form className={styles.form} onKeyDown={event => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} aria-busy={loading || checking} onSubmit={event => { event.preventDefault(); if (step === 3) void handleSignup(); else void nextStep(); }}>
       {step === 1 && <>
+        <AuthInput id="signup-login-id" name="username" label="로그인 아이디" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={20}
+          pattern={LOGIN_ID_PATTERN} placeholder="영문·숫자·밑줄 4~20자" icon={<AtSign size={17} />} value={loginId}
+          onChange={event => setLoginId(event.target.value)} disabled={loading || checking || socialBusy} required />
+        <p className={styles.fieldHint}>영문으로 시작해 주세요. 로그인할 때 사용하는 아이디예요.</p>
         <AuthInput id="signup-nickname" name="nickname" label="닉네임" type="text" autoComplete="nickname" maxLength={30} placeholder="친구들이 불러 줄 이름" icon={<UserRound size={17} strokeWidth={1.6}/>} value={nickname} onChange={event => setNickname(event.target.value)} disabled={loading || checking || socialBusy} required />
         {!socialUser && <>
           <AuthInput id="signup-email" name="email" label="이메일" type="email" autoComplete="email" placeholder="name@example.com" icon={<Mail size={17} strokeWidth={1.6}/>} value={email} onChange={event => setEmail(event.target.value)} disabled={loading || checking || socialBusy} required />
@@ -132,7 +142,13 @@ export default function SignupPage() {
           <AuthPasswordInput id="signup-confirm-password" name="confirm-password" label="비밀번호 확인" autoComplete="new-password" placeholder="비밀번호를 한 번 더 입력해 주세요" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} disabled={loading || checking || socialBusy} required />
         </>}
       </>}
-      {step === 2 && <><AuthInput id="signup-birthdate" name="birthdate" label="생년월일" type="date" icon={<CalendarDays size={17} strokeWidth={1.6}/>} value={birthdate} onChange={event => setBirthdate(event.target.value)} disabled={loading || checking || socialBusy} required /><AuthInput id="signup-phone" name="phone" label="전화번호" type="tel" autoComplete="tel" inputMode="tel" placeholder="010-1234-5678" icon={<Phone size={17} strokeWidth={1.6}/>} value={phone} onChange={event => setPhone(event.target.value)} disabled={loading || checking || socialBusy} required /><p className={styles.fieldHint}>전화번호는 숫자만 입력해도 괜찮아요.</p></>}
+      {step === 2 && <>
+        <AuthInput id="signup-birthdate" name="birthdate" label="생년월일" type="date" icon={<CalendarDays size={17} strokeWidth={1.6}/>} value={birthdate} onChange={event => setBirthdate(event.target.value)} disabled={loading || checking || socialBusy} required />
+        <AuthInput id="signup-phone" name="phone" label="전화번호" type="tel" autoComplete="tel" inputMode="tel" placeholder="010-1234-5678" icon={<Phone size={17} strokeWidth={1.6}/>} value={phone} onChange={event => setPhone(event.target.value)} disabled={loading || checking || socialBusy} required />
+        <AuthInput id="signup-address" name="address" label="주소 (선택)" type="text" autoComplete="street-address" maxLength={200}
+          placeholder="도로명 주소와 상세 주소" icon={<MapPin size={17} strokeWidth={1.6} />} value={address}
+          onChange={event => setAddress(event.target.value)} disabled={loading || checking || socialBusy} />
+      </>}
       {step === 3 && <><div className={styles.agreementCard}><span className={styles.agreementIcon}><ShieldCheck size={24} strokeWidth={1.5}/></span><h2>서로를 배려하는 대화의 시작</h2><p>개인정보는 소중하게, 대화는 따뜻하게.<br/>와기 이용 약관과 <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">개인정보 처리방침</Link>을 확인해 주세요.</p></div><label className={styles.agreement}><input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)} disabled={loading || socialBusy} required/><span>WAGIE 이용 약관과 개인정보 처리 안내를 확인했어요.</span></label></>}
       {error && <p className={styles.error} role="alert">{error}</p>}
       <div className={styles.signupActions}>{step > 1 && <button type="button" disabled={loading || checking || socialBusy} className={styles.previous} onClick={() => { setError(""); setStep(value => value - 1); }}>이전</button>}<button type="submit" disabled={loading || checking || socialBusy} className={styles.submit}>{loading || checking ? <><LoaderCircle className={styles.spinner} size={18}/>{loading ? "가입하고 있어요" : "확인하고 있어요"}</> : <>{step === 3 ? "와기 시작하기" : "다음으로"}<ArrowRight size={18}/></>}</button></div>

@@ -14,7 +14,7 @@ function fixture(){
  const user=load('lib/api-user.ts',name=>name==='@/lib/moderation-server'?guard:()=>admin);
  const hidden=load('lib/hidden-friends-server.ts',require);
  const delivery=load('lib/push-delivery.ts',require);
- const api=file=>load(file,name=>name==='@/lib/account-message-cleanup'?load('lib/account-message-cleanup.ts',require):name==='@/lib/moderation-server'?guard:name==='next/server'?next:name==='@/lib/api-user'?user:name==='@/lib/push-delivery'?delivery:name==='@/lib/hidden-friends-server'?hidden:()=>admin);
+ const api=file=>load(file,name=>name==='@/lib/login-id-server'?load('lib/login-id-server.ts',dependency=>dependency==='./login-id'?load('lib/login-id.ts',require):require(dependency)):name==='@/lib/account-message-cleanup'?load('lib/account-message-cleanup.ts',require):name==='@/lib/moderation-server'?guard:name==='next/server'?next:name==='@/lib/api-user'?user:name==='@/lib/push-delivery'?delivery:name==='@/lib/hidden-friends-server'?hidden:()=>admin);
  const req=(uid,body)=>({headers:new Headers(uid?{Authorization:`Bearer ${uid}`} : {}),json:async()=>body});
  return {data,db,admin,user,api,req,sends,authDeleted};
 }
@@ -33,7 +33,8 @@ function fixture(){
  f.data.delete('fcm_tokens/Bob');delete f.data.get('users/b').pushEnabled;await push.POST(f.req('a',{toNicknames:['Bob'],message:'inbox only'}));assert.ok([...f.data.values()].some(v=>v.message==='inbox only'));
  f=fixture();await f.user.apiRateLimit(f.db,'a','ai',1);await assert.rejects(f.user.apiRateLimit(f.db,'a','ai',1),e=>e.status===429);
  f=fixture();f.data.set('group_rooms/g',{members:['Alice','Bob']});f.data.set('meeting_rooms/m',{members:['Alice','Bob']});
- const deletion=f.api('app/api/delete-account/route.ts');res=await deletion.POST(f.req('a',{idToken:'a',nickname:'Bob'}));assert.equal(res.status,200);assert.ok(f.data.has('users/b'));assert.ok(f.data.has('fcm_tokens/Bob'));assert.equal(f.data.get('group_rooms/g').members.includes('Alice'),false);assert.equal(f.data.get('meeting_rooms/m').members.includes('Alice'),false);assert.deepEqual(f.authDeleted,['a']);
+ f.data.set('accountPrivate/a',{loginId:'alice_test',address:'test address'});f.data.set('loginIdentity/alice_test',{uid:'a'});
+ const deletion=f.api('app/api/delete-account/route.ts');res=await deletion.POST(f.req('a',{idToken:'a',nickname:'Bob'}));assert.equal(res.status,200);assert.ok(f.data.has('users/b'));assert.ok(f.data.has('fcm_tokens/Bob'));assert.equal(f.data.get('group_rooms/g').members.includes('Alice'),false);assert.equal(f.data.get('meeting_rooms/m').members.includes('Alice'),false);assert.deepEqual(f.authDeleted,['a']);assert.ok(!f.data.has('accountPrivate/a'));assert.ok(!f.data.has('loginIdentity/alice_test'));
  f=fixture();f.admin.auth=()=>({verifyIdToken:async()=>({uid:'a',auth_time:Math.floor(Date.now()/1000)-301}),deleteUser:async uid=>f.authDeleted.push(uid)});
  res=await f.api('app/api/delete-account/route.ts').POST(f.req('a',{idToken:'a'}));assert.equal(res.status,401);assert.ok(f.data.has('users/a'));assert.ok(f.data.has('friends/ab'));assert.equal(f.authDeleted.length,0);
  f=fixture();f.data.set('messages/msg',{from:'Alice',to:'Bob',readBy:['Alice']});f.data.set('group_rooms/g',{members:['Alice','Bob']});f.data.set('group_rooms/g/messages/other',{from:'Bob',readBy:['Alice']});
