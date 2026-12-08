@@ -7,6 +7,7 @@ import { aiReadAloud } from "@/lib/ai-read-aloud";
 import AIRateLimit from "./AIRateLimit";
 import { AIVoiceSession, VoiceState } from "@/lib/ai-voice-session";
 import { NaturalAIVoice, AIVoiceGender } from "@/lib/natural-ai-voice";
+import { recordReviewAction } from "@/lib/review-activity-client";
 import styles from "./ai-voice.module.css";
 
 export default function AIVoiceConversation({ disabled, name, onSend, retryAt = null, renderTrigger }: {
@@ -49,8 +50,14 @@ export default function AIVoiceConversation({ disabled, name, onSend, retryAt = 
     });
     session.current.start();
   };
-  const close = () => { session.current?.stop(); voice.current?.dispose(); setOpen(false); entry.current?.focus(); };
+  const close = () => { recordReviewAction("voiceClose", "completed"); session.current?.stop(); voice.current?.dispose(); setOpen(false); entry.current?.focus(); };
   useEffect(() => () => { session.current?.stop(); voice.current?.dispose(); }, []);
+  useEffect(() => {
+    if (!open) return;
+    if (state.phase === "listening") recordReviewAction("voiceListening", "started");
+    if (state.phase === "speaking") recordReviewAction("voicePlayback", "started");
+    if (state.phase === "error") recordReviewAction("voiceError", "failed");
+  }, [open, state.phase]);
   useEffect(() => {
     if (!open) return;
     const entryButton = entry.current;
@@ -62,7 +69,7 @@ export default function AIVoiceConversation({ disabled, name, onSend, retryAt = 
   }, [open]);
   const paused = state.phase === "paused" || state.phase === "error";
   const status = state.phase === "loading" ? voiceProgress : state.phase === "listening" ? "편하게 이야기해 줘" : state.phase === "thinking" ? "네 말을 생각하고 있어" : state.phase === "speaking" ? "이야기하고 있어" : state.phase === "error" ? "잠깐, 연결을 확인해 줘" : "잠시 쉬어가는 중";
-  const launch = () => { setOpen(true); connect(); };
+  const launch = () => { recordReviewAction("voiceOpen", "started"); setOpen(true); connect(); };
   return <>
     {renderTrigger ? renderTrigger(launch, disabled) : (
       <button ref={entry} type="button" title="음성 대화" aria-label="음성 대화" disabled={disabled} onClick={launch} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sky-600 hover:bg-sky-50 disabled:opacity-30"><Headphones size={19} strokeWidth={1.7} /></button>

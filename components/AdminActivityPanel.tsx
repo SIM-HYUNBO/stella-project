@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Activity, Bot, Clock3, GraduationCap, LayoutGrid, MessageSquare, RefreshCw, Search, Users } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { apiFetch } from "@/lib/api-fetch";
+import AdminReviewActivity from "./AdminReviewActivity";
 import { ACTIVITY_RECENT_MS, ACTIVITY_SAMPLE_LIMIT, SCREEN_LABELS, type ActivityDashboard, type ActivityEvent, type ActivityPeriod, type ActivityUser } from "@/lib/admin-activity";
 
 const visitTime = new Intl.DateTimeFormat("ko-KR", {
@@ -154,7 +155,8 @@ export default function AdminActivityPanel() {
     { label: "학습 AI 질문", icon: GraduationCap, value: total("studyCount"), unit: "건", color: "text-amber-300" },
   ];
 
-  return <section aria-label="사용자 활동 대시보드" aria-busy={loading} className="space-y-5">
+  return <section aria-label="사용자 활동 대시보드" className="space-y-5">
+    <AdminReviewActivity />
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2 text-xs text-slate-400">
         <Clock3 size={15} aria-hidden="true" />

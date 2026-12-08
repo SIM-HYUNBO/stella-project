@@ -13,6 +13,7 @@ import listCards from "@/app/avatar/friend-list.module.css";
 
 import { useChatDraft } from "@/app/hooks/useChatDraft";
 import { addChatDocument as addDoc } from "@/lib/event-chat-document";
+import { recordReviewAction } from "@/lib/review-activity-client";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import SpyIcon from "@/components/SpyIcon";
 import { apiFetch } from "@/lib/api-fetch";
@@ -225,6 +226,10 @@ export default function GroupChat() {
 
   const [currentRoom, setCurrentRoom] =
     useState<GroupRoom | null>(null);
+  const openRoomId = currentRoom?.id;
+  useEffect(() => {
+    if (openRoomId) recordReviewAction("groupOpen", "completed");
+  }, [openRoomId]);
 
   const [messages, setMessages] = useState<
     GroupMessage[]

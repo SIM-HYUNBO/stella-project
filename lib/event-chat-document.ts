@@ -2,6 +2,7 @@ import { addDoc as firestoreAddDoc, type CollectionReference, type DocumentData,
 import { auth } from "@/app/firebase";
 import { apiFetch } from "@/lib/api-fetch";
 import { CHAT_KING, chatKingMessagePath } from "@/lib/chat-king";
+import { recordReviewAction } from "@/lib/review-activity-client";
 
 const running = new Set<string>();
 const memoryQueues = new Map<string, Set<string>>();
@@ -53,7 +54,13 @@ export async function flushChatKingMessages() {
 export async function addChatDocument<T extends DocumentData>(reference: CollectionReference<T>, data: WithFieldValue<T>) {
   const uid = auth.currentUser?.uid;
   const isMessage = /^(messages|(group_rooms|meeting_rooms)\/[^/]+\/messages)$/.test(reference.path);
-  const message = await firestoreAddDoc(reference, { ...data, ...(uid && isMessage ? { fromUid: uid } : {}) });
+  const visibleMessage = uid && isMessage && data.from !== "__system__" && !["system", "urgent"].includes(data.type as string);
+  const action = reference.path === "messages" ? "directChat" : reference.path.startsWith("group_rooms/") ? "groupChat" : "meetingChat";
+  const message = await firestoreAddDoc(reference, { ...data, ...(uid && isMessage ? { fromUid: uid } : {}) }).catch(error => {
+    if (visibleMessage && auth.currentUser?.uid === uid) recordReviewAction(action, "failed");
+    throw error;
+  });
+  if (visibleMessage && auth.currentUser?.uid === uid) recordReviewAction(action, "completed");
   if (uid && chatKingMessagePath(message.path) && !["system", "urgent"].includes(data.type as string)) {
     enqueue(uid, message.path);
   }

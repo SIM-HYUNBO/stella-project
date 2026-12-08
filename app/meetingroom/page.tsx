@@ -13,6 +13,7 @@ import listCards from "@/app/avatar/friend-list.module.css";
 
 import { useChatDraft } from "@/app/hooks/useChatDraft";
 import { addChatDocument as addDoc } from "@/lib/event-chat-document";
+import { recordReviewAction } from "@/lib/review-activity-client";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import SpyIcon from "@/components/SpyIcon";
 import { apiFetch } from "@/lib/api-fetch";
@@ -139,6 +140,10 @@ export default function MeetingRoomPage() {
   const [memberTitles, setMemberTitles] = useState<Record<string, string>>({});
   const [rooms, setRooms] = useState<MeetingRoom[]>([]);
   const [currentRoom, setCurrentRoom] = useState<MeetingRoom | null>(null);
+  const openRoomId = currentRoom?.id;
+  useEffect(() => {
+    if (openRoomId) recordReviewAction("meetingOpen", "completed");
+  }, [openRoomId]);
   const [messages, setMessages] = useState<MeetingMessage[]>([]);
   const { input, setInput, clearSentDraft } = useChatDraft("meeting", uid, currentRoom?.id);
   const [isSending, setIsSending] = useState(false);

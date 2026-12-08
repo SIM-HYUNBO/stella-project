@@ -1,6 +1,8 @@
 import { aiLiveLocation, isLocationQuestion, requestsLocationOff } from "./ai-live-location";
 import { weatherLocationForQuestion } from "./ai-weather-client";
 import { auth } from "@/app/firebase";
+import { isReviewTracking, recordReviewAction } from "./review-activity-client";
+import { reviewActionForRequest } from "./review-activity";
 
 export async function apiFetch(url: string, options: RequestInit = {}) {
   await auth.authStateReady();
@@ -26,5 +28,20 @@ export async function apiFetch(url: string, options: RequestInit = {}) {
   // Refresh administrator claims after operator permissions have changed.
   const refreshClaims = url.startsWith("/api/admin/") && (!options.method || options.method.toUpperCase() === "GET");
   headers.set("Authorization", `Bearer ${await user.getIdToken(refreshClaims)}`);
-  return fetch(url, { ...options, headers });
+  const action = isReviewTracking(user.uid) ? reviewActionForRequest(url.split("?")[0], options.method ?? "GET", options.body) : null;
+  if (!action) return fetch(url, { ...options, headers });
+  const startedAt = performance.now();
+  recordReviewAction(action, "started");
+  try {
+    const response = await fetch(url, { ...options, headers });
+    if (auth.currentUser === user) {
+      const streaming = response.headers.get("content-type")?.includes("text/event-stream");
+      recordReviewAction(action, response.ok ? (streaming ? "received" : "completed")
+        : response.status === 429 ? "limited" : [401, 403].includes(response.status) ? "denied" : "failed", Math.round(performance.now() - startedAt));
+    }
+    return response;
+  } catch (error) {
+    if (auth.currentUser === user) recordReviewAction(action, options.signal?.aborted ? "cancelled" : "failed", Math.round(performance.now() - startedAt));
+    throw error;
+  }
 }

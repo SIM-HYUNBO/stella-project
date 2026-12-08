@@ -8,6 +8,7 @@ import { useRobotVoice } from "@/lib/use-robot-voice";
 import { aiReadAloud } from "@/lib/ai-read-aloud";
 import { AIVoiceSession, VoiceState } from "@/lib/ai-voice-session";
 import { NaturalAIVoice } from "@/lib/natural-ai-voice";
+import { recordReviewAction } from "@/lib/review-activity-client";
 
 export function useEquippedCharacter(): string | null {
   const [image, setImage] = useState<string | null>(null);
@@ -46,6 +47,11 @@ export default function FloatingCharacter() {
     if (errorTimer.current) clearTimeout(errorTimer.current);
   }, []);
 
+  useEffect(() => {
+    if (state.phase === "listening") recordReviewAction("voiceListening", "started");
+    if (state.phase === "speaking") recordReviewAction("voicePlayback", "started");
+    if (state.phase === "error") recordReviewAction("voiceError", "failed");
+  }, [state.phase]);
   if (!image) return null;
 
   const connect = () => {
@@ -73,7 +79,8 @@ export default function FloatingCharacter() {
   };
 
   const toggle = () => {
-    if (open) { session.current?.stop(); voice.current?.dispose(); setOpen(false); setState({ phase: "paused" }); return; }
+    if (open) { recordReviewAction("voiceClose", "completed"); session.current?.stop(); voice.current?.dispose(); setOpen(false); setState({ phase: "paused" }); return; }
+    recordReviewAction("voiceOpen", "started");
     setOpen(true); connect();
   };
   const active = open && state.phase !== "paused" && state.phase !== "error";

@@ -16,6 +16,7 @@ import friendList from "./friend-list.module.css";
 
 import { useChatDraft } from "@/app/hooks/useChatDraft";
 import { addChatDocument as addDoc } from "@/lib/event-chat-document";
+import { recordReviewAction } from "@/lib/review-activity-client";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { apiFetch } from "@/lib/api-fetch";
 import { dmConstraint, messageTimestamp } from "@/lib/dm-query";
@@ -415,6 +416,10 @@ export default function Chat() {
   const [users, setUsers] = useState<User[]>([]);
   const [currentChatUser, setCurrentChatUser] =
     useState<User | null>(null);
+  const openDmId = currentChatUser?.id;
+  useEffect(() => {
+    if (openDmId) recordReviewAction("directOpen", "completed");
+  }, [openDmId]);
 
   const [messages, setMessages] = useState<Message[]>([]);
 

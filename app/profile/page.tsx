@@ -12,6 +12,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { ChevronLeft, Settings, Pencil, ImagePlus, QrCode, LogOut, Bell, ChevronRight, Camera, Check, X, LockKeyhole } from "lucide-react";
 import ProfileActivityChart from "@/components/ProfileActivityChart";
 import LoadingScreen from "@/components/LoadingScreen";
+import { recordReviewAction } from "@/lib/review-activity-client";
 import { CosmeticName, DuckBadge, ProfileBackdrop, usePointCosmetics } from "@/components/PointCosmetics";
 import styles from "./profile.module.css";
 
@@ -30,6 +31,9 @@ export default function ProfilePage() {
   const [editNickname, setEditNickname] = useState(false);
   const [editStatus, setEditStatus] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  useEffect(() => {
+    if (confirmDelete) recordReviewAction("deleteOpen", "started");
+  }, [confirmDelete]);
   const [password, setPassword] = useState("");
   const [deleting, setDeleting] = useState(false);
   const deleteLock = useRef(false);
@@ -104,6 +108,7 @@ export default function ProfilePage() {
     try {
       const base64 = await compressImage(file, 300, 0.7);
       await updateDoc(doc(db, "users", user.uid), { profileImage: base64, avatarEnabled: false });
+      recordReviewAction("profileEdit", "completed");
       setProfileImage(base64);
     } catch { setLoadError("프로필 사진을 저장하지 못했어. 다시 시도해 줘."); }
   };
