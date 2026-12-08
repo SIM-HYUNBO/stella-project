@@ -3,6 +3,7 @@ import { useActiveChatUsers } from "@/components/ActiveChatUsers";
 import { existingSenderCounts, type UnreadMessage } from "@/lib/unread-messages";
 import AdminReportsPanel from "@/components/AdminReportsPanel";
 import AdminActivityPanel from "@/components/AdminActivityPanel";
+import AdminConsole, { type AdminSection } from "@/components/AdminConsole";
 import AppNavigator from "@/components/AppNavigator";
 import panels from "./home-panels.module.css";
 
@@ -71,7 +72,7 @@ export default function HomePage() {
 
   // 어드민 상태
   const [adminMode, setAdminMode] = useState(false);
-  const [adminTab, setAdminTab] = useState<"stats" | "notice" | "users" | "activity" | "qna" | "reports">("stats");
+  const [adminTab, setAdminTab] = useState<AdminSection>("activity");
   const [migrating, setMigrating] = useState(false);
   const [migrateResult, setMigrateResult] = useState<string | null>(null);
   const [qnaItems, setQnaItems] = useState<any[]>([]);
@@ -85,8 +86,6 @@ export default function HomePage() {
   const [selectedRecipients, setSelectedRecipients] = useState<string[]>([]);
   const [noticeUserSearch, setNoticeUserSearch] = useState("");
   const [userSearch, setUserSearch] = useState("");
-  const [mousePos, setMousePos] = useState({ x: -100, y: -100 });
-  const [mouseTrail, setMouseTrail] = useState({ x: -100, y: -100 });
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
@@ -169,17 +168,6 @@ export default function HomePage() {
       setGroupUnread(total);
     });
   }, [nickname, hidden.ready, hidden.names]);
-
-  // ── 어드민 커서 ──
-  useEffect(() => {
-    if (!adminMode || nickname !== "Stella") return;
-    const move = (e: MouseEvent) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
-      setTimeout(() => setMouseTrail({ x: e.clientX, y: e.clientY }), 80);
-    };
-    window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
-  }, [adminMode, nickname]);
 
   // ── 어드민 핸들러 ──
   const handleMigrate = async () => {
@@ -266,63 +254,17 @@ export default function HomePage() {
   // ── 관리자 대시보드 ──
   if (nickname === "Stella" && adminMode) {
     return (
-      <div className="fixed inset-0 bg-slate-950 text-white flex flex-col overflow-hidden no-cursor">
-        {/* 커스텀 커서 */}
-        <div className="fixed pointer-events-none z-[9999]" style={{ left: mousePos.x, top: mousePos.y, transform: "translate(-50%, -50%)" }}>
-          <div className="w-3 h-3 rounded-full bg-purple-400 shadow-[0_0_8px_3px_rgba(168,85,247,0.8)]" />
-        </div>
-        <div className="fixed pointer-events-none z-[9998] transition-[left,top] ease-out duration-[80ms]" style={{ left: mouseTrail.x, top: mouseTrail.y, transform: "translate(-50%, -50%)" }}>
-          <div className="w-7 h-7 rounded-full border border-purple-400/50 shadow-[0_0_12px_2px_rgba(168,85,247,0.3)]" />
-        </div>
-        {/* 고정 헤더 + 탭바 */}
-        <div className="shrink-0 bg-slate-950 border-b border-white/10">
-          <div className="px-5 pb-3 flex items-center justify-between" style={{ paddingTop: "calc(3rem + env(safe-area-inset-top))" }}>
-            <div>
-              <p className="text-[10px] font-black text-purple-400 tracking-[0.2em] uppercase">Wagie Admin Console</p>
-              <h1 className="text-xl font-black text-white mt-0.5">🔑 관리자</h1>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleMigrate}
-                disabled={migrating}
-                className="px-3 py-1.5 bg-orange-500/80 rounded-xl text-xs font-bold text-white hover:bg-orange-500 active:bg-orange-600 transition disabled:opacity-40"
-              >
-                {migrating ? "복구중..." : migrateResult ?? "닉네임 복구"}
-              </button>
-              <button
-                onClick={() => router.push("/tools")}
-                className="px-3 py-1.5 bg-white/10 rounded-xl text-xs font-bold text-white/70 hover:bg-white/20 active:bg-white/30 transition"
-              >
-                설정 →
-              </button>
-            </div>
-          </div>
-          <div className="flex border-t border-white/5">
-            {(["stats", "notice", "users", "activity", "qna", "reports"] as const).map((t) => {
-              const labels: Record<string, string> = { stats: "📊 통계", notice: "📢 공지", users: "👥 유저", activity: "활동", qna: "💬 Q&A", reports: "신고 관리" };
-              return (
-                <button
-                  key={t}
-                  onClick={() => setAdminTab(t)}
-                  className={`flex-1 py-3 text-xs font-black transition border-b-2 ${
-                    adminTab === t ? "border-purple-500 text-purple-400" : "border-transparent text-white/30 hover:text-white/60"
-                  }`}
-                >
-                  {labels[t]}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 스크롤 콘텐츠 */}
-        <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4 pb-10">
-
+      <AdminConsole section={adminTab} onSection={setAdminTab} onSettings={() => router.push("/tools")}
+        unanswered={qnaItems.filter(item => !item.answer).length}>
           {adminTab === "reports" && <AdminReportsPanel/>}
           {adminTab === "activity" && <AdminActivityPanel />}
           {/* ── 통계 탭 ── */}
           {adminTab === "stats" && (
             <>
+              <button type="button" onClick={handleMigrate} disabled={migrating}
+                className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200 disabled:opacity-50">
+                {migrating ? "복구 중…" : migrateResult ?? "닉네임 복구"}
+              </button>
               <div className="grid grid-cols-3 gap-3">
                 {[
                   { label: "전체 유저", value: allUsers.length, cls: "bg-purple-500/20 border-purple-500/30 text-purple-300" },
@@ -375,9 +317,9 @@ export default function HomePage() {
 
           {/* ── 공지 탭 ── */}
           {adminTab === "notice" && (
-            <div className="space-y-3">
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
               {/* 받는 사람 선택 */}
-              <div className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
+              <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#111a29]">
                 <div className="px-4 py-3 border-b border-white/5 flex items-center justify-between">
                   <p className="text-[10px] font-black text-white/40 uppercase">받는 사람 {selectedRecipients.length > 0 ? `(${selectedRecipients.length}명 선택)` : ""}</p>
                   <button
@@ -400,7 +342,7 @@ export default function HomePage() {
                     className="w-full bg-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder:text-white/30 outline-none focus:ring-1 focus:ring-purple-500"
                   />
                 </div>
-                <div className="max-h-44 overflow-y-auto divide-y divide-white/5">
+                <div className="max-h-72 divide-y divide-white/5 overflow-y-auto">
                   {allUsers
                     .filter((u) => !noticeUserSearch || u.nickname?.toLowerCase().includes(noticeUserSearch.toLowerCase()))
                     .map((u) => {
@@ -424,13 +366,17 @@ export default function HomePage() {
                 </div>
               </div>
 
+              <section aria-label="공지 작성" className="space-y-3 rounded-xl border border-slate-800 bg-[#111a29] p-4">
+              <h2 className="text-sm font-semibold">공지 작성</h2>
               <input
+                aria-label="공지 제목"
                 value={broadcastTitle}
                 onChange={(e) => setBroadcastTitle(e.target.value)}
                 placeholder="제목 (기본: 📢 공지)"
                 className="w-full bg-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none focus:ring-2 focus:ring-purple-500"
               />
               <textarea
+                aria-label="공지 내용"
                 value={broadcastMsg}
                 onChange={(e) => setBroadcastMsg(e.target.value)}
                 placeholder="내용을 입력하세요..."
@@ -444,6 +390,7 @@ export default function HomePage() {
               >
                 {broadcastSending ? "발송 중..." : selectedRecipients.length === 0 ? "받는 사람을 선택하세요" : `📢 발송 (${selectedRecipients.length}명)`}
               </button>
+              </section>
             </div>
           )}
 
@@ -456,25 +403,23 @@ export default function HomePage() {
                 placeholder="닉네임 / 이메일 검색"
                 className="w-full bg-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none focus:ring-2 focus:ring-purple-500"
               />
-              <p className="text-[10px] text-white/30 font-black px-1">{filteredUsers.length}명</p>
-              <div className="rounded-2xl bg-white/5 border border-white/10 divide-y divide-white/5 overflow-hidden">
+              <p className="px-1 text-xs text-slate-400">{filteredUsers.length}명</p>
+              <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#111a29]">
                 {filteredUsers.length === 0 ? (
-                  <p className="text-center text-white/30 text-sm py-8">검색 결과 없음</p>
+                  <p className="py-8 text-center text-sm text-slate-400">검색 결과 없음</p>
                 ) : (
-                  filteredUsers.map((u) => (
-                    <div key={u.uid} className="flex items-center gap-3 px-4 py-3">
-                      <div className="w-9 h-9 rounded-full bg-purple-500/20 flex items-center justify-center text-sm font-black shrink-0 text-purple-300">
-                        {u.nickname?.[0] ?? "?"}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold"><CosmeticName nickname={u.nickname} /></p>
-                        <p className="text-[11px] text-white/30 truncate">{u.email}</p>
-                      </div>
-                      <p className="text-[10px] text-white/20 shrink-0">
-                        {u.createdAt?.seconds ? new Date(u.createdAt.seconds * 1000).toLocaleDateString("ko") : "—"}
-                      </p>
-                    </div>
-                  ))
+                  <table className="w-full min-w-[360px] text-left text-sm">
+                    <thead className="bg-[#152134] text-xs text-slate-400"><tr>
+                      <th scope="col" className="px-4 py-3">닉네임</th><th scope="col" className="px-4 py-3">이메일</th><th scope="col" className="px-4 py-3">가입일</th>
+                    </tr></thead>
+                    <tbody className="divide-y divide-slate-800">
+                      {filteredUsers.map(u => <tr key={u.uid}>
+                        <th scope="row" className="px-4 py-3 font-medium"><CosmeticName nickname={u.nickname} /></th>
+                        <td className="break-all px-4 py-3 text-xs text-slate-300">{u.email || "—"}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-400">{u.createdAt?.seconds ? new Date(u.createdAt.seconds * 1000).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) : "—"}</td>
+                      </tr>)}
+                    </tbody>
+                  </table>
                 )}
               </div>
             </div>
@@ -482,7 +427,7 @@ export default function HomePage() {
 
           {/* ── Q&A 탭 ── */}
           {adminTab === "qna" && (
-            <div className="space-y-4">
+            <div className="grid items-start gap-4 xl:grid-cols-2">
               {qnaItems.length === 0 && (
                 <div className="text-center py-16 text-white/30 text-sm">아직 질문이 없어요</div>
               )}
@@ -493,7 +438,7 @@ export default function HomePage() {
                   return d.toLocaleDateString("ko-KR", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
                 };
                 return (
-                  <div key={item.id} className="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-3">
+                  <div key={item.id} className="space-y-3 rounded-xl border border-slate-800 bg-[#111a29] p-4">
                     {/* 질문 */}
                     <div>
                       <div className="flex items-center justify-between mb-1">
@@ -559,8 +504,7 @@ export default function HomePage() {
             </div>
           )}
 
-        </div>
-      </div>
+      </AdminConsole>
     );
   }
 
