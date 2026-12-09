@@ -67,8 +67,9 @@ export default function LoginPage() {
         return;
       }
       await setPersistence(auth, keepLogin ? browserLocalPersistence : browserSessionPersistence);
-      if (useEmail) {
-        await handleSocialLogin((await signInWithEmailAndPassword(auth, email.trim(), password)).user);
+      if (useEmail || loginId.includes("@")) {
+        const address = (useEmail ? email : loginId).trim();
+        await handleSocialLogin((await signInWithEmailAndPassword(auth, address, password)).user);
         return;
       }
       const id = normalizeLoginId(loginId);
@@ -101,7 +102,7 @@ export default function LoginPage() {
 
   const resetPassword = async () => {
     if (resetBusy || submitting.current || socialBusy) return;
-    const address = email.trim();
+    const address = (useEmail ? email : loginId.includes("@") ? loginId : email).trim();
     setError(""); setResetNotice("");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
       setUseEmail(true);
@@ -128,8 +129,8 @@ export default function LoginPage() {
           maxLength={6} icon={<ShieldCheck size={17} />} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} disabled={loading} required />
       </> : <>
       {useEmail ? <AuthInput id="login-email" name="email" label="가입 이메일" type="email" autoComplete="username" placeholder="name@example.com" icon={<Mail size={17} strokeWidth={1.6}/>} value={email} onChange={event => setEmail(event.target.value)} disabled={loading || socialBusy} required />
-        : <AuthInput id="login-id" name="username" label="로그인 아이디" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false}
-          maxLength={20} placeholder="가입할 때 만든 아이디" icon={<AtSign size={17} />} value={loginId} onChange={event => setLoginId(event.target.value)} disabled={loading || socialBusy} required />}
+        : <AuthInput id="login-id" name="username" label="로그인 아이디 또는 이메일" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false}
+          maxLength={254} placeholder="가입할 때 만든 아이디 또는 이메일" icon={<AtSign size={17} />} value={loginId} onChange={event => setLoginId(event.target.value)} disabled={loading || socialBusy} required />}
       <AuthPasswordInput id="login-password" name="password" label="비밀번호" autoComplete="current-password" placeholder="비밀번호를 입력해 주세요" value={password} onChange={event => setPassword(event.target.value)} disabled={loading || socialBusy} required />
       <button type="button" role="switch" aria-checked={keepLogin} disabled={loading || socialBusy} onClick={() => setKeepLogin(value => !value)} className={styles.keepLogin}><span className={styles.switchTrack} data-on={keepLogin}><span/></span>로그인 상태 유지</button>
       </>}
