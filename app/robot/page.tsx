@@ -1,7 +1,6 @@
 "use client";
 
 import AIWeatherCard from "@/components/AIWeatherCard";
-import Link from "next/link";
 import { parseWeatherCard, type WeatherCardData } from "@/lib/ai-weather";
 import AILocationStatus from "@/components/AILocationStatus";
 import { matchAppNavigation } from "@/lib/app-navigation";
@@ -415,12 +414,6 @@ function RobotPage() {
           </div>
         </div>
         
-
-        <div className={`flex shrink-0 justify-end border-b px-4 py-1.5 ${theme.header}`}>
-          <Link href="/robot/train" className="rounded-xl bg-emerald-100 px-3 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-200">
-            내가 키우는 AI
-          </Link>
-        </div>
 
         {/* Soft yellow and sky-blue accents stay behind the conversation. */}
         <div className={`flex-1 min-h-0 overflow-y-auto flex flex-col gap-5 px-5 py-6 relative ${theme.surface}`}>
