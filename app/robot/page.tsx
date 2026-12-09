@@ -19,6 +19,7 @@ import { readAIStream } from "@/lib/ai-stream";
 import { splitAIEmotion } from "@/lib/ai-emotion";
 import AIResponse from "@/components/AIResponse";
 import AIMessageNavigator, { aiMessageAnchor } from "@/components/AIMessageNavigator";
+import ChatScrollButton from "@/components/ChatScrollButton";
 import AIAssistantPortrait from "@/components/AIAssistantPortrait";
 import AIThinking from "@/components/AIThinking";
 import AIMediaPicker, { AIMediaPreview } from "@/components/AIMediaPicker";
@@ -161,7 +162,15 @@ function RobotPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  const [awayFromBottom, setAwayFromBottom] = useState(false);
   const pauseAutoScroll = useRef(false);
+  const goToLatest = () => {
+    pauseAutoScroll.current = false;
+    bottomRef.current?.scrollIntoView({
+      block: "end",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
   const jumpToMessage = (id: string) => {
     const message = document.getElementById(aiMessageAnchor(id));
     if (!message) return;
@@ -209,6 +218,16 @@ function RobotPage() {
   }, [user]);
 
   useEffect(() => { pauseAutoScroll.current = false; }, [sessionId]);
+  useEffect(() => {
+    const bottom = bottomRef.current;
+    setAwayFromBottom(false);
+    if (!bottom?.parentElement) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setAwayFromBottom(!entry.isIntersecting);
+    }, { root: bottom.parentElement, rootMargin: "0px 0px 48px 0px" });
+    observer.observe(bottom);
+    return () => observer.disconnect();
+  }, [user, namingStep, sessionId]);
   useEffect(() => {
     if (!pauseAutoScroll.current) bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, streamingText]);
@@ -506,9 +525,10 @@ function RobotPage() {
               </div>
             </article>
           )}
-          <div ref={bottomRef} className="h-1"/>
+          <div ref={bottomRef} className="h-1 shrink-0"/>
         </div>
         <AIMessageNavigator key={sessionId} messages={messages} onJump={jumpToMessage} />
+        {awayFromBottom && <ChatScrollButton count={0} onClick={goToLatest} color="#f97316" />}
         </div>
 
         {/* 에러 메시지 */}
