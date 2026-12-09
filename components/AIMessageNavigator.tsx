@@ -44,7 +44,10 @@ export default function AIMessageNavigator({ messages, onJump }: { messages: Mes
             }}
             className="group relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-600"
           >
-            <span aria-hidden="true" className={`size-1.5 rounded-full ${active?.id === turn.id ? "bg-sky-600 dark:bg-sky-300" : "bg-slate-400 group-hover:bg-sky-600 dark:bg-slate-500 dark:group-hover:bg-sky-300"}`} />
+            <span
+              aria-hidden="true"
+              className={`relative -mt-0.5 h-3 w-4 rounded-[5px] border border-current after:absolute after:-bottom-[3px] after:left-1 after:size-1 after:rotate-45 after:border-b after:border-r after:border-current after:bg-inherit ${active?.id === turn.id ? "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300" : "bg-white text-slate-400 group-hover:text-sky-600 dark:bg-slate-900 dark:text-slate-400 dark:group-hover:text-sky-300"}`}
+            />
           </button>
         ))}
       </div>
