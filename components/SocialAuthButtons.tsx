@@ -16,6 +16,7 @@ export default function SocialAuthButtons({ onSuccess, disabled = false, keepLog
   const [error, setError] = useState("");
   const [ready, setReady] = useState({ google: true, apple: false });
   const [native, setNative] = useState(false);
+  const [showSocial, setShowSocial] = useState(false);
   const [googleClientId, setGoogleClientId] = useState("");
   const [pending, setPending] = useState<GooglePasswordRequired | null>(null);
   const [password, setPassword] = useState("");
@@ -32,6 +33,8 @@ export default function SocialAuthButtons({ onSuccess, disabled = false, keepLog
     } catch (cause) { setError(socialAuthMessage(cause)); return true; }
   };
   useEffect(() => {
+    if (Capacitor.getPlatform() === "ios") return;
+    setShowSocial(true);
     let active = true;
     setNative(Capacitor.isNativePlatform());
     if (!Capacitor.isNativePlatform()) void prepareGoogleLogin().then(id => { if (active) setGoogleClientId(id); }).catch(() => { if (active) setError("구글 연결 준비에 실패했어요. 페이지를 새로고침해 주세요."); });
@@ -61,6 +64,7 @@ export default function SocialAuthButtons({ onSuccess, disabled = false, keepLog
     catch (error) { if (!showChallenge(error)) setError("연결하지 못했어요. 기존 비밀번호를 확인해 주세요. 인증이 만료됐다면 취소 후 구글 로그인을 다시 눌러 주세요."); }
     finally { locked.current = false; setBusy(null); onBusyChange?.(false); }
   };
+  if (!showSocial) return null;
   return <div className={styles.section}>
     {confirmCode && <form className="space-y-2 rounded-xl bg-sky-50 p-3 text-sm text-slate-800" onSubmit={async event => {
       event.preventDefault();

@@ -82,8 +82,7 @@ export default function SignupPage() {
       } catch {}
     }
     if (step === 2) {
-      if (!birthdate) { setError("생년월일을 입력해주세요."); return; }
-      if (phone.replace(/\D/g, "").length < 10) { setError("올바른 전화번호를 입력해주세요."); return; }
+      if (phone.trim() && !/^\d{10,15}$/.test(phone.replace(/\D/g, ""))) { setError("올바른 전화번호를 입력해주세요."); return; }
     }
     setStep((s) => Math.min(3, s + 1));
     } finally { advanceLock.current = false; setChecking(false); }
@@ -102,7 +101,7 @@ export default function SignupPage() {
       pendingUser.current = user;
       const response = await fetch("/api/signup-profile", {
         method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
-        body: JSON.stringify({ loginId: id, nickname, birthdate, phone: phone.replace(/\D/g, ""), address: address.trim() }),
+        body: JSON.stringify({ loginId: id, nickname, ...(birthdate && { birthdate }), ...(phone.trim() && { phone: phone.replace(/\D/g, "") }), address: address.trim() }),
       });
       if (!response.ok) {
         if (response.status === 409) { setSocialUser(user); setStep(1); }
@@ -143,8 +142,9 @@ export default function SignupPage() {
         </>}
       </>}
       {step === 2 && <>
-        <AuthInput id="signup-birthdate" name="birthdate" label="생년월일" type="date" icon={<CalendarDays size={17} strokeWidth={1.6}/>} value={birthdate} onChange={event => setBirthdate(event.target.value)} disabled={loading || checking || socialBusy} required />
-        <AuthInput id="signup-phone" name="phone" label="전화번호" type="tel" autoComplete="tel" inputMode="tel" placeholder="010-1234-5678" icon={<Phone size={17} strokeWidth={1.6}/>} value={phone} onChange={event => setPhone(event.target.value)} disabled={loading || checking || socialBusy} required />
+        <p className={styles.fieldHint}>이 단계의 항목은 비워 두고 다음으로 넘어갈 수 있어요.</p>
+        <AuthInput id="signup-birthdate" name="birthdate" label="생년월일 (선택)" type="date" icon={<CalendarDays size={17} strokeWidth={1.6}/>} value={birthdate} onChange={event => setBirthdate(event.target.value)} disabled={loading || checking || socialBusy} />
+        <AuthInput id="signup-phone" name="phone" label="전화번호 (선택)" type="tel" autoComplete="tel" inputMode="tel" placeholder="010-1234-5678" icon={<Phone size={17} strokeWidth={1.6}/>} value={phone} onChange={event => setPhone(event.target.value)} disabled={loading || checking || socialBusy} />
         <AuthInput id="signup-address" name="address" label="주소 (선택)" type="text" autoComplete="street-address" maxLength={200}
           placeholder="도로명 주소와 상세 주소" icon={<MapPin size={17} strokeWidth={1.6} />} value={address}
           onChange={event => setAddress(event.target.value)} disabled={loading || checking || socialBusy} />

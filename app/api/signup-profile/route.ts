@@ -17,9 +17,11 @@ export async function POST(req: Request) {
   if (!loginId) return NextResponse.json({ error: LOGIN_ID_RULE }, { status: 400 });
   if (address === null) return NextResponse.json({ error: "주소는 200자 이내로 입력해 주세요." }, { status: 400 });
   const nickname = typeof body?.nickname === "string" ? body.nickname.trim() : "";
+  const phone = body?.phone ?? "";
+  const birthdate = body?.birthdate ?? "";
   if (nickname.length < 2 || nickname.length > 30 || /[\/\x00-\x1f]/.test(nickname) ||
-    typeof body?.phone !== "string" || !/^\d{10,15}$/.test(body.phone) ||
-    typeof body?.birthdate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.birthdate)) return NextResponse.json({ error: "가입 정보를 확인해 줘." }, { status: 400 });
+    typeof phone !== "string" || (phone !== "" && !/^\d{10,15}$/.test(phone)) ||
+    typeof birthdate !== "string" || (birthdate !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(birthdate))) return NextResponse.json({ error: "가입 정보를 확인해 줘." }, { status: 400 });
   const db = admin.firestore();
   try { await assertAccountActive(db, user.uid); } catch { return NextResponse.json({ error: "계정 이용 상태를 확인해 줘." }, { status: 403 }); }
   const profile = db.collection("users").doc(user.uid);
@@ -37,7 +39,7 @@ export async function POST(req: Request) {
       tx.set(claim, { uid: user.uid });
       tx.set(alias, { uid: user.uid });
       tx.set(privateRef, { loginId, ...(address && { address }) });
-      tx.set(profile, { email: user.email || "", nickname, phone: body.phone, birthdate: body.birthdate, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+      tx.set(profile, { email: user.email || "", nickname, ...(phone && { phone }), ...(birthdate && { birthdate }), createdAt: admin.firestore.FieldValue.serverTimestamp() });
       return "ok";
     });
     if (result === "ok") return NextResponse.json({ ok: true });
