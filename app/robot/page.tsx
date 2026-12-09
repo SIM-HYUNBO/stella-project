@@ -16,6 +16,7 @@ import { buildConversations, conversationDay } from "@/lib/ai-conversations";
 import theme from "./robot-theme.module.css";
 
 import { readAIStream } from "@/lib/ai-stream";
+import { splitAIEmotion } from "@/lib/ai-emotion";
 import AIResponse from "@/components/AIResponse";
 import AIAssistantPortrait from "@/components/AIAssistantPortrait";
 import AIThinking from "@/components/AIThinking";
@@ -32,7 +33,16 @@ import {
   serverTimestamp, deleteDoc, doc, setDoc, updateDoc,
 } from "firebase/firestore";
 
-type ChatMessage = { weather?: WeatherCardData | null; feedback?: "like" | "dislike" | null; id: string; role: "user" | "assistant"; content: string; createdAt: any; sessionId?: string; media?: AIMedia; };
+type ChatMessage = { emotion?: string | null; weather?: WeatherCardData | null; feedback?: "like" | "dislike" | null; id: string; role: "user" | "assistant"; content: string; createdAt: any; sessionId?: string; media?: AIMedia; };
+
+function EmotionLabel({ emotion }: { emotion?: string | null }) {
+  if (!emotion) return null;
+  return (
+    <p className="mb-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs leading-5 text-violet-950 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-100">
+      <span className="mr-2 font-bold">AEI 감정 추정</span>{emotion}
+    </p>
+  );
+}
 
 const accent = { from: "#38bdf8", to: "#2797d4", shadow: "rgba(56,189,248,0.22)", ring: "#bae6fd" };
 
@@ -85,9 +95,22 @@ function RobotPage() {
   const [showHistory, setShowHistory] = useState(false);
   const historyDialog = useRef<HTMLDialogElement>(null);
   const responseWeather = useRef<WeatherCardData | null>(null);
-  const readWeatherResponse = (body: ReadableStream<Uint8Array>, onChunk: (text:string)=>void) => {
+  const responseEmotion = useRef<string | null>(null);
+  const [streamingEmotion, setStreamingEmotion] = useState<string | null>(null);
+  const readWeatherResponse = async (body: ReadableStream<Uint8Array>, onChunk: (text: string) => void, aei: boolean, preview = true) => {
     responseWeather.current = null;
-    return readAIStream(body,onChunk,value=>{ responseWeather.current=parseWeatherCard(value); });
+    responseEmotion.current = null;
+    const raw = await readAIStream(body, text => {
+      if (!aei) { onChunk(text); return; }
+      const { answer, emotion } = splitAIEmotion(text);
+      if (preview) setStreamingEmotion(emotion);
+      onChunk(answer);
+    }, value => { responseWeather.current = parseWeatherCard(value); });
+    if (!aei) return raw;
+    const { answer, emotion } = splitAIEmotion(raw, true);
+    if (!answer.trim()) throw new Error("empty response");
+    responseEmotion.current = emotion;
+    return answer;
   };
   const sendingRef = useRef(false);
   const [retryingId, setRetryingId] = useState<string | null>(null);
@@ -194,12 +217,12 @@ function RobotPage() {
   const streamAI = async (msgs: any[], onChunk: (t: string) => void, voice = false): Promise<string> => {
     const res = await apiFetch("/api/ai", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: msgs, robotName, ...(voice ? { mode: "voice" } : {}) }),
+      body: JSON.stringify({ messages: msgs, robotName, ...(voice ? { mode: "voice" } : { aei: true }) }),
     });
     if (!res.ok) throw await requestError(res);
       clearRateLimit();
     if (!res.body) throw new Error("empty response");
-    return readWeatherResponse(res.body, onChunk);
+    return readWeatherResponse(res.body, onChunk, !voice);
   };
 
   const startVoice = () => {
@@ -222,7 +245,7 @@ function RobotPage() {
     if (!user || sendingRef.current) throw new Error("busy");
     const index = messages.findIndex(m => m.id === id && m.role === "user");
     if (index < 0 || messages.length - index > 500) throw new Error("Cannot update this history");
-    sendingRef.current = true; setIsStreaming(true); setStreamingText(""); setErrorMsg(null);
+    sendingRef.current = true; setIsStreaming(true); setStreamingText(""); setStreamingEmotion(null); setErrorMsg(null);
     let saved = false;
     try {
       const batch = writeBatch(db);
@@ -231,7 +254,7 @@ function RobotPage() {
       await batch.commit(); saved = true;
       const history = mediaHistory([...messages.slice(0, index), { ...messages[index], content: text }]);
       const full = await streamAI(history, setStreamingText);
-      await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: sessionId || "legacy", role: "assistant", content: full, weather: responseWeather.current, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: sessionId || "legacy", role: "assistant", content: full, weather: responseWeather.current, emotion: responseEmotion.current, createdAt: serverTimestamp() });
     } catch (err: any) {
       if (!saved) throw err;
       setErrorMsg(friendlyError(err?.message || ""));
@@ -247,19 +270,19 @@ function RobotPage() {
     try {
       const response = await apiFetch("/api/ai", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: mediaHistory(context.history), robotName }),
+        body: JSON.stringify({ messages: mediaHistory(context.history), robotName, aei: true }),
       });
       if (!response.ok) throw await requestError(response);
       clearRateLimit();
       if (!response.body) throw new Error("empty response");
-      const full = await readWeatherResponse(response.body, () => {});
+      const full = await readWeatherResponse(response.body, () => {}, true, false);
       await runTransaction(db, async transaction => {
         const target = doc(db, "robotChats", user.uid, "messages", id);
         const prompt = doc(db, "robotChats", user.uid, "messages", context.prompt.id);
         const current = await transaction.get(target);
         const question = await transaction.get(prompt);
         if (!current.exists() || !question.exists() || current.data().content !== context.target.content || question.data().content !== context.prompt.content) throw new Error("conversation changed");
-        transaction.update(target, { content: full, weather: responseWeather.current, feedback: null });
+        transaction.update(target, { content: full, weather: responseWeather.current, emotion: responseEmotion.current, feedback: null });
       });
     } catch (error: any) {
       setErrorMsg(error?.message === "conversation changed" ? "대화가 변경돼서 교체하지 않았어. 다시 눌러 줘." : friendlyError(error?.message || ""));
@@ -281,7 +304,7 @@ function RobotPage() {
     const attached = voiceText ? null : pendingMedia;
     const userText = (voiceText || input).trim() || (attached?.kind === "video" ? "이 동영상의 대표 장면을 설명해 줘." : "이 사진을 설명해 줘."); if (!voiceText) setInput(""); setErrorMsg(null);
     const history = mediaHistory([...messages, { role: "user", content: userText, ...(attached ? { media: attached } : {}) }]);
-    setIsStreaming(true); setStreamingText("");
+    setIsStreaming(true); setStreamingText(""); setStreamingEmotion(null);
     let userSaved = false;
     let stage = "질문 저장";
     try {
@@ -290,7 +313,7 @@ function RobotPage() {
       stage = "답변 요청";
       const full = await streamAI(history, (t) => setStreamingText(t), !!voiceText);
       stage = "답변 저장";
-      await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: targetSession, role: "assistant", content: full, weather: responseWeather.current, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: targetSession, role: "assistant", content: full, weather: responseWeather.current, ...(voiceText ? {} : { emotion: responseEmotion.current }), createdAt: serverTimestamp() });
       return full;
     } catch (err: any) {
       if (!userSaved && !voiceText) setInput(userText);
@@ -446,6 +469,7 @@ function RobotPage() {
                 <article className="relative min-h-[84px] py-3 pl-[60px] text-[15px] leading-7 text-slate-800 sm:pl-[75px]">
                   <AIAssistantPortrait />
                   <p className={`mb-2 text-xs font-medium ${theme.answerName}`}>{robotName}</p>
+                  <EmotionLabel emotion={msg.emotion} />
                   <div className="whitespace-pre-wrap break-words"><AIResponse text={msg.content} /></div>
                   {retryingId === msg.id && <p role="status" className="mt-2 animate-pulse text-xs text-sky-500">새 답변을 만들고 있어…</p>}
                   <AIWeatherCard value={msg.weather} />
@@ -460,6 +484,7 @@ function RobotPage() {
               <AIAssistantPortrait />
               <p className={`mb-2 text-xs font-medium ${theme.answerName}`}>{robotName}</p>
               <div className="whitespace-pre-wrap break-words">
+                <EmotionLabel emotion={streamingEmotion} />
                 {streamingText ? <><AIResponse text={streamingText} reveal /><span className="ml-1 inline-block h-4 w-0.5 bg-sky-400 align-middle animate-pulse motion-reduce:animate-none" /></> : <AIThinking />}
               </div>
             </article>
