@@ -38,8 +38,8 @@ type ChatMessage = { emotion?: string | null; weather?: WeatherCardData | null; 
 function EmotionLabel({ emotion }: { emotion?: string | null }) {
   if (!emotion) return null;
   return (
-    <p className="mb-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs leading-5 text-violet-950 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-100">
-      <span className="mr-2 font-bold">AEI 감정 추정</span>{emotion}
+    <p className="mb-2 block w-fit max-w-full rounded-full bg-violet-50/60 px-2 py-0.5 text-[11px] leading-4 text-violet-700 dark:bg-violet-300/10 dark:text-violet-200">
+      <span className="mr-1 font-medium">AEI 감정 추정</span>{emotion}
     </p>
   );
 }
