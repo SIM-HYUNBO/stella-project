@@ -18,6 +18,7 @@ import theme from "./robot-theme.module.css";
 import { readAIStream } from "@/lib/ai-stream";
 import { splitAIEmotion } from "@/lib/ai-emotion";
 import AIResponse from "@/components/AIResponse";
+import AIMessageNavigator, { aiMessageAnchor } from "@/components/AIMessageNavigator";
 import AIAssistantPortrait from "@/components/AIAssistantPortrait";
 import AIThinking from "@/components/AIThinking";
 import AIMediaPicker, { AIMediaPreview } from "@/components/AIMediaPicker";
@@ -160,6 +161,17 @@ function RobotPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  const pauseAutoScroll = useRef(false);
+  const jumpToMessage = (id: string) => {
+    const message = document.getElementById(aiMessageAnchor(id));
+    if (!message) return;
+    pauseAutoScroll.current = true;
+    message.focus({ preventScroll: true });
+    message.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -196,7 +208,10 @@ function RobotPage() {
     }, () => { setHistoryError(true); setHistoryReady(false); });
   }, [user]);
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, streamingText]);
+  useEffect(() => { pauseAutoScroll.current = false; }, [sessionId]);
+  useEffect(() => {
+    if (!pauseAutoScroll.current) bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, streamingText]);
 
   const saveName = async (name: string) => {
     if (!name.trim() || !user || savingName) return;
@@ -299,6 +314,7 @@ function RobotPage() {
       if (navigation.kind === "ambiguous") { const text = "한 번에 한 페이지씩 열어 줘. 어느 페이지로 갈까?"; setErrorMsg(text); return text; }
     }
     sendingRef.current = true;
+    pauseAutoScroll.current = false;
     const targetSession = sessionId || crypto.randomUUID();
     setSessionId(targetSession);
     const attached = voiceText ? null : pendingMedia;
@@ -439,7 +455,8 @@ function RobotPage() {
         
 
         {/* Soft yellow and sky-blue accents stay behind the conversation. */}
-        <div className={`flex-1 min-h-0 overflow-y-auto flex flex-col gap-5 px-5 py-6 relative ${theme.surface}`}>
+        <div className="relative flex min-h-0 flex-1 flex-col">
+        <div className={`flex-1 min-h-0 overflow-y-auto flex flex-col gap-5 px-5 py-6 relative ${messages.some(message => message.role === "user") ? "pr-10" : ""} ${theme.surface}`}>
           {messages.length === 0 && !isStreaming && (
             <section className="relative m-auto w-full max-w-md px-5 py-6">
               <RobotWelcomeArt color="#38bdf8" compact />
@@ -461,7 +478,7 @@ function RobotPage() {
           )}
 
           {messages.map(msg => (
-            <div key={msg.id} className="relative mx-auto w-full max-w-2xl">
+            <div key={msg.id} id={msg.role === "user" ? aiMessageAnchor(msg.id) : undefined} tabIndex={msg.role === "user" ? -1 : undefined} className="relative mx-auto w-full max-w-2xl scroll-mt-5">
               {msg.role === "user" ? (
                 <AIUserMessage tone="sunny" content={msg.content} media={msg.media} disabled={isStreaming || mediaBusy} onSave={text => reviseMessage(msg.id, text)} onDelete={async () => { await deleteDoc(doc(db, "robotChats", user.uid, "messages", msg.id)); }} />
 
@@ -490,6 +507,8 @@ function RobotPage() {
             </article>
           )}
           <div ref={bottomRef} className="h-1"/>
+        </div>
+        <AIMessageNavigator key={sessionId} messages={messages} onJump={jumpToMessage} />
         </div>
 
         {/* 에러 메시지 */}
