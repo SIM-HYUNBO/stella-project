@@ -35,21 +35,22 @@ export default function AIMessageNavigator({ messages, onJump }: { messages: Mes
             type="button"
             aria-label={`${index + 1}번째 메시지로 이동`}
             aria-controls={aiMessageAnchor(turn.id)}
-            onPointerEnter={event => { if (event.pointerType === "mouse") setPreview(turn.id); }}
-            onPointerLeave={() => setPreview(null)}
-            onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setPreview(turn.id); }}
-            onBlur={() => setPreview(null)}
-            onClick={() => { setPreview(null); onJump(turn.id); }}
+            onClick={event => {
+              const input = event.nativeEvent;
+              const canPreview = window.matchMedia("(any-hover: hover)").matches
+                && !("pointerType" in input && input.pointerType === "touch");
+              setPreview(current => canPreview && current !== turn.id ? turn.id : null);
+              onJump(turn.id);
+            }}
             className="group relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-600"
           >
-            <span aria-hidden="true" className="relative -mt-0.5 inline-flex min-h-5 min-w-5 items-center justify-center rounded-[7px] border border-sky-200 bg-white px-0.5 text-[9px] font-semibold tabular-nums text-sky-800 after:absolute after:-bottom-[3px] after:left-1.5 after:h-1 after:w-1 after:rotate-45 after:border-b after:border-r after:border-sky-200 after:bg-white group-hover:border-sky-400 group-hover:bg-sky-50 group-hover:after:border-sky-400 group-hover:after:bg-sky-50 dark:border-sky-700 dark:bg-slate-900 dark:text-sky-200 dark:after:border-sky-700 dark:after:bg-slate-900">
-              {index + 1}
-            </span>
+            <span aria-hidden="true" className={`size-1.5 rounded-full ${active?.id === turn.id ? "bg-sky-600 dark:bg-sky-300" : "bg-slate-400 group-hover:bg-sky-600 dark:bg-slate-500 dark:group-hover:bg-sky-300"}`} />
           </button>
         ))}
       </div>
       {active && (
-        <div className="absolute right-10 top-1/2 w-64 max-w-[calc(100vw-4rem)] -translate-y-1/2 space-y-2 rounded-2xl border border-sky-100 bg-white p-3 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <div className="pointer-events-auto absolute right-10 top-1/2 w-64 max-w-[calc(100vw-4rem)] -translate-y-1/2 space-y-2 rounded-2xl border border-sky-100 bg-white p-3 pr-9 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          <button type="button" onClick={() => setPreview(null)} aria-label="미리보기 닫기" className="absolute right-1 top-1 flex size-7 items-center justify-center rounded-full text-base hover:bg-slate-100 dark:hover:bg-slate-800">×</button>
           <p className="truncate"><span className="mr-2 font-semibold text-sky-700 dark:text-sky-300">나</span>{active.question}</p>
           <p className="truncate"><span className="mr-2 font-semibold text-sky-700 dark:text-sky-300">AI</span>{active.answer || "아직 답변이 없어"}</p>
         </div>
