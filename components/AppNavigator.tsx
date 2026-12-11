@@ -17,7 +17,7 @@ export default function AppNavigator() {
     const result=matchAppNavigation(input);
     if(result.kind==="target")open(result.page);
     else if(result.kind==="ambiguous"){setMessage("어느 페이지로 갈까? 하나만 골라 줘.");setChoices(result.pages);}
-    else{setChoices([]);setMessage("찾는 페이지 이름을 적어 줘. 예: 친구 목록, P 상점, 학습용 AI");}
+    else{setChoices([]);setMessage("찾는 페이지 이름을 적어 줘. 예: 친구 목록, P 상점, 내 프로필");}
   };
   return <section className={styles.navigator} aria-label="와기 길잡이">
     <div className={styles.heading}><span><Sparkles size={12} strokeWidth={1.7}/> WAGIE GUIDE</span><p>말해 봐, 어디로 갈까?</p></div>

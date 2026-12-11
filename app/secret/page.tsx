@@ -137,7 +137,7 @@ export default function MeatChat() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          placeholder={state === "perfect" ? "완벽! 지금 전송하세요 🍖" : "고기가 완벽해질 때까지 기다려..."}
+          placeholder={state === "perfect" ? "완벽! 지금 전송하세요" : "고기가 완벽해질 때까지 기다려..."}
         />
         <button aria-label="메시지 보내기" onClick={sendMessage}
           className={`w-11 h-11 rounded-[14px] text-white font-black active:scale-95 transition-transform flex items-center justify-center ${

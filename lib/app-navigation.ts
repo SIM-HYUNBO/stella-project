@@ -12,7 +12,6 @@ export const APP_DESTINATIONS: readonly AppDestination[] = [
   {label:"커플 프로필",href:"/points?tab=couple",aliases:["커플프로필","커플상점"]},
   {label:"멤버십",href:"/upgrade",aliases:["프리미엄멤버십","라이트멤버십","멤버십","요금제","프리미엄","라이트"]},
   {label:"AI",href:"/robot",aliases:["일반ai","개인ai","ai페이지","로봇페이지","에이아이","로봇","ai"]},
-  {label:"학습용 AI",href:"/studyai",aliases:["학습용ai","학습ai","학습용에이아이","공부ai","학습용"]},
   {label:"다이어리",href:"/diary",aliases:["다이어리","일기장","일기"]},
   {label:"플래너",href:"/planner",aliases:["플래너","할일목록","할일"]},
   {label:"달력",href:"/calendar",aliases:["달력","캘린더"]},

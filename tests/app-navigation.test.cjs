@@ -5,7 +5,7 @@ test('Korean page requests and compact/fullwidth aliases resolve to actual route
  for(const [text,href] of [['친구 목록 열어 줘','/friendmenu'],['회의방으로 이동해 줘','/meetingroom'],['１：１ 채팅 열어줘','/avatar'],['Ｐ 상점 열어 줘','/points'],['프리미엄 멤버십 보여 줘','/upgrade'],['내 방으로 가 줘','/my-room'],['Q&A방 열어줘','/tools/contact']]){const result=match(text,true);assert.equal(result.kind,'target',text);assert.equal(result.page.href,href);}
 });
 test('specific destinations win over contained aliases without hiding unrelated destinations',()=>{
- assert.equal(match('학습용 AI 열어줘',true).page.href,'/studyai');
+ assert.notEqual(match('학습용 AI 열어줘',true).page?.href,'/studyai');
  assert.equal(match('커플 프로필 열어줘',true).page.href,'/points?tab=couple');
  assert.equal(match('숨긴 친구 열어줘',true).page.href,'/friends/hidden');
  assert.equal(match('설정이랑 프로필 열어줘',true).kind,'ambiguous');

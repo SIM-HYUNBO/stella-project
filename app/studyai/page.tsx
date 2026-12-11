@@ -13,11 +13,11 @@ import { aiRetryContext } from "@/lib/ai-retry-context";
 import { runTransaction } from "firebase/firestore";
 import AIRateLimit, { useAIRateLimit } from "@/components/AIRateLimit";
 import { apiFetch } from "@/lib/api-fetch";
-import AIMembershipGate from "@/components/AIMembershipGate";
+import StudyAccessGate from "@/components/StudyAccessGate";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import AITextLinks from "@/components/AITextLinks";
+import StudyMathText, { studyMathLines } from "@/components/StudyMathText";
 import AIMediaPicker, { AIMediaPreview } from "@/components/AIMediaPicker";
 import { AIMedia, mediaHistory } from "@/lib/ai-media";
 import AIUserMessage from "@/components/AIUserMessage";
@@ -130,10 +130,10 @@ function Hl({ text }: { text: string }) {
               textUnderlineOffset: 2,
             }}
           >
-            {p.slice(2, -2)}
+            <StudyMathText text={p.slice(2, -2)} />
           </mark>
         ) : (
-          <span key={i}>{p.split(/<br\s*\/?\s*>/i).map((part, j) => <span key={j}>{j > 0 && <br />}<AITextLinks text={part} /></span>)}</span>
+          <span key={i}>{p.split(/<br\s*\/?\s*>/i).map((part, j) => <span key={j}>{j > 0 && <br />}<StudyMathText text={part} /></span>)}</span>
         )
       )}
     </>
@@ -275,7 +275,7 @@ const SECTION_COLORS: Record<string, string> = {
 ========================================================= */
 
 function RichContent({ text }: { text: string }) {
-  const lines = text.split("\n");
+  const lines = studyMathLines(text);
 
   const nodes: React.ReactNode[] = [];
 
@@ -658,7 +658,7 @@ function NoteDrawer({
 ========================================================= */
 
 export default function StudyAIPageEntry() {
-  return <AIMembershipGate study><StudyAIPage /></AIMembershipGate>;
+  return <StudyAccessGate><StudyAIPage /></StudyAccessGate>;
 }
 
 function StudyAIPage() {
@@ -830,21 +830,22 @@ function StudyAIPage() {
     } finally { sendingRef.current = false; setIsStreaming(false); setRetryingId(null); }
   };
 
-  const send = async () => {
-    if ((!input.trim() && !pendingMedia) || mediaBusy || !user || sendingRef.current || !historyReady) return;
-    if (!pendingMedia) {
+  const send = async (practicePrompt?: string) => {
+    if ((!practicePrompt && !input.trim() && !pendingMedia) || mediaBusy || !user || sendingRef.current || !historyReady) return;
+    if (!practicePrompt && !pendingMedia) {
       const navigation = matchAppNavigation(input.trim(), true);
       if (navigation.kind === "target") { setInput(""); setErrorMsg(null); router.push(navigation.page.href); return; }
       if (navigation.kind === "ambiguous") { setErrorMsg("한 번에 한 페이지씩 열어 줘. 어느 페이지로 갈까?"); return; }
     }
     sendingRef.current = true;
-    const attached = pendingMedia;
-    const userText = input.trim() || (attached?.kind === "video" ? "이 동영상의 대표 장면을 설명해 줘." : "이 사진을 설명해 줘.");
-    setInput(""); setErrorMsg(null); setIsStreaming(true); setStreamingText("");
+    const attached = practicePrompt ? null : pendingMedia;
+    const userText = practicePrompt || input.trim() || (attached?.kind === "video" ? "이 동영상의 대표 장면을 설명해 줘." : "이 사진을 설명해 줘.");
+    if (!practicePrompt) setInput("");
+    setErrorMsg(null); setIsStreaming(true); setStreamingText("");
     let userSaved = false;
     try {
       await addDoc(collection(db, "studyChats", user.uid, "messages"), { role: "user", content: userText, ...(attached ? { media: attached } : {}), createdAt: serverTimestamp() });
-      userSaved = true; setPendingMedia(null);
+      userSaved = true; if (!practicePrompt) setPendingMedia(null);
       const history = mediaHistory([...messages, { role: "user", content: userText, ...(attached ? { media: attached } : {}) }]);
       const res = await apiFetch("/api/ai", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -856,7 +857,7 @@ function StudyAIPage() {
       const full = await readWeatherResponse(res.body, setStreamingText);
       await addDoc(collection(db, "studyChats", user.uid, "messages"), { role: "ai", content: full, weather: responseWeather.current, createdAt: serverTimestamp() });
     } catch (err: any) {
-      if (!userSaved) setInput(userText); setErrorMsg(friendlyError(err?.message || "")); }
+      if (!userSaved && !practicePrompt) setInput(userText); setErrorMsg(friendlyError(err?.message || "")); }
     finally { sendingRef.current = false; setIsStreaming(false); setStreamingText(""); }
   };
 
@@ -958,6 +959,13 @@ function StudyAIPage() {
 
         {/* RIGHT */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button type="button"
+            onClick={() => void send(messages.length
+              ? "방금 공부한 주제로 내가 직접 풀 연습 문제 하나를 내 줘. 정답과 풀이는 내 답을 받을 때까지 기다려 줘."
+              : "연습 문제를 풀고 싶어. 먼저 어떤 과목이나 주제를 공부할지 한 가지 물어봐 줘.")}
+            disabled={isStreaming || mediaBusy || !historyReady}
+            className="whitespace-nowrap rounded-xl border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[11px] font-bold text-sky-800 transition active:scale-95 disabled:opacity-50"
+          >풀어보기</button>
           {/* =====================
               NOTE BUTTON
           ===================== */}
@@ -1225,7 +1233,7 @@ function StudyAIPage() {
           />
 
           <button
-            onClick={send}
+            onClick={() => void send()}
             disabled={
               isStreaming || mediaBusy || !historyReady ||
               (!input.trim() && !pendingMedia)

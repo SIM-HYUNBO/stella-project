@@ -67,7 +67,6 @@ export default function UpgradePage() {
               <ul className="mb-7 space-y-3 border-t border-white/10 pt-5 text-sm text-slate-200">
                 <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>일반 AI 이용</li>
                 <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>매월 {plan.premium ? "200" : "10"}P 지급</li>
-                {plan.premium && <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>학습용 AI 이용</li>}
                 {plan.premium && <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>새 기능 미리보기</li>}
               </ul>
               <button type="button" disabled className={`flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl border text-sm font-medium ${plan.premium ? "border-sky-100 bg-gradient-to-r from-sky-200 to-[#c5dfff] text-[#172a40] shadow-[0_0_24px_-8px_rgba(125,211,252,0.5)]" : "border-white/15 bg-white/5 text-slate-300"}`}>
@@ -93,11 +92,6 @@ export default function UpgradePage() {
               <tr className="border-b border-white/5">
                 <th scope="row" className="px-5 py-5 text-left font-normal text-slate-300 sm:px-7">일반 AI</th>
                 <td className="px-2 py-5 text-center text-sky-200">포함</td>
-                <td className="px-2 py-5 text-center text-sky-200">포함</td>
-              </tr>
-              <tr className="border-b border-white/5">
-                <th scope="row" className="px-5 py-5 text-left font-normal text-slate-300 sm:px-7">학습용 AI</th>
-                <td className="px-2 py-5 text-center text-slate-500">미포함</td>
                 <td className="px-2 py-5 text-center text-sky-200">포함</td>
               </tr>
               <tr>

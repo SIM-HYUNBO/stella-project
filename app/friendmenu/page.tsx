@@ -596,7 +596,14 @@ export default function FriendsPage() {
               </div>
               <p className="font-black text-slate-800">{actionSheet.nickname}</p>
               <div className="mt-2 flex items-center justify-center gap-2 text-xs text-gray-400">
-                <span aria-label="친밀도">{Array.from({ length: 5 }, (_, i) => i < getIntimacy(getFriendDays(actionSheet.friendSince)) ? "💙" : "🤍").join("")}</span>
+            <span role="img" aria-label={`친밀도 5점 중 ${getIntimacy(getFriendDays(actionSheet.friendSince))}점`} className="inline-flex gap-0.5">
+              {Array.from({ length: 5 }, (_, i) => (
+                <svg key={i} aria-hidden="true" viewBox="0 0 24 24" className="size-4 text-sky-500"
+                  fill={i < getIntimacy(getFriendDays(actionSheet.friendSince)) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7">
+                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
+                </svg>
+              ))}
+            </span>
                 {getFriendDays(actionSheet.friendSince) !== null && <span>친구된 지 {getFriendDays(actionSheet.friendSince)}일</span>}
               </div>
             </div>

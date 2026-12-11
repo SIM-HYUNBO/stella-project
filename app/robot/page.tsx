@@ -464,12 +464,6 @@ function RobotPage() {
           <div className="flex shrink-0 items-center gap-1.5">
             <AIVoiceConversation retryAt={retryAt} name={robotName || "AI"} disabled={isStreaming || mediaBusy || !historyReady || isListening} onSend={send} />
 
-  <button
-    onClick={() => router.push("/studyai")}
-    className={`px-3 py-1 rounded-xl text-[11px] font-bold transition hover:scale-105 ${theme.study}`}
-  >
-   학습용 AI
-  </button>
             <button aria-label="새 채팅" title="새 채팅" disabled={isStreaming || mediaBusy || !historyReady} onClick={() => openConversation(null)} className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 disabled:opacity-30"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5H5v14h14v-7M15 4l5 5M10 14l2-5 6-6 4 4-6 6-6 1Z" /></svg></button>
             <button disabled={isStreaming || !sessionId} onClick={clearHistory} className="text-[11px] text-gray-300 hover:text-red-400 transition px-2 py-1 rounded-xl hover:bg-red-50">지우기</button>
           </div>
