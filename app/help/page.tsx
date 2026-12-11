@@ -1,3 +1,4 @@
+import InterfaceText from "@/components/InterfaceText";
 import { ChevronLeft as BackIcon } from "lucide-react";
 import Link from "next/link";
 import BackButton from "@/components/BackButton";
@@ -17,7 +18,7 @@ export default function HelpPage() {
           {topics.map(topic => (
             <details key={topic.id} name="wagie-help-topic" className="jelly-panel group rounded-[22px] border border-sky-100 bg-white shadow-sm">
               <summary className="flex cursor-pointer list-none items-center gap-3 rounded-[22px] p-4 hover:bg-sky-50/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 [&::-webkit-details-marker]:hidden">
-                <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-50 text-xl">{topic.icon}</span>
+                <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-50 text-xl"><InterfaceText text={topic.icon} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-black">{topic.title}</span>
                   <span className="mt-1 block text-xs text-slate-600">{topic.summary}</span>

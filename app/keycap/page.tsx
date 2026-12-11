@@ -1,4 +1,7 @@
 "use client";
+import InterfaceText from "@/components/InterfaceText";
+import { ChevronLeft as UiChevronLeft, Play as UiPlay, Volume2 as UiVolume2, VolumeX as UiVolumeX } from "lucide-react";
+
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
 import { useState, useCallback, useRef, useEffect } from "react";
@@ -238,7 +241,7 @@ function GalagaGame({ audioCtxRef, onExit }:{ audioCtxRef:React.MutableRefObject
       <canvas ref={canvasRef} style={{borderRadius:16,border:"1px solid rgba(200,0,255,0.2)",boxShadow:"0 0 40px rgba(180,0,255,0.15)"}}/>
       {phase==="idle"&&<button onClick={startGame} style={{padding:"13px 52px",borderRadius:16,background:"linear-gradient(135deg,#cc00ff,#6600cc)",color:"white",fontWeight:900,fontSize:19,border:"none",cursor:"pointer",boxShadow:"0 0 24px rgba(200,0,255,0.55)",letterSpacing:3}}>START</button>}
       {phase==="over"&&<div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:10}}><div style={{fontFamily:"monospace",textAlign:"center",lineHeight:1.8}}><div style={{fontSize:26,fontWeight:900,color:"#ffff55",textShadow:"0 0 16px #ffff00"}}>{final.score.toLocaleString()}</div><div style={{fontSize:12,color:"#80ffff"}}>WAVE {final.wave}</div>{final.maxCombo>=3&&<div style={{fontSize:11,color:"#ffcc44"}}>MAX COMBO ×{final.maxCombo}</div>}</div><button onClick={startGame} style={{padding:"11px 38px",borderRadius:14,background:"linear-gradient(135deg,#cc00ff,#6600cc)",color:"white",fontWeight:900,fontSize:16,border:"none",cursor:"pointer",boxShadow:"0 0 16px rgba(200,0,255,0.45)",letterSpacing:2}}>다시하기</button></div>}
-      {phase==="playing"&&<div style={{display:"flex",gap:16,width:"100%",maxWidth:CW}}><button onPointerDown={e=>{e.preventDefault();inputRef.current.left=true;}} onPointerUp={()=>inputRef.current.left=false} onPointerLeave={()=>inputRef.current.left=false} style={{flex:1,height:68,borderRadius:16,background:"rgba(0,200,255,0.08)",border:"1.5px solid rgba(0,255,255,0.45)",boxShadow:"0 0 18px rgba(0,200,255,0.2)",cursor:"pointer",touchAction:"none",fontSize:30,color:"#44ffff"}}>◀</button><button onPointerDown={e=>{e.preventDefault();inputRef.current.right=true;}} onPointerUp={()=>inputRef.current.right=false} onPointerLeave={()=>inputRef.current.right=false} style={{flex:1,height:68,borderRadius:16,background:"rgba(0,200,255,0.08)",border:"1.5px solid rgba(0,255,255,0.45)",boxShadow:"0 0 18px rgba(0,200,255,0.2)",cursor:"pointer",touchAction:"none",fontSize:30,color:"#44ffff"}}>▶</button></div>}
+      {phase==="playing"&&<div style={{display:"flex",gap:16,width:"100%",maxWidth:CW}}><button aria-label="왼쪽으로 이동" onPointerDown={e=>{e.preventDefault();inputRef.current.left=true;}} onPointerUp={()=>inputRef.current.left=false} onPointerLeave={()=>inputRef.current.left=false} style={{flex:1,height:68,borderRadius:16,background:"rgba(0,200,255,0.08)",border:"1.5px solid rgba(0,255,255,0.45)",boxShadow:"0 0 18px rgba(0,200,255,0.2)",cursor:"pointer",touchAction:"none",fontSize:30,color:"#44ffff"}}><UiChevronLeft aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></button><button aria-label="오른쪽으로 이동" onPointerDown={e=>{e.preventDefault();inputRef.current.right=true;}} onPointerUp={()=>inputRef.current.right=false} onPointerLeave={()=>inputRef.current.right=false} style={{flex:1,height:68,borderRadius:16,background:"rgba(0,200,255,0.08)",border:"1.5px solid rgba(0,255,255,0.45)",boxShadow:"0 0 18px rgba(0,200,255,0.2)",cursor:"pointer",touchAction:"none",fontSize:30,color:"#44ffff"}}><UiPlay aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></button></div>}
       <button onClick={onExit} style={{fontSize:12,color:"rgba(255,100,255,0.35)",background:"none",border:"none",cursor:"pointer"}}><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /> 뒤로</button>
     </div>
   );
@@ -507,7 +510,7 @@ export default function KeycapPage() {
           </div>
 
           <div style={{display:"flex",gap:10,flexWrap:"wrap",justifyContent:"center"}}>
-            <button onPointerDown={e=>e.preventDefault()} onClick={()=>setSoundOn(v=>!v)} style={{...btnStyle,opacity:soundOn?1:0.35}}>{soundOn?"🔊":"🔇"}</button>
+            <button aria-label={soundOn ? "게임 소리 끄기" : "게임 소리 켜기"} onPointerDown={e=>e.preventDefault()} onClick={()=>setSoundOn(v=>!v)} style={{...btnStyle,opacity:soundOn?1:0.35}}>{soundOn?<><UiVolume2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></>:<><UiVolumeX aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></>}</button>
             <button onPointerDown={e=>e.preventDefault()} onClick={()=>setShowThemes(v=>!v)} style={{...btnStyle,display:"flex",alignItems:"center",gap:7,fontSize:12}}>
               <span style={{width:10,height:10,borderRadius:"50%",background:T.dot,display:"inline-block",boxShadow:`0 0 8px ${T.dot}`}}/>테마
             </button>
@@ -518,7 +521,7 @@ export default function KeycapPage() {
               {([{id:"galaga" as const,label:"🚀",name:"갤러그"},{id:"snake" as const,label:"🐍",name:"스네이크"}]).map(g=>(
                 <button key={g.id} onClick={()=>{setGameMode(g.id);setShowGamePicker(false);}}
                   style={{display:"flex",flexDirection:"column",alignItems:"center",gap:5,padding:"12px 20px",borderRadius:14,background:"rgba(200,0,255,0.1)",border:"1.5px solid rgba(200,0,255,0.3)",cursor:"pointer",boxShadow:"0 0 14px rgba(180,0,255,0.15)"}}>
-                  <span style={{fontSize:28}}>{g.label}</span>
+                  <span style={{fontSize:28}}><InterfaceText text={g.label} /></span>
                   <span style={{fontSize:11,fontWeight:700,color:"rgba(255,150,255,0.8)"}}>{g.name}</span>
                 </button>
               ))}

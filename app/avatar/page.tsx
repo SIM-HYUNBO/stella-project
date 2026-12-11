@@ -1,4 +1,7 @@
 "use client";
+import { Camera as UiCamera, CircleHelp as UiCircleHelp, Dice5 as UiDice5, Hand as UiHand, ListOrdered as UiListOrdered, Lock as UiLock, Music2 as UiMusic2, PartyPopper as UiPartyPopper, Pencil as UiPencil, Reply as UiReply, Sparkles as UiSparkles, Trash2 as UiTrash2 } from "lucide-react";
+import InterfaceText from "@/components/InterfaceText";
+
 import { useActiveChatUsers } from "@/components/ActiveChatUsers";
 import { existingSenderCounts, type UnreadMessage } from "@/lib/unread-messages";
 
@@ -182,9 +185,9 @@ function FireworksOverlay({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[300]" onClick={onClose}>
       <canvas ref={cvs} className="absolute inset-0 w-full h-full" />
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none" style={{animation:"fw-pop 0.7s 0.4s ease both",opacity:0}}>
-        <div style={{fontSize:88,lineHeight:1}}>🎆</div>
+        <div style={{fontSize:88,lineHeight:1}}><UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
         <p style={{fontSize:68,fontWeight:900,color:"#fff",marginTop:14,textShadow:"0 0 40px #ffd60a,0 0 80px #ff9f0a,0 0 120px #ff453a"}}>1000!</p>
-        <p style={{fontSize:20,fontWeight:800,color:"#ffd60a",marginTop:12}}>🎊 천 번 돌파! 🎊</p>
+        <p style={{fontSize:20,fontWeight:800,color:"#ffd60a",marginTop:12}}><UiPartyPopper aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 천 번 돌파! <UiPartyPopper aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
         <p style={{fontSize:12,color:"rgba(255,255,255,0.4)",marginTop:36}}>탭해서 닫기</p>
       </div>
       <style>{`@keyframes fw-pop{from{transform:scale(0) rotate(-12deg);opacity:0}60%{transform:scale(1.12) rotate(3deg)}to{transform:scale(1) rotate(0deg);opacity:1}}`}</style>
@@ -1662,7 +1665,7 @@ export default function Chat() {
       {chosungGame?.active && !chosungGame.solved && (
         <div className="flex items-center justify-between px-4 py-2 bg-purple-50 border-b border-purple-100 shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black text-purple-700">❓ 초성 퀴즈</span>
+            <span className="text-xs font-black text-purple-700"><UiCircleHelp aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 초성 퀴즈</span>
             <span className="px-2.5 py-0.5 rounded-full bg-purple-200 text-purple-700 text-xs font-black tracking-widest">【 {chosungGame.consonants} 】</span>
           </div>
           <button onClick={() => endChosungGame(`❌ 초성 퀴즈 종료. 정답은 「${chosungGame.answer}」였어요.`)} className="text-[10px] text-slate-400 font-bold px-2">종료</button>
@@ -1672,15 +1675,15 @@ export default function Chat() {
       {game369?.active && (
         <div className="flex items-center justify-between px-4 py-2 bg-orange-50 border-b border-orange-100 shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black text-orange-700">🔢 369 게임</span>
+            <span className="text-xs font-black text-orange-700"><UiListOrdered aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 369 게임</span>
             <span className="px-2.5 py-0.5 rounded-full bg-orange-200 text-orange-700 text-xs font-black">
-              다음: {game369.currentNumber + 1}{is369(game369.currentNumber + 1) ? " → 👏" : ""}
+              다음: {game369.currentNumber + 1}{is369(game369.currentNumber + 1) ? <>{" → "}<UiHand aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></> : ""}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <button onClick={sendClap}
               className="px-3 py-1 rounded-xl bg-orange-400 text-white text-sm font-black active:scale-90 transition">
-              👏 박수
+              <UiHand aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 박수
             </button>
             <button onClick={() => end369("🏳️ 369 게임이 종료됐어요.")} className="text-[10px] text-slate-400 font-bold px-2">종료</button>
           </div>
@@ -1774,9 +1777,9 @@ export default function Chat() {
                     </div>
 
                     <div className="truncate text-gray-500">
-                      {m.replyTo.spoiler ? "🔒 스포일러 메시지" : m.replyTo.type === "image"
-                        ? "📷 사진"
-                        : m.replyTo.content?.startsWith("data:image/") ? "✨ 이모티콘" : m.replyTo.content}
+                      {m.replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : m.replyTo.type === "image"
+                        ? <><UiCamera aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 사진"}</>
+                        : m.replyTo.content?.startsWith("data:image/") ? <><UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 이모티콘"}</> : m.replyTo.content}
                     </div>
                   </div>
                 )}
@@ -1899,9 +1902,9 @@ export default function Chat() {
             </div>
 
             <div className="text-xs text-gray-500 truncate">
-              {replyTo.spoiler ? "🔒 스포일러 메시지" : replyTo.type === "image"
-                ? "📷 사진"
-                : replyTo.content?.startsWith("data:image/") ? "✨ 이모티콘" : replyTo.content}
+              {replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : replyTo.type === "image"
+                ? <><UiCamera aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 사진"}</>
+                : replyTo.content?.startsWith("data:image/") ? <><UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 이모티콘"}</> : replyTo.content}
             </div>
           </div>
 
@@ -1918,7 +1921,7 @@ export default function Chat() {
 
       {pendingAudio && (
         <div className="px-3 py-2 bg-white flex items-center gap-2 shrink-0">
-          <span className="text-lg shrink-0">🎵</span>
+          <span className="text-lg shrink-0"><UiMusic2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
           <span className="text-xs font-black text-sky-600 shrink-0">대기중</span>
           <audio src={pendingAudio.url} controls className="flex-1 h-8 min-w-0" />
           <button onClick={cancelAudio} disabled={sendingAudio} className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-gray-400 text-xs font-bold shrink-0 disabled:opacity-40">✕</button>
@@ -2089,7 +2092,7 @@ export default function Chat() {
                   ))}
                   <button onMouseDown={(e) => e.preventDefault()} onClick={drawLots}
                     className="col-span-2 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[14px] border text-xs font-black bg-yellow-50 border-yellow-100 text-yellow-600 active:scale-95 transition">
-                    🎰 제비뽑기
+                    <UiDice5 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 제비뽑기
                   </button>
                 </div>
               </div>
@@ -2155,7 +2158,7 @@ export default function Chat() {
                 setCtxMenu(null);
               }}
             >
-              ↩ 답장
+              <UiReply aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 답장
             </button>
 
               {ctxMenu.isMine && (
@@ -2169,7 +2172,7 @@ export default function Chat() {
                     )
                   }
                 >
-                  ✏️ 수정
+                  <UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 수정
                 </button>
 
                 <button
@@ -2180,7 +2183,7 @@ export default function Chat() {
                     )
                   }
                 >
-                  🗑 삭제
+                  <UiTrash2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 삭제
                 </button>
               </>
             )}
@@ -2258,7 +2261,7 @@ export default function Chat() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
             <div className="bg-white rounded-2xl p-6 w-72 flex flex-col gap-4">
               <div className="text-center">
-                <div className="text-2xl mb-2">👋</div>
+                <div className="text-2xl mb-2"><UiHand aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
                 <div className="font-bold text-gray-800 text-base">
                   {pendingRequest.fromNickname || pendingRequest.from}님이 친구를 요청했어요
                 </div>
@@ -2283,7 +2286,7 @@ export default function Chat() {
         {showChosungSetup && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={() => setShowChosungSetup(false)}>
             <div className="mx-6 w-full max-w-sm bg-white rounded-3xl p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-              <p className="font-black text-slate-800 text-lg">❓ 초성 퀴즈 만들기</p>
+              <p className="font-black text-slate-800 text-lg"><UiCircleHelp aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 초성 퀴즈 만들기</p>
               <div>
                 <p className="text-xs font-bold text-gray-400 mb-1.5">초성 힌트 (상대에게 보여요)</p>
                 <input value={chosungConsonants} onChange={(e) => setChosungConsonants(e.target.value)}
@@ -2317,7 +2320,7 @@ export default function Chat() {
                   </svg>
                 </div>
                 <div className={`text-7xl mb-2 ${fortuneSpinning ? "animate-[fortuneSpin_0.08s_linear_infinite]" : "animate-[fortuneReveal_0.4s_ease]"}`}>
-                  {FORTUNES[fortuneIdx].emoji}
+                  <InterfaceText text={FORTUNES[fortuneIdx].emoji} />
                 </div>
                 <p className={`text-white font-black text-2xl ${fortuneSpinning ? "opacity-30" : "opacity-100 transition-opacity duration-300"}`}>
                   {fortuneSpinning ? "룰렛 돌리는 중..." : FORTUNES[fortuneIdx].title}
@@ -2336,7 +2339,7 @@ export default function Chat() {
                   <>
                     <p className="text-slate-700 text-sm leading-relaxed text-center">{selectedFortune?.text}</p>
                     <button onClick={() => setShowFortune(false)} className="mt-5 w-full h-12 rounded-[16px] bg-sky-100 text-sky-600 font-black text-sm active:scale-95 transition">
-                      확인 ✨
+                      확인 <UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
                     </button>
                   </>
                 )}
@@ -2373,7 +2376,7 @@ export default function Chat() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-white rounded-2xl p-6 w-72 flex flex-col gap-4">
             <div className="text-center">
-              <div className="text-2xl mb-2">👋</div>
+              <div className="text-2xl mb-2"><UiHand aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
               <div className="font-bold text-gray-800 text-base">
                 {pendingRequest.fromNickname || pendingRequest.from}님이 친구를 요청했어요
               </div>

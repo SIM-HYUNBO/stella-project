@@ -1,4 +1,6 @@
 ﻿"use client";
+import { NotebookPen as UiNotebookPen, Pencil as UiPencil, Save as UiSave } from "lucide-react";
+
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
@@ -49,14 +51,14 @@ export default function LinedNotepad() {
       <div className="relative z-10 flex flex-col h-screen">
         <div className="flex items-center min-h-14 px-4 bg-white sticky top-0 z-20 shrink-0" style={{ paddingTop: "env(safe-area-inset-top)" }}>
           <button aria-label="뒤로가기" onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
-          <span className="font-black text-slate-800 text-base">📝 메모장</span>
+          <span className="font-black text-slate-800 text-base"><UiNotebookPen aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 메모장</span>
         </div>
 
         <div className="flex flex-1 overflow-hidden gap-3 p-4">
           {/* 작성 영역 */}
           <div className="jelly-panel flex-1 flex flex-col rounded-[24px] bg-white overflow-hidden">
             <div className="px-4 py-3 border-b border-sky-50 flex items-center gap-2">
-              <span className="text-lg">✏️</span>
+              <span className="text-lg"><UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
               <p className="font-black text-slate-800 text-sm">{selectedId ? "메모 수정" : "새 메모"}</p>
               {selectedId && (
                 <button onClick={() => { setText(""); setSelectedId(null); }}
@@ -69,7 +71,7 @@ export default function LinedNotepad() {
               placeholder="여기에 내용을 입력하세요..." />
             <button onClick={handleSave}
               className="jelly-control mx-4 mb-4 h-12 rounded-[16px] bg-sky-200 text-white font-black text-sm active:scale-[0.98] transition-transform">
-              {selectedId ? "수정하기 ✓" : "저장하기 💾"}
+              {selectedId ? "수정하기 ✓" : <>{"저장하기 "}<UiSave aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></>}
             </button>
           </div>
 

@@ -1,4 +1,6 @@
 ﻿"use client";
+import { Bot as UiBot, Brain as UiBrain, Gem as UiGem, Play as UiPlay } from "lucide-react";
+
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
@@ -90,10 +92,10 @@ export default function AIChatPage() {
       <div className="relative z-10 flex items-center justify-between min-h-14 px-4 bg-white shrink-0" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="flex items-center gap-2">
           <button aria-label="뒤로가기" onClick={() => navigateBack(router)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
-          <span className="font-black text-slate-800 text-sm">🧠 AI Chat</span>
+          <span className="font-black text-slate-800 text-sm"><UiBrain aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> AI Chat</span>
         </div>
         <div className={`px-3 py-1 rounded-full text-xs font-black ${isVip ? "bg-yellow-200 text-white" : "bg-sky-50 text-sky-600"}`}>
-          {isVip ? "💎 VIP" : "FREE"}
+          {isVip ? <><UiGem aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" VIP"}</> : "FREE"}
         </div>
       </div>
 
@@ -101,13 +103,13 @@ export default function AIChatPage() {
       <div className="relative z-10 flex-1 overflow-y-auto px-4 py-4 space-y-3">
         {memory && isVip && (
           <div className="rounded-[16px] bg-yellow-200 px-4 py-3 text-xs text-sky-800 font-semibold">
-            💎 {memory.summary} · {memory.personality}
+            <UiGem aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {memory.summary} · {memory.personality}
           </div>
         )}
         {messages.map((m: any, i: number) => (
           <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"} items-end gap-2`}>
             {m.role === "assistant" && (
-              <div className="w-8 h-8 rounded-full bg-sky-200 flex items-center justify-center text-sm shrink-0">🤖</div>
+              <div className="w-8 h-8 rounded-full bg-sky-200 flex items-center justify-center text-sm shrink-0"><UiBot aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
             )}
             <div className={`px-4 py-2.5 rounded-[18px] max-w-[72%] text-sm leading-relaxed ${
               m.role === "user"
@@ -129,9 +131,9 @@ export default function AIChatPage() {
           onKeyDown={(e) => e.key === "Enter" && sendMessage()}
           placeholder="메시지 입력"
         />
-        <button onClick={sendMessage}
+        <button aria-label="메시지 보내기" onClick={sendMessage}
           className="w-11 h-11 rounded-[14px] bg-sky-200 text-white font-black active:scale-95 transition-transform flex items-center justify-center">
-          ▶
+          <UiPlay aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
         </button>
       </div>
     </main>

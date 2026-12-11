@@ -1,4 +1,6 @@
 "use client";
+import { MessageCircle as UiMessageCircle, Video as UiVideo } from "lucide-react";
+
 
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { useEffect, useState } from "react";
@@ -90,7 +92,7 @@ export default function RoomInvitePopup() {
       display: "flex", flexDirection: "column", alignItems: "center",
       gap: "12px", minWidth: "260px", animation: "slideUp 0.3s ease",
     }}>
-      <div style={{ fontSize: "24px" }}>{current.roomType === "group" ? "💬" : "🎥"}</div>
+      <div style={{ fontSize: "24px" }}>{current.roomType === "group" ? <><UiMessageCircle aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></> : <><UiVideo aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></>}</div>
       <div style={{ fontWeight: 700, fontSize: "15px", textAlign: "center" }}>
         <span style={{ color: "#38bdf8" }}>{current.fromNickname}</span>님이<br />
         <span style={{ color: "#0ea5e9" }}>&ldquo;{current.roomName}&rdquo;</span>에 초대했어요!

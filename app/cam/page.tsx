@@ -1,4 +1,6 @@
 "use client";
+import { Camera as UiCamera } from "lucide-react";
+
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
@@ -226,7 +228,7 @@ export default function ARPhotoPage() {
       </button>
 
       <button className="shoot-btn" onClick={takePhoto}>
-        📸 사진 찍기
+        <UiCamera aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 사진 찍기
       </button>
 
       {flash && <div className="flash" />}

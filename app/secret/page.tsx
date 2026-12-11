@@ -1,4 +1,6 @@
 ﻿"use client";
+import { Beef as UiBeef, Drumstick as UiDrumstick, Flame as UiFlame, Play as UiPlay, RefreshCw as UiRefreshCw, Skull as UiSkull } from "lucide-react";
+
 
 import { useEffect, useRef, useState } from "react";
 import { db, auth } from "@/app/firebase";
@@ -89,7 +91,7 @@ export default function MeatChat() {
       {/* 고기 영역 */}
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center gap-4">
         <div className="jelly-panel rounded-[28px] bg-white px-10 py-8 flex flex-col items-center gap-4">
-          <p className="font-black text-slate-800 text-lg">🥩 고기 굽기</p>
+          <p className="font-black text-slate-800 text-lg"><UiBeef aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 고기 굽기</p>
 
           <div
             onClick={handleMeatClick}
@@ -100,16 +102,16 @@ export default function MeatChat() {
           </div>
 
           <p className={`font-black text-sm ${stateColors[state]}`}>
-            {state === "raw" && "🥩 올려서 굽기 시작"}
-            {state === "grilling" && "🔥 굽는 중... (60초 이상 기다려)"}
-            {state === "perfect" && "🍖 완벽 타이밍! 지금 전송 가능 ✓"}
-            {state === "burn" && "💀 탔다... 다시 구워야 해"}
+            {state === "raw" && <><UiBeef aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 올려서 굽기 시작"}</>}
+            {state === "grilling" && <><UiFlame aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 굽는 중... (60초 이상 기다려)"}</>}
+            {state === "perfect" && <><UiDrumstick aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 완벽 타이밍! 지금 전송 가능 ✓"}</>}
+            {state === "burn" && <><UiSkull aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 탔다... 다시 구워야 해"}</>}
           </p>
 
           {state === "burn" && (
             <button onClick={resetGame}
               className="jelly-control px-6 py-3 rounded-[16px] bg-yellow-200 text-white font-black text-sm active:scale-95 transition-transform">
-              🔄 다시 굽기
+              <UiRefreshCw aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 다시 굽기
             </button>
           )}
 
@@ -137,11 +139,11 @@ export default function MeatChat() {
           onKeyDown={(e) => e.key === "Enter" && sendMessage()}
           placeholder={state === "perfect" ? "완벽! 지금 전송하세요 🍖" : "고기가 완벽해질 때까지 기다려..."}
         />
-        <button onClick={sendMessage}
+        <button aria-label="메시지 보내기" onClick={sendMessage}
           className={`w-11 h-11 rounded-[14px] text-white font-black active:scale-95 transition-transform flex items-center justify-center ${
             state === "perfect" ? "bg-sky-200" : "bg-gray-300"
           }`}>
-          ▶
+          <UiPlay aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
         </button>
       </div>
     </main>

@@ -1,4 +1,6 @@
 "use client";
+import { NotebookPen as UiNotebookPen } from "lucide-react";
+
 
 import { useEffect, useRef, useState } from "react";
 
@@ -367,7 +369,7 @@ ${content}
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-lg">
-              📝
+              <UiNotebookPen aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
             </div>
 
             <div className="min-w-0">

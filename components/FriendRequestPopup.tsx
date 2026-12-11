@@ -1,4 +1,6 @@
 "use client";
+import { Hand as UiHand } from "lucide-react";
+
 
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { useEffect, useState } from "react";
@@ -96,7 +98,7 @@ export default function FriendRequestPopup() {
       minWidth: "260px",
       animation: "slideUp 0.3s ease",
     }}>
-      <div style={{ fontSize: "24px" }}>👋</div>
+      <div style={{ fontSize: "24px" }}><UiHand aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
       <div style={{ fontWeight: 700, fontSize: "15px", textAlign: "center" }}>
         <span style={{ color: "#7c54d9" }}>{popup.fromNickname}</span>님이 친구 요청을 보냈어요!
       </div>

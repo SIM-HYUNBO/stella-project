@@ -1,4 +1,6 @@
 ﻿"use client";
+import { Headphones as UiHeadphones, Heart as UiHeart, Megaphone as UiMegaphone, MessageCircle as UiMessageCircle, Package as UiPackage } from "lucide-react";
+
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
@@ -76,7 +78,7 @@ export default function AppInfoPage() {
             <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2" />
             <div className="absolute inset-0 bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,0.12)_50%,transparent_60%)] animate-[shimmer_4s_infinite]" />
             <div className="relative">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-[20px] bg-white/25 text-4xl mb-4">💬</div>
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-[20px] bg-white/25 text-4xl mb-4"><UiMessageCircle aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
               <h1 className="text-white font-black text-3xl tracking-widest">WAGIE</h1>
               <p className="text-white/75 text-sm mt-1">따뜻한 대화가 시작되는 곳</p>
             </div>
@@ -86,7 +88,7 @@ export default function AppInfoPage() {
           <div className="jelly-panel rounded-[24px] bg-white overflow-hidden">
             <div className="px-5 py-4 flex items-center justify-between border-b border-sky-50">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-sky-200 flex items-center justify-center text-xl">📦</div>
+                <div className="w-10 h-10 rounded-xl bg-sky-200 flex items-center justify-center text-xl"><UiPackage aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
                 <span className="font-semibold text-slate-800 text-sm">버전</span>
               </div>
               <span className="text-sky-600 text-sm font-bold bg-sky-50 px-3 py-1 rounded-full">v{pkg.version}</span>
@@ -95,7 +97,7 @@ export default function AppInfoPage() {
             <button onClick={() => router.push("/tools/contact")}
               className="w-full px-5 py-4 flex items-center justify-between active:bg-sky-50 transition-colors">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-sky-200 flex items-center justify-center text-xl">🎧</div>
+                <div className="w-10 h-10 rounded-xl bg-sky-200 flex items-center justify-center text-xl"><UiHeadphones aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
                 <span className="font-semibold text-slate-800 text-sm">Q&A방</span>
               </div>
               <span className="text-orange-300 text-xl">›</span>
@@ -105,7 +107,7 @@ export default function AppInfoPage() {
           {/* 공지사항 */}
           <div className="jelly-panel rounded-[24px] bg-white overflow-hidden">
             <div className="px-5 py-4 border-b border-sky-50 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-sky-200 flex items-center justify-center text-xl">📢</div>
+              <div className="w-10 h-10 rounded-xl bg-sky-200 flex items-center justify-center text-xl"><UiMegaphone aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
               <span className="font-black text-slate-800 text-sm">공지사항</span>
             </div>
 
@@ -140,7 +142,7 @@ export default function AppInfoPage() {
           </div>
 
           {/* 태그라인 */}
-          <p className="text-center text-sm text-[#d4a57a] font-medium pt-4">✦ Made with 🧡 by WAGIE Team ✦</p>
+          <p className="text-center text-sm text-[#d4a57a] font-medium pt-4">✦ Made with <UiHeart aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> by WAGIE Team ✦</p>
 
         </div>
       </div>

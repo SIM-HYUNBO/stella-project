@@ -1,4 +1,6 @@
 "use client";
+import { ClipboardList as UiClipboardList, Image as UiImage, Lock as UiLock, Music2 as UiMusic2, Pencil as UiPencil, Pin as UiPin, Reply as UiReply, Siren as UiSiren, Trash2 as UiTrash2, Users as UiUsers } from "lucide-react";
+
 
 import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointment";
 
@@ -838,10 +840,11 @@ export default function MeetingRoomPage() {
             )}
             <button
               disabled={profileUploading}
+              aria-label="회의방 사진 변경"
               onClick={() => profileInputRef.current?.click()}
               className={`absolute inset-0 rounded-full bg-black/40 flex items-center justify-center transition ${profileUploading ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
             >
-              ✏️
+              <UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
             </button>
             <input
               ref={profileInputRef}
@@ -905,7 +908,7 @@ export default function MeetingRoomPage() {
             onClick={() => { setShowHeaderMenu(false); sendUrgent(); }}
             className="w-full px-4 py-3 text-left text-sm text-red-600 font-bold hover:bg-red-50 transition"
           >
-            🚨 긴급
+            <UiSiren aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 긴급
           </button>
           <button
             onClick={() => { setShowHeaderMenu(false); setShowInvite(true); }}
@@ -942,17 +945,17 @@ export default function MeetingRoomPage() {
         onClick={() => { setTopicInput(currentRoom?.topic || ""); setShowTopicEdit(true); }}
         className="w-full flex items-center gap-2 px-4 py-2 bg-sky-50 active:bg-sky-200 transition-colors shrink-0"
       >
-        <span className="text-sm">📌</span>
+        <span className="text-sm"><UiPin aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
         <p className="text-xs font-bold text-sky-600 flex-1 text-left truncate">
           {currentRoom?.topic || "주제를 설정해보세요 (탭하여 편집)"}
         </p>
-        <span className="text-orange-300 text-xs">✏️</span>
+        <span className="text-orange-300 text-xs"><UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
       </button>
 
       {/* 멤버 */}
       <div className="px-4 py-2 bg-white/60">
         <div className="text-xs text-sky-600 truncate font-semibold">
-          👥 {currentRoom?.members.filter(name => hidden.visible(null, name)).join(", ")}
+          <UiUsers aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {currentRoom?.members.filter(name => hidden.visible(null, name)).join(", ")}
         </div>
       </div>
 
@@ -1038,7 +1041,7 @@ export default function MeetingRoomPage() {
                   >
                     {m.replyTo && hidden.visible(null, m.replyTo.from) && (
                       <div className={`mb-2 px-2 py-1 rounded-xl border-l-4 text-xs opacity-70 ${isMine && !bareMessage ? "border-white/60 bg-white/20" : "border-sky-300 bg-sky-50 text-gray-700"}`}>
-                        <span className="font-bold">{m.replyTo.from}</span>: {m.replyTo.spoiler ? "🔒 스포일러 메시지" : m.replyTo.content?.startsWith("data:image/") ? "🖼️ 그림 / 이모티콘" : <>{m.replyTo.content?.slice(0, 60)}{(m.replyTo.content?.length ?? 0) > 60 ? "…" : ""}</>}
+                        <span className="font-bold">{m.replyTo.from}</span>: {m.replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : m.replyTo.content?.startsWith("data:image/") ? <><UiImage aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 그림 / 이모티콘"}</> : <>{m.replyTo.content?.slice(0, 60)}{(m.replyTo.content?.length ?? 0) > 60 ? "…" : ""}</>}
                       </div>
                     )}
                     {editingMsgId === m.id ? (
@@ -1140,7 +1143,7 @@ export default function MeetingRoomPage() {
 
       {pendingAudio && (
         <div className="px-3 py-2 bg-white flex items-center gap-2 shrink-0">
-          <span className="text-lg shrink-0">🎵</span>
+          <span className="text-lg shrink-0"><UiMusic2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
           <span className="text-xs font-black text-sky-600 shrink-0">대기중</span>
           <audio src={pendingAudio.url} controls className="flex-1 h-8 min-w-0" />
           <button onClick={cancelAudio} disabled={sendingAudio} className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-gray-400 text-xs font-bold shrink-0 disabled:opacity-40">✕</button>
@@ -1156,8 +1159,8 @@ export default function MeetingRoomPage() {
       {replyTo && hidden.visible(null, replyTo.from) && (
         <div className="px-4 py-2 bg-sky-50 border-t border-sky-100 flex items-center gap-2 shrink-0">
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-black text-sky-500">↩ {replyTo.from}에게 답장</p>
-            <p className="text-xs text-gray-500 truncate">{replyTo.spoiler ? "🔒 스포일러 메시지" : replyTo.content.startsWith("data:image/") ? "🖼️ 그림 / 이모티콘" : replyTo.content}</p>
+            <p className="text-[10px] font-black text-sky-500"><UiReply aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {replyTo.from}에게 답장</p>
+            <p className="text-xs text-gray-500 truncate">{replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : replyTo.content.startsWith("data:image/") ? <><UiImage aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 그림 / 이모티콘"}</> : replyTo.content}</p>
           </div>
           <button onClick={() => setReplyTo(null)} className="text-gray-400 text-sm font-bold shrink-0">✕</button>
         </div>
@@ -1328,7 +1331,7 @@ export default function MeetingRoomPage() {
       {showTopicEdit && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 backdrop-blur-sm" onClick={() => setShowTopicEdit(false)}>
           <div className="w-full bg-white rounded-t-[28px] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <p className="font-black text-gray-800 text-lg">📌 회의 주제 설정</p>
+            <p className="font-black text-gray-800 text-lg"><UiPin aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 회의 주제 설정</p>
             <input
               value={topicInput}
               onChange={(e) => setTopicInput(e.target.value)}
@@ -1450,7 +1453,7 @@ export default function MeetingRoomPage() {
             <div className="flex-1 min-w-0">
               <div className="font-black text-sm truncate text-slate-800">{room.name}</div>
               {room.topic ? (
-                <div className="text-xs truncate text-sky-600 font-semibold mt-0.5">📌 {room.topic}</div>
+                <div className="text-xs truncate text-sky-600 font-semibold mt-0.5"><UiPin aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {room.topic}</div>
               ) : (
                 <div className="text-xs truncate text-sky-600">멤버 {room.members.length}명</div>
               )}
@@ -1465,7 +1468,7 @@ export default function MeetingRoomPage() {
 
         {rooms.length === 0 && (
           <div className="flex flex-col items-center justify-center text-center text-gray-400 mt-16">
-            <div className="text-6xl mb-4">📋</div>
+            <div className="text-6xl mb-4"><UiClipboardList aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
             <div className="font-semibold">아직 회의방이 없어요</div>
             <div className="text-sm mt-1">새 회의방을 만들어봐요</div>
           </div>
@@ -1482,11 +1485,11 @@ export default function MeetingRoomPage() {
       {ctxMenu && (
           <div className="fixed inset-0 z-[200]" onClick={() => setCtxMenu(null)}>
             <div className="fixed bg-white rounded-3xl shadow-2xl overflow-hidden w-44" style={{ top: ctxMenu.y, left: ctxMenu.x }} onClick={(e) => e.stopPropagation()}>
-              <button className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => { setReplyTo({ id: ctxMenu.msgId, from: ctxMenu.msg.from, content: ctxMenu.msg.content, type: ctxMenu.msg.type, spoiler: ctxMenu.msg.spoiler || false }); setCtxMenu(null); }}>↩ 답장</button>
+              <button className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => { setReplyTo({ id: ctxMenu.msgId, from: ctxMenu.msg.from, content: ctxMenu.msg.content, type: ctxMenu.msg.type, spoiler: ctxMenu.msg.spoiler || false }); setCtxMenu(null); }}><UiReply aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 답장</button>
               {ctxMenu.isMine && (
                 <>
-                  <button hidden={ctxMenu.msg.type === "sticker" || ctxMenu.msg.type === "bundle" || ctxMenu.msg.type === "appointment"} className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => editMeetingMsg(ctxMenu.msgId)}>✏️ 수정</button>
-                  <button className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm" onClick={() => deleteMeetingMsg(ctxMenu.msgId)}>🗑️ 삭제</button>
+                  <button hidden={ctxMenu.msg.type === "sticker" || ctxMenu.msg.type === "bundle" || ctxMenu.msg.type === "appointment"} className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => editMeetingMsg(ctxMenu.msgId)}><UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 수정</button>
+                  <button className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm" onClick={() => deleteMeetingMsg(ctxMenu.msgId)}><UiTrash2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 삭제</button>
                 </>
               )}
             </div>

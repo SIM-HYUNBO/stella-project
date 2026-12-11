@@ -1,4 +1,7 @@
 ﻿"use client";
+import { TriangleAlert as UiTriangleAlert } from "lucide-react";
+import InterfaceText from "@/components/InterfaceText";
+
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
@@ -108,7 +111,7 @@ export default function AdminNoticePage() {
       <div className="px-5 pt-6 pb-20 space-y-5">
         {/* 닉네임 마이그레이션 (임시) */}
         <div className="rounded-[24px] bg-orange-50 border border-orange-200 p-5 space-y-3">
-          <p className="font-black text-orange-700 text-sm">⚠️ 닉네임 복구 (임시)</p>
+          <p className="font-black text-orange-700 text-sm"><UiTriangleAlert aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 닉네임 복구 (임시)</p>
           <p className="text-xs text-orange-600">관리자 → Stella 채팅 데이터 마이그레이션</p>
           <button
             onClick={handleMigrate}
@@ -117,7 +120,7 @@ export default function AdminNoticePage() {
           >
             {migrating ? "마이그레이션 중..." : "지금 복구하기"}
           </button>
-          {migrateResult && <p className="text-sm font-bold text-center text-orange-700">{migrateResult}</p>}
+          {migrateResult && <p className="text-sm font-bold text-center text-orange-700"><InterfaceText text={migrateResult} /></p>}
         </div>
 
         {/* 작성 폼 */}

@@ -1,4 +1,6 @@
 ﻿"use client";
+import { MessageCircle as UiMessageCircle, Play as UiPlay } from "lucide-react";
+
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
@@ -106,7 +108,7 @@ export default function QnaPage() {
       <div className="relative z-10 flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {items.length === 0 && (
           <div className="text-center py-20">
-            <p className="text-4xl mb-3">💬</p>
+            <p className="text-4xl mb-3"><UiMessageCircle aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
             <p className="text-sky-600 font-semibold text-sm">아직 질문이 없어요</p>
             <p className="text-slate-400 text-xs mt-1">첫 번째 질문을 남겨보세요!</p>
           </div>
@@ -194,9 +196,9 @@ export default function QnaPage() {
             onKeyDown={(e) => e.key === "Enter" && postQuestion()}
             placeholder="궁금한 점을 질문해 보세요"
           />
-          <button onClick={postQuestion}
+          <button aria-label="문의 보내기" onClick={postQuestion}
             className="jelly-control w-11 h-11 rounded-[14px] bg-sky-200 text-white font-black active:scale-95 transition-transform flex items-center justify-center">
-            ▶
+            <UiPlay aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
           </button>
         </div>
       )}

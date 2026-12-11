@@ -65,7 +65,7 @@ export default function AppRating({ uid, className }: { uid: string; className?:
         ))}
       </fieldset>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <p aria-live="polite" className={`text-xs ${error ? "text-red-500" : "text-slate-400"}`}>{error || (loading ? "내 평가를 불러오는 중…" : thanks ? "평가 고마워요! 🐥" : saved ? "별점을 바꾸고 다시 저장할 수 있어요." : "선택한 별점은 와기 안에 저장돼요.")}</p>
+        <p aria-live="polite" className={`text-xs ${error ? "text-red-500" : "text-slate-400"}`}>{error || (loading ? "내 평가를 불러오는 중…" : thanks ? "평가 고마워요!" : saved ? "별점을 바꾸고 다시 저장할 수 있어요." : "선택한 별점은 와기 안에 저장돼요.")}</p>
         {loadFailed ? <button type="button" onClick={() => setRetry(value => value + 1)} className="rounded-full bg-sky-50 px-4 py-2 text-xs font-bold text-sky-600">다시 시도</button> : <button type="button" onClick={submit} disabled={!rating || rating === saved || loading || saving} className="rounded-full bg-sky-100 px-4 py-2 text-xs font-bold text-sky-700 transition hover:bg-sky-200 disabled:opacity-40">{saving ? "저장 중…" : saved ? "평가 수정" : "평가 남기기"}</button>}
       </div>
     </section>

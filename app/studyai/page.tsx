@@ -1,4 +1,7 @@
 "use client";
+import InterfaceText from "@/components/InterfaceText";
+import { LibraryBig as UiLibraryBig, TriangleAlert as UiTriangleAlert } from "lucide-react";
+
 
 import AIWeatherCard from "@/components/AIWeatherCard";
 import { parseWeatherCard, type WeatherCardData } from "@/lib/ai-weather";
@@ -943,7 +946,7 @@ function StudyAIPage() {
 
           <div className="min-w-0">
             <div className="flex items-center gap-1 truncate text-[14px] font-black text-gray-800 sm:text-[15px]">
-              📚 학습용 AI
+              <UiLibraryBig aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 학습용 AI
             </div>
 
             <div className="mt-0.5 hidden text-[10px] font-medium leading-none text-amber-600 min-[370px]:block">
@@ -1146,7 +1149,7 @@ function StudyAIPage() {
       {errorMsg && (
         <div className="z-10 mx-4 mb-2 flex shrink-0 items-center justify-between rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5">
           <span className="text-xs leading-snug text-red-600">
-            ⚠️ {errorMsg}
+            <UiTriangleAlert aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> <InterfaceText text={errorMsg} />
           </span>
 
           <button

@@ -1,4 +1,6 @@
 ﻿"use client";
+import { Bell as UiBell, BellOff as UiBellOff, Cake as UiCake, EyeOff as UiEyeOff, PartyPopper as UiPartyPopper, Search as UiSearch, Trash2 as UiTrash2, UsersRound as UiUsersRound } from "lucide-react";
+
 
 import ReportUserButton from "@/components/ReportUserButton";
 import OverlayPortal from "@/components/OverlayPortal";
@@ -295,7 +297,7 @@ export default function FriendsPage() {
 
           {/* 검색 */}
           <div className="relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg">🔍</span>
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg"><UiSearch aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
             <input value={search} onChange={(e) => setSearch(e.target.value)}
               className="w-full bg-white rounded-[18px] pl-11 pr-4 py-3.5 text-sm text-slate-800 placeholder:text-[#d4b090] outline-none focus:ring-2 focus:ring-orange-200"
               placeholder="사용자 검색" />
@@ -343,7 +345,7 @@ export default function FriendsPage() {
           {/* 받은 요청 */}
           {visibleRequests.length > 0 && (
             <div>
-              <p className="font-black text-slate-800 text-base mb-3 px-1">받은 요청 🔔 <span className="text-sky-600">{visibleRequests.length}</span></p>
+              <p className="font-black text-slate-800 text-base mb-3 px-1">받은 요청 <UiBell aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> <span className="text-sky-600">{visibleRequests.length}</span></p>
               <div className="space-y-2">
                 {visibleRequests.map((r) => (
                   <div key={r.id} className="rounded-[20px] bg-white px-4 py-3.5 flex items-center justify-between">
@@ -371,7 +373,7 @@ export default function FriendsPage() {
           {/* 곧 생일인 친구 */}
           {upcomingBirthdays.length > 0 && (
             <div>
-              <p className="font-black text-slate-800 text-base mb-3 px-1">곧 생일인 친구 🎂</p>
+              <p className="font-black text-slate-800 text-base mb-3 px-1">곧 생일인 친구 <UiCake aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
               <div className="space-y-2">
                 {upcomingBirthdays.map((f) => {
                   const days = getDaysUntilBirthday(f.birthdate)!;
@@ -383,7 +385,7 @@ export default function FriendsPage() {
                       <div className="flex-1">
                         <p className="font-black text-slate-800 text-sm"><CosmeticName nickname={f.nickname} /></p>
                         <p className="text-xs text-yellow-600 mt-0.5">
-                          {days === 0 ? "🎉 오늘 생일이에요!" : `🎂 ${days}일 후 생일`}
+                          {days === 0 ? <><UiPartyPopper aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 오늘 생일이에요!"}</> : <><UiCake aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" "}{days}{"일 후 생일"}</>}
                         </p>
                       </div>
                     </div>
@@ -420,7 +422,7 @@ export default function FriendsPage() {
                       <div className="min-w-0">
                         <p className="font-black text-slate-800 text-sm"><CosmeticName nickname={f.nickname} /></p>
                         <p className="text-xs text-gray-400 mt-0.5 line-clamp-1 break-all">{f.status || f.statusMessage || "상태 메시지 없음"}</p>
-                        {mutedDocs[f.uid] && <span className="text-[10px] text-sky-600 bg-sky-50 rounded-full px-2 py-0.5">🔕 알림 꺼짐</span>}
+                        {mutedDocs[f.uid] && <span className="text-[10px] text-sky-600 bg-sky-50 rounded-full px-2 py-0.5"><UiBellOff aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 알림 꺼짐</span>}
                       </div>
                     </div>
                     <button
@@ -441,7 +443,7 @@ export default function FriendsPage() {
           {/* 내 친구 */}
           {visibleFriends.length > 0 && (
             <div>
-              <p className="font-black text-slate-800 text-base mb-3 px-1">내 친구 👫 <span className="text-sky-600">{visibleFriends.length}</span></p>
+              <p className="font-black text-slate-800 text-base mb-3 px-1">내 친구 <UiUsersRound aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> <span className="text-sky-600">{visibleFriends.length}</span></p>
               <div className="space-y-2">
                 {visibleFriends.map((f) => {
                   return (
@@ -455,7 +457,7 @@ export default function FriendsPage() {
                       <div className="min-w-0">
                         <p className="font-black text-slate-800 text-sm"><CosmeticName nickname={f.nickname} /></p>
                         <p className="text-xs text-gray-400 mt-0.5 line-clamp-1 break-all">{f.status || f.statusMessage || "상태 메시지 없음"}</p>
-                        {mutedDocs[f.uid] && <span className="text-[10px] text-sky-600 bg-sky-50 rounded-full px-2 py-0.5">🔕 알림 꺼짐</span>}
+                        {mutedDocs[f.uid] && <span className="text-[10px] text-sky-600 bg-sky-50 rounded-full px-2 py-0.5"><UiBellOff aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 알림 꺼짐</span>}
                       </div>
                     </div>
                     <button
@@ -610,17 +612,17 @@ export default function FriendsPage() {
               <div className="h-px bg-gray-50 mx-5" />
               <button onClick={() => { toggleMute(actionSheet); setActionSheet(null); }}
                 className="w-full px-5 py-4 text-left text-sm font-semibold text-slate-800 flex items-center gap-3 active:bg-sky-50">
-                {mutedDocs[actionSheet.uid] ? "🔔 알림 켜기" : "🔕 알림 끄기"}
+                {mutedDocs[actionSheet.uid] ? <><UiBell aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 알림 켜기"}</> : <><UiBellOff aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 알림 끄기"}</>}
               </button>
               <div className="h-px bg-gray-50 mx-5" />
               <button onClick={() => { toggleHide(actionSheet); setActionSheet(null); }}
                 className="w-full px-5 py-4 text-left text-sm font-semibold text-slate-800 flex items-center gap-3 active:bg-sky-50">
-                🙈 숨기기
+                <UiEyeOff aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 숨기기
               </button>
               <div className="h-px bg-gray-50 mx-5" />
               <button onClick={() => { removeFriend(actionSheet.uid); setActionSheet(null); }}
                 className="w-full px-5 py-4 text-left text-sm font-semibold text-red-400 flex items-center gap-3 active:bg-red-50">
-                🗑 친구 삭제
+                <UiTrash2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 친구 삭제
               </button>
             </div>
           </div>

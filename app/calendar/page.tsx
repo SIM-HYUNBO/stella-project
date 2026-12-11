@@ -1,4 +1,6 @@
 ﻿"use client";
+import { ArrowUpRight as UiArrowUpRight, Flag as UiFlag } from "lucide-react";
+
 
 import { useEffect, useState, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -322,7 +324,7 @@ export default function CalendarPage() {
               </div>
               {selectedHoliday && (
                 <div className="mx-5 mb-2 flex items-center gap-2 px-4 py-2.5 bg-red-50 rounded-2xl border border-red-100">
-                  <span className="text-red-500 font-black text-sm">🎌 {selectedHoliday}</span>
+                  <span className="text-red-500 font-black text-sm"><UiFlag aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {selectedHoliday}</span>
                 </div>
               )}
               <div className="px-5 space-y-2 pb-6">
@@ -351,7 +353,7 @@ export default function CalendarPage() {
                       </div>
                     </div>
                     <button aria-label={e.appointmentId ? "채팅에서 약속 보기" : "일정 삭제"} title={e.appointmentId ? "채팅에서 응답을 바꿀 수 있어" : "일정 삭제"} onClick={() => deleteEvent(e.id)} className="jelly-control w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center active:scale-90 transition shrink-0">
-                      {e.appointmentId ? <span className="text-xs text-sky-600">↗</span> :
+                      {e.appointmentId ? <span className="text-xs text-sky-600"><UiArrowUpRight aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span> :
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                       </svg>}
@@ -386,7 +388,7 @@ export default function CalendarPage() {
               <div className="shrink-0 px-4 py-2 bg-white space-y-1.5">
                 {selectedHoliday && (
                   <div className="flex items-center gap-2 px-3 py-1.5 bg-red-50 rounded-xl">
-                    <span className="text-xs font-black text-red-500">🎌 {selectedHoliday}</span>
+                    <span className="text-xs font-black text-red-500"><UiFlag aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {selectedHoliday}</span>
                   </div>
                 )}
                 {allDayEvents.map((e) => (

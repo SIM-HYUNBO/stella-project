@@ -1,4 +1,6 @@
 "use client";
+import { Brain as UiBrain, Lock as UiLock, LockKeyhole as UiLockKeyhole, NotebookPen as UiNotebookPen, Sparkles as UiSparkles } from "lucide-react";
+
 
 import { useState, useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
@@ -150,7 +152,7 @@ export default function HamburgerMenuWithDelete() {
               onClick={() => router.push("/login")}
               className="px-6 py-2 rounded-2xl font-semibold"
             >
-              🔐 로그인
+              <UiLockKeyhole aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 로그인
             </button>
           )}
 
@@ -173,14 +175,14 @@ export default function HamburgerMenuWithDelete() {
               <div className="border-t my-2"></div>
 
               <div className="text-xs text-gray-400 px-2">
-                ✨ 새로운 메뉴
+                <UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 새로운 메뉴
               </div>
 
               <Link
                 href="/diary"
                 className="p-2 rounded-xl hover:bg-gray-100"
               >
-                📔 미니 다이어리
+                <UiNotebookPen aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 미니 다이어리
               </Link>
             </>
 
@@ -190,14 +192,14 @@ export default function HamburgerMenuWithDelete() {
               <div className="border-t my-2"></div>
 
               <div className="text-xs text-gray-400 px-2">
-                🔒 특별 메뉴
+                <UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 특별 메뉴
               </div>
 
               <Link
                 href="/secret"
                 className="p-2 rounded-xl hover:bg-gray-100"
               >
-                🧠 비밀 메뉴
+                <UiBrain aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 비밀 메뉴
               </Link>
             </>
           )}

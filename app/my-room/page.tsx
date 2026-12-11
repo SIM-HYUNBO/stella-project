@@ -1,4 +1,6 @@
 "use client";
+import { Lock as UiLock, Mail as UiMailHeart } from "lucide-react";
+
 
 import { navigateBack } from "@/lib/back-navigation";
 import { useHiddenFriends } from "@/components/HiddenFriends";
@@ -180,7 +182,7 @@ export default function MyRoom() {
     <div className="mx-auto max-w-2xl pb-8 text-[#66544e]">
       <header className="mb-5 flex items-center justify-between gap-3 px-1 pt-3">
         <div><p className="text-[10px] font-bold tracking-[.22em] text-[#b49483]">A LITTLE PLACE FOR YOU</p><h1 className="mt-1 text-2xl font-bold">{nickname}의 방</h1></div>
-        <button disabled={!ready} onClick={() => mailbox.current?.scrollIntoView({ behavior: "smooth", block: "center" })} className="jelly-control relative rounded-2xl bg-white px-4 py-3 text-sm shadow-sm">💌 우편함{mail.some(m => !m.opened) && <span className="absolute -right-1 -top-1 rounded-full bg-[#c68289] px-1.5 text-xs text-white">{mail.filter(m => !m.opened).length}</span>}</button>
+        <button disabled={!ready} onClick={() => mailbox.current?.scrollIntoView({ behavior: "smooth", block: "center" })} className="jelly-control relative rounded-2xl bg-white px-4 py-3 text-sm shadow-sm"><UiMailHeart aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 우편함{mail.some(m => !m.opened) && <span className="absolute -right-1 -top-1 rounded-full bg-[#c68289] px-1.5 text-xs text-white">{mail.filter(m => !m.opened).length}</span>}</button>
       </header>
       {error && <div role="alert" className="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error} <button onClick={() => void refresh(!ready, uid)} className="underline">다시 불러오기</button></div>}
       <div ref={stage} className="relative aspect-[5/4] overflow-hidden rounded-[28px] border-[6px] border-white shadow-[0_15px_45px_#8b70651a]" style={{ background: room.wall }}>
@@ -237,7 +239,7 @@ export default function MyRoom() {
       {notice && <p role="status" className="mt-3 text-center text-sm">{notice}</p>}
       <MusicPlayer />
       <section ref={mailbox} className="mt-7 scroll-mt-20"><div className="flex items-center justify-between"><h2 className="text-lg font-bold">낙서 우편함</h2><button onClick={() => void refresh(false, uid)} className="text-xs text-[#a58d81]">새로고침</button></div><p className="mt-1 text-xs text-[#a58d81]">나에게 온 작은 마음들을 모아 둬.</p>
-        {!mail.length ? <div className="jelly-panel mt-4 rounded-2xl border border-dashed border-[#dac8b7] bg-white/60 p-8 text-center"><div className="mx-auto w-24"><Envelope /></div><p className="mt-3 text-sm">아직 도착한 편지가 없어.</p><p className="mt-1 text-xs text-[#a58d81]">먼저 친구에게 한 장 보내 볼까?</p></div> : <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{mail.map(m => <button disabled={Boolean(opening)} key={m.id} onClick={() => void openLetter(m)} className="jelly-control relative rounded-2xl bg-white/80 p-4 text-left transition hover:-translate-y-1"><Envelope /><p className="mt-3 truncate text-sm font-bold">{m.fromName}에게서</p><p className="mt-1 text-[11px] text-[#a58d81]">{m.unlockAt > now ? `🔒 ${date(m.unlockAt)} 열림` : m.opened ? "다시 읽기" : "봉투를 눌러 열기"}</p>{!m.opened && <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-[#c68289]" />}</button>)}</div>}
+        {!mail.length ? <div className="jelly-panel mt-4 rounded-2xl border border-dashed border-[#dac8b7] bg-white/60 p-8 text-center"><div className="mx-auto w-24"><Envelope /></div><p className="mt-3 text-sm">아직 도착한 편지가 없어.</p><p className="mt-1 text-xs text-[#a58d81]">먼저 친구에게 한 장 보내 볼까?</p></div> : <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{mail.map(m => <button disabled={Boolean(opening)} key={m.id} onClick={() => void openLetter(m)} className="jelly-control relative rounded-2xl bg-white/80 p-4 text-left transition hover:-translate-y-1"><Envelope /><p className="mt-3 truncate text-sm font-bold">{m.fromName}에게서</p><p className="mt-1 text-[11px] text-[#a58d81]">{m.unlockAt > now ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" "}{date(m.unlockAt)}{" 열림"}</> : m.opened ? "다시 읽기" : "봉투를 눌러 열기"}</p>{!m.opened && <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-[#c68289]" />}</button>)}</div>}
       </section>
     </div>
     {showSky && createPortal(

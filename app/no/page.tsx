@@ -1,4 +1,6 @@
 ﻿"use client";
+import { Bell as UiBell, Gem as UiGem, Play as UiPlay, UserRound as UiUserRound, Volume1 as UiVolume1 } from "lucide-react";
+
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
@@ -62,13 +64,13 @@ export default function AlarmSoundPage() {
       <div className="relative z-10">
         <div className="flex items-center min-h-14 px-4 bg-white sticky top-0 z-20" style={{ paddingTop: "env(safe-area-inset-top)" }}>
           <button aria-label="뒤로가기" onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
-          <span className="font-black text-slate-800 text-base">🔔 알림 소리 설정</span>
+          <span className="font-black text-slate-800 text-base"><UiBell aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 알림 소리 설정</span>
         </div>
         <div className="px-5 pt-6 pb-16 space-y-3">
 
           {/* VIP 상태 */}
           <div className={`rounded-[20px] px-5 py-3 flex items-center gap-3 border ${isVip ? "bg-yellow-200 border-transparent" : "bg-white/80 border-sky-200"}`}>
-            <span className="text-2xl">{isVip ? "💎" : "👤"}</span>
+            <span className="text-2xl">{isVip ? <><UiGem aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></> : <><UiUserRound aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></>}</span>
             <p className={`font-black text-sm ${isVip ? "text-white" : "text-slate-800"}`}>{isVip ? "VIP 활성 상태" : "일반 사용자"}</p>
           </div>
 
@@ -82,15 +84,15 @@ export default function AlarmSoundPage() {
                   ${isSelected ? "bg-sky-200 border-transparent" : "bg-white/80 border-sky-200"}
                   ${locked ? "opacity-50" : ""}`}>
                 <div className="flex items-center gap-3">
-                  {isSelected ? <span className="text-white text-lg">✓</span> : <span className="text-slate-400 text-lg">🔈</span>}
+                  {isSelected ? <span className="text-white text-lg">✓</span> : <span className="text-slate-400 text-lg"><UiVolume1 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>}
                   <div>
                     <p className={`font-black text-sm ${isSelected ? "text-white" : "text-slate-800"}`}>{s.name}</p>
-                    {isVipOnly && <p className={`text-[10px] font-bold ${isSelected ? "text-white/70" : "text-sky-600"}`}>💎 VIP 전용</p>}
+                    {isVipOnly && <p className={`text-[10px] font-bold ${isSelected ? "text-white/70" : "text-sky-600"}`}><UiGem aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> VIP 전용</p>}
                   </div>
                 </div>
-                <button onClick={(e) => { e.stopPropagation(); if (locked) return alert("VIP 전용"); playSound(s.id, s.file); }}
+                <button aria-label="알림 소리 미리 듣기" onClick={(e) => { e.stopPropagation(); if (locked) return alert("VIP 전용"); playSound(s.id, s.file); }}
                   className={`w-9 h-9 rounded-full flex items-center justify-center text-base shadow ${isSelected ? "bg-white/25 text-white" : "bg-sky-50 text-sky-600"}`}>
-                  ▶
+                  <UiPlay aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
                 </button>
               </div>
             );

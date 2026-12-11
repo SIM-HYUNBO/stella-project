@@ -1,4 +1,7 @@
 ﻿"use client";
+import { CircleCheck as UiCircleCheck, CircleDashed as UiCircleDashed, Lock as UiLock, Ticket as UiTicket } from "lucide-react";
+import InterfaceText from "@/components/InterfaceText";
+
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
@@ -118,7 +121,7 @@ export default function TitlesPage() {
       <div className="sticky top-0 z-20 flex items-center min-h-14 px-4 bg-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <button aria-label="뒤로가기" onClick={() => navigateBack(router)}
           className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
-        <span className="font-black text-gray-800 text-base">🎫 칭호</span>
+        <span className="font-black text-gray-800 text-base"><UiTicket aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 칭호</span>
       </div>
 
       <div className="px-4 pt-5 pb-24 space-y-6">
@@ -130,13 +133,13 @@ export default function TitlesPage() {
             <p className="text-white/80 text-xs font-black tracking-widest mb-2">현재 칭호</p>
             {equippedTitle ? (
               <>
-                <p className="text-5xl mb-2">{equippedTitle.icon}</p>
+                <p className="text-5xl mb-2"><InterfaceText text={equippedTitle.icon} /></p>
                 <p className="text-white font-black text-2xl">{equippedTitle.name}</p>
                 <p className="text-white/75 text-sm mt-1">{equippedTitle.desc}</p>
               </>
             ) : (
               <>
-                <p className="text-5xl mb-2">🫥</p>
+                <p className="text-5xl mb-2"><UiCircleDashed aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
                 <p className="text-white font-black text-2xl">없음</p>
                 <p className="text-white/75 text-sm mt-1">아래에서 칭호를 장착해보세요</p>
               </>
@@ -146,7 +149,7 @@ export default function TitlesPage() {
             <p className="text-sm text-gray-500 font-semibold">획득한 칭호 <span className="text-sky-600 font-black">{earnedTitles.length}</span> / {titles.length}</p>
             <div className="flex gap-1">
               {earnedTitles.slice(0, 5).map((t) => (
-                <span key={t.id} className="text-lg">{t.icon}</span>
+                <span key={t.id} className="text-lg"><InterfaceText text={t.icon} /></span>
               ))}
               {earnedTitles.length > 5 && <span className="text-xs text-gray-400 font-bold self-center">+{earnedTitles.length - 5}</span>}
             </div>
@@ -156,7 +159,7 @@ export default function TitlesPage() {
         {/* 획득한 칭호 */}
         {!loading && earnedTitles.length > 0 && (
           <div>
-            <p className="font-black text-gray-800 text-base px-1 mb-3">✅ 획득한 칭호</p>
+            <p className="font-black text-gray-800 text-base px-1 mb-3"><UiCircleCheck aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 획득한 칭호</p>
             <div className="grid grid-cols-2 gap-3">
               {earnedTitles.map((t) => (
                 <button key={t.id} onClick={() => equipTitle(t.id)}
@@ -166,7 +169,7 @@ export default function TitlesPage() {
                     {equipped === t.id && (
                       <span className="absolute top-2 right-2 text-xs bg-white/30 text-white font-black px-2 py-0.5 rounded-full">장착중</span>
                     )}
-                    <p className="text-3xl mb-2">{t.icon}</p>
+                    <p className="text-3xl mb-2"><InterfaceText text={t.icon} /></p>
                     <p className="text-white font-black text-sm">{t.name}</p>
                     <p className="text-white/70 text-[10px] mt-0.5">{t.desc}</p>
                   </div>
@@ -179,13 +182,13 @@ export default function TitlesPage() {
         {/* 잠긴 칭호 */}
         {!loading && lockedTitles.length > 0 && (
           <div>
-            <p className="font-black text-gray-800 text-base px-1 mb-3">🔒 잠긴 칭호</p>
+            <p className="font-black text-gray-800 text-base px-1 mb-3"><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 잠긴 칭호</p>
             <div className="grid grid-cols-2 gap-3">
               {lockedTitles.map((t) => (
                 <div key={t.id} className="jelly-panel rounded-[20px] bg-white px-4 py-4 opacity-60">
-                  <p className="text-3xl mb-2 grayscale">{t.icon}</p>
+                  <p className="text-3xl mb-2 grayscale"><InterfaceText text={t.icon} /></p>
                   <p className="text-gray-500 font-black text-sm">{t.name}</p>
-                  <p className="text-gray-400 text-[10px] mt-1">🔒 {t.condition}</p>
+                  <p className="text-gray-400 text-[10px] mt-1"><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {t.condition}</p>
                 </div>
               ))}
             </div>

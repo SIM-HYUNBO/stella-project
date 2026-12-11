@@ -1,4 +1,6 @@
 "use client";
+import { Hand as UiHand, PartyPopper as UiPartyPopper, Search as UiSearch, Smile as UiSmile } from "lucide-react";
+
 
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { apiFetch } from "@/lib/api-fetch";
@@ -87,7 +89,7 @@ export default function AddFriendPage() {
       }}>
         {!target ? (
           <>
-            <span style={{ fontSize: 56 }}>🔍</span>
+            <span style={{ fontSize: 56 }}><UiSearch aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
             <p style={{ fontWeight: 900, fontSize: 18, color: "#0f172a", margin: 0 }}>유저를 찾을 수 없어요</p>
             <p style={{ fontSize: 13, color: "#94a3b8", margin: 0 }}>&quot;{targetNickname}&quot; 닉네임의 유저가 없어요.</p>
             <button onClick={() => router.replace("/home")} style={{
@@ -116,13 +118,13 @@ export default function AddFriendPage() {
             </div>
 
             {status === "self" && (
-              <p style={{ fontSize: 14, color: "#94a3b8", fontWeight: 700, textAlign: "center" }}>내 QR코드예요 😄</p>
+              <p style={{ fontSize: 14, color: "#94a3b8", fontWeight: 700, textAlign: "center" }}>내 QR코드예요 <UiSmile aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
             )}
             {status === "already" && (
               <p style={{ fontSize: 14, color: "#22c55e", fontWeight: 700, textAlign: "center" }}>이미 친구이거나 요청을 보냈어요 ✓</p>
             )}
             {status === "done" && (
-              <p style={{ fontSize: 14, color: "#0ea5e9", fontWeight: 700, textAlign: "center" }}>친구 요청을 보냈어요! 🎉</p>
+              <p style={{ fontSize: 14, color: "#0ea5e9", fontWeight: 700, textAlign: "center" }}>친구 요청을 보냈어요! <UiPartyPopper aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
             )}
 
             {(status === "idle" || status === "sending") && (
@@ -134,7 +136,7 @@ export default function AddFriendPage() {
                 boxShadow: status === "sending" ? "none" : "0 6px 20px rgba(56,189,248,0.35)",
                 transition: "all 0.2s",
               }}>
-                {status === "sending" ? "전송 중..." : "친구 요청 보내기 👋"}
+                {status === "sending" ? "전송 중..." : <>{"친구 요청 보내기 "}<UiHand aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></>}
               </button>
             )}
 

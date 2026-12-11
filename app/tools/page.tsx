@@ -1,4 +1,7 @@
 ﻿"use client";
+import InterfaceText from "@/components/InterfaceText";
+import { Bell as UiBell, KeyRound as UiKeyRound, RefreshCw as UiRefreshCw, Settings as UiSettings } from "lucide-react";
+
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
@@ -217,7 +220,7 @@ export default function SettingsPage() {
       {/* 헤더 */}
       <div className="flex items-center min-h-14 px-4 bg-white/70 backdrop-blur-xl border-b border-white/80 sticky top-0 z-20" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <button aria-label="뒤로가기" onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-white/80 text-sky-600 font-bold text-lg mr-3 shadow-sm"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
-        <span className="font-black text-slate-800 text-base">⚙️ 설정</span>
+        <span className="font-black text-slate-800 text-base"><UiSettings aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 설정</span>
       </div>
 
       <div className="px-5 pt-5 pb-20 space-y-4 relative z-10">
@@ -297,7 +300,7 @@ export default function SettingsPage() {
             >
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-yellow-200 flex items-center justify-center text-lg">
-                  {icon}
+                  <InterfaceText text={icon} />
                 </div>
                 <span className="font-bold text-slate-800 text-sm">{label}</span>
               </div>
@@ -314,7 +317,7 @@ export default function SettingsPage() {
             </div>
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-50">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-purple-100 flex items-center justify-center text-lg">🔑</div>
+                <div className="w-9 h-9 rounded-xl bg-purple-100 flex items-center justify-center text-lg"><UiKeyRound aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
                 <div>
                   <span className="font-bold text-slate-800 text-sm block">관리자 모드</span>
                   <span className="text-xs text-gray-400">{adminMode ? "관리자 권한 활성화 중" : "일반 사용자 모드"}</span>
@@ -340,7 +343,7 @@ export default function SettingsPage() {
               }}
               className="w-full flex items-center gap-3 px-5 py-4 active:bg-gray-50 transition"
             >
-              <div className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center text-lg">🔄</div>
+              <div className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center text-lg"><UiRefreshCw aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
               <div className="text-left">
                 <span className="font-bold text-slate-800 text-sm block">닉네임 일괄 교체</span>
                 <span className="text-xs text-gray-400">채팅방 멤버의 &apos;관리자&apos; → &apos;Stella&apos;</span>
@@ -361,7 +364,7 @@ export default function SettingsPage() {
               className={`w-full flex items-center justify-between px-5 py-4 active:bg-sky-50 transition ${i < navItems.length - 1 ? "border-b border-gray-50" : ""}`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-yellow-200 flex items-center justify-center text-lg">{icon}</div>
+                <div className="w-9 h-9 rounded-xl bg-yellow-200 flex items-center justify-center text-lg"><InterfaceText text={icon} /></div>
                 <span className="font-bold text-slate-800 text-sm">{label}</span>
               </div>
               <span className="text-orange-300 text-lg font-bold">›</span>
@@ -376,7 +379,7 @@ export default function SettingsPage() {
             className="w-full flex items-center justify-between px-5 py-4"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-sky-100 flex items-center justify-center text-lg">🔔</div>
+              <div className="w-9 h-9 rounded-xl bg-sky-100 flex items-center justify-center text-lg"><UiBell aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
               <div className="flex items-center gap-2">
                 <span className="font-bold text-slate-800 text-sm">최근 알림</span>
                 {notifItems.length > 0 && (

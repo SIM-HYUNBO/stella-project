@@ -1,4 +1,6 @@
 ﻿"use client";
+import { Frown as UiFrown } from "lucide-react";
+
 /* eslint-disable @next/next/no-img-element -- Generated local SVG/PNG previews and user-uploaded data URLs. */
 
 import { navigateBack } from "@/lib/back-navigation";
@@ -243,7 +245,7 @@ export default function ProfilePage() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 px-5">
           <div className="w-full max-w-sm rounded-[28px] bg-white/95 border border-red-100 p-7 space-y-4">
             <div className="text-center">
-              <span className="text-4xl">😢</span>
+              <span className="text-4xl"><UiFrown aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
               <p className="font-black text-slate-800 text-lg mt-3">정말 탈퇴하시겠어요?</p>
               <p className="text-sky-600 text-sm mt-1">계정을 삭제하면 되돌릴 수 없어요. 남는 기록과 삭제 범위는 개인정보 처리방침을 확인해 줘.</p>
             </div>

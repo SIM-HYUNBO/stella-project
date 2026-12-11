@@ -1,4 +1,7 @@
 "use client";
+import { Music as UiMusic, Music2 as UiMusic2, Pause as UiPause, Play as UiPlay } from "lucide-react";
+import InterfaceText from "@/components/InterfaceText";
+
 
 import { useEffect, useRef, useState } from "react";
 
@@ -80,8 +83,8 @@ export default function MusicPlayer() {
         className="w-full rounded-2xl py-3 text-sm font-bold transition-colors"
         style={{ background: open ? ch.bg : "#f4e9e0", color: open ? "#fff" : "#66544e" }}
       >
-        {playing ? "♫ " : "♩ "}
-        {open ? `${ch.emoji} ${ch.name} 듣는 중` : "🎶 방 음악 틀기"}
+        {playing ? <><UiMusic2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" "}</> : <><UiMusic2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" "}</>}
+        {open ? <><InterfaceText text={ch.emoji} /> {ch.name} 듣는 중</> : <><UiMusic aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 방 음악 틀기"}</>}
       </button>
 
       {/* 플레이어 패널 */}
@@ -97,7 +100,7 @@ export default function MusicPlayer() {
               }}
             >
               <div className="absolute w-4 h-4 rounded-full bg-white/80" />
-              <span className="relative z-10 text-sm">{ch.emoji}</span>
+              <span className="relative z-10 text-sm"><InterfaceText text={ch.emoji} /></span>
             </div>
 
             <div className="flex-1 min-w-0">
@@ -108,12 +111,13 @@ export default function MusicPlayer() {
             </div>
 
             <button
+              aria-label={playing ? "음악 일시정지" : "음악 재생"}
               onClick={togglePlay}
               disabled={!ready}
               className="w-10 h-10 rounded-full flex items-center justify-center text-white text-lg disabled:opacity-40 shrink-0"
               style={{ background: ch.bg }}
             >
-              {playing ? "⏸" : "▶"}
+              {playing ? <><UiPause aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></> : <><UiPlay aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></>}
             </button>
           </div>
 
@@ -129,7 +133,7 @@ export default function MusicPlayer() {
                   color: chIdx === i ? "#fff" : "#66544e",
                 }}
               >
-                {c.emoji}<br />{c.name}
+                <InterfaceText text={c.emoji} /><br />{c.name}
               </button>
             ))}
           </div>

@@ -1,4 +1,7 @@
 "use client";
+import { CircleAlert as UiCircleAlert, CircleCheck as UiCircleCheck, ClipboardList as UiClipboardList, Construction as UiConstruction, Hand as UiHand, HandHeart as UiHandHeart, Headphones as UiHeadphones, Lightbulb as UiLightbulb, Megaphone as UiMegaphone, NotebookPen as UiNotebookPen, Sparkles as UiSparkles, TrendingUp as UiTrendingUp, UsersRound as UiUsersRound } from "lucide-react";
+import InterfaceText from "@/components/InterfaceText";
+
 import { useActiveChatUsers } from "@/components/ActiveChatUsers";
 import { existingSenderCounts, type UnreadMessage } from "@/lib/unread-messages";
 import AdminReportsPanel from "@/components/AdminReportsPanel";
@@ -283,7 +286,7 @@ export default function HomePage() {
               </div>
 
               <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-                <p className="text-[10px] font-black text-white/30 mb-4 uppercase tracking-wider">📈 일별 신규 가입 (7일)</p>
+                <p className="text-[10px] font-black text-white/30 mb-4 uppercase tracking-wider"><UiTrendingUp aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 일별 신규 가입 (7일)</p>
                 <ResponsiveContainer width="100%" height={140}>
                   <BarChart data={chartData} barSize={22}>
                     <XAxis dataKey="date" tick={{ fill: "#ffffff40", fontSize: 10 }} axisLine={false} tickLine={false} />
@@ -300,9 +303,9 @@ export default function HomePage() {
 
               <div className="rounded-2xl bg-white/5 border border-white/10 p-4 flex items-center justify-between gap-4">
                 <div className="flex-1">
-                  <p className="text-sm font-black">🚧 점검 모드</p>
+                  <p className="text-sm font-black"><UiConstruction aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 점검 모드</p>
                   <p className="text-[11px] text-white/40 mt-0.5">
-                    {maintenanceMode ? "🔴 점검 중 — 일반 유저 접근 제한됨" : "🟢 정상 운영 중"}
+                    {maintenanceMode ? <><UiCircleAlert aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 점검 중 — 일반 유저 접근 제한됨"}</> : <><UiCircleCheck aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 정상 운영 중"}</>}
                   </p>
                 </div>
                 <button
@@ -372,7 +375,7 @@ export default function HomePage() {
                 aria-label="공지 제목"
                 value={broadcastTitle}
                 onChange={(e) => setBroadcastTitle(e.target.value)}
-                placeholder="제목 (기본: 📢 공지)"
+                placeholder="제목 (기본:  공지)"
                 className="w-full bg-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none focus:ring-2 focus:ring-purple-500"
               />
               <textarea
@@ -388,7 +391,7 @@ export default function HomePage() {
                 disabled={!broadcastMsg.trim() || broadcastSending || selectedRecipients.length === 0}
                 className="w-full py-4 rounded-2xl bg-purple-600 font-black text-white disabled:opacity-40 active:scale-[0.98] transition"
               >
-                {broadcastSending ? "발송 중..." : selectedRecipients.length === 0 ? "받는 사람을 선택하세요" : `📢 발송 (${selectedRecipients.length}명)`}
+                {broadcastSending ? "발송 중..." : selectedRecipients.length === 0 ? "받는 사람을 선택하세요" : <><UiMegaphone aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 발송 ("}{selectedRecipients.length}{"명)"}</>}
               </button>
               </section>
             </div>
@@ -529,14 +532,14 @@ export default function HomePage() {
 
               <div className="relative flex items-center justify-between">
                 <div>
-                  <p className="text-sky-700 text-sm font-semibold mb-1">{getGreeting()}</p>
+                  <p className="text-sky-700 text-sm font-semibold mb-1"><InterfaceText text={getGreeting()} /></p>
                   <h1 className="text-4xl font-black leading-tight">
                     <span className="text-[#365879]">안녕,</span><br />
-                    <span className="text-[#243B53]"><CosmeticName nickname={nickname || ""} /></span> 👋
+                    <span className="text-[#243B53]"><CosmeticName nickname={nickname || ""} /></span> <UiHand aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
                   </h1>
                   {title && TITLE_MAP[title] && (
                     <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 backdrop-blur-sm">
-                      <span className="text-sm">{TITLE_MAP[title].icon}</span>
+                      <span className="text-sm"><InterfaceText text={TITLE_MAP[title].icon} /></span>
                       <span className="text-sky-800 text-xs font-black">{TITLE_MAP[title].name}</span>
                     </div>
                   )}
@@ -559,7 +562,7 @@ export default function HomePage() {
                   { val: visibleFriends.length,     label: "친구", icon: "🤝", href: "/friendmenu" },
                 ].map(({ val, label, icon, href }) => (
                   <button key={label} type="button" onClick={() => router.push(href)} className={`${panels.stat} min-w-0 flex-1 rounded-2xl px-2 py-3 text-center active:scale-95 focus-visible:ring-2 focus-visible:ring-sky-400`}>
-                    <p className="text-lg mb-0.5">{icon}</p>
+                    <p className="text-lg mb-0.5"><InterfaceText text={icon} /></p>
                     <p className="text-slate-800 font-black text-xl leading-none">{val}</p>
                     <p className="text-sky-800 text-[10px] font-semibold mt-0.5">{label}</p>
                   </button>
@@ -568,8 +571,8 @@ export default function HomePage() {
             </div>
 
             <div className="border-t border-white/80 bg-white/40 px-5 py-3 flex items-center gap-2">
-              <span className="text-base">💡</span>
-              <p className="text-sky-800 text-xs font-semibold">{getTodayQuote()}</p>
+              <span className="text-base"><UiLightbulb aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
+              <p className="text-sky-800 text-xs font-semibold"><InterfaceText text={getTodayQuote()} /></p>
             </div>
           </div>
 
@@ -578,7 +581,7 @@ export default function HomePage() {
           {/* ── 공유 배너 ── */}
           <div className={`${panels.panel} rounded-[24px] px-4 py-4 flex items-center justify-between gap-3`}>
             <div>
-              <p className="font-black text-slate-700 text-sm">WAGIE를 공유해 주세요 🙌</p>
+              <p className="font-black text-slate-700 text-sm">WAGIE를 공유해 주세요 <UiHandHeart aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
               <p className="text-xs text-slate-400 mt-0.5">친구에게 와기를 소개해봐요</p>
             </div>
             <button
@@ -606,7 +609,7 @@ export default function HomePage() {
           {visibleFriends.length > 0 && (
             <div className={`${panels.panel} rounded-[24px] p-5`}>
               <div className="flex items-center justify-between mb-3 px-1">
-                <p className="font-black text-slate-800 text-base">친구들 👫</p>
+                <p className="font-black text-slate-800 text-base">친구들 <UiUsersRound aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
               </div>
               <div className="flex gap-4 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
                 {visibleFriends.map((f) => {
@@ -635,7 +638,7 @@ export default function HomePage() {
 
           {/* ── 메뉴 ── */}
           <div>
-            <p className="font-black text-slate-800 text-base mb-3 px-1">메뉴 ✨</p>
+            <p className="font-black text-slate-800 text-base mb-3 px-1">메뉴 <UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
             <div className="space-y-3">
 
               <button onClick={() => router.push("/events")}
@@ -655,7 +658,7 @@ export default function HomePage() {
               <button onClick={() => router.push("/diary")}
                 className={`${panels.panel} ${panels.menu}`}>
                 <div className="px-6 py-4 flex items-center gap-4">
-                  <div className={`${panels.menuIcon} w-12 h-12 rounded-2xl flex items-center justify-center text-2xl`}>📔</div>
+                  <div className={`${panels.menuIcon} w-12 h-12 rounded-2xl flex items-center justify-center text-2xl`}><UiNotebookPen aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
                   <div className="text-left flex-1">
                     <p className="text-slate-800 font-black text-base">다이어리</p>
                     <p className="text-sky-600 text-sm">오늘을 기록해요</p>
@@ -667,7 +670,7 @@ export default function HomePage() {
               <button onClick={() => router.push("/meetingroom")}
                 className={`${panels.panel} ${panels.menu}`}>
                 <div className="px-6 py-4 flex items-center gap-4">
-                  <div className={`${panels.menuIcon} w-12 h-12 rounded-2xl flex items-center justify-center text-2xl`}>📋</div>
+                  <div className={`${panels.menuIcon} w-12 h-12 rounded-2xl flex items-center justify-center text-2xl`}><UiClipboardList aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
                   <div className="text-left flex-1">
                     <p className="text-slate-800 font-black text-base">회의방</p>
                     <p className="text-sky-600 text-sm">주제 고정 · 긴급회의 알림</p>
@@ -679,7 +682,7 @@ export default function HomePage() {
               <button onClick={() => router.push("/tools/contact")}
                 className={`${panels.panel} ${panels.menu}`}>
                 <div className="px-6 py-4 flex items-center gap-4">
-                  <div className={`${panels.menuIcon} w-12 h-12 rounded-2xl flex items-center justify-center text-2xl`}>🎧</div>
+                  <div className={`${panels.menuIcon} w-12 h-12 rounded-2xl flex items-center justify-center text-2xl`}><UiHeadphones aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
                   <div className="text-left flex-1">
                     <p className="text-slate-800 font-black text-base">Q&A방</p>
                     <p className="text-sky-600 text-sm">궁금한 점을 남겨보세요</p>

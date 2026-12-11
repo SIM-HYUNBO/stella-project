@@ -1,4 +1,6 @@
 "use client";
+import { BookOpen as UiBookOpen, Eye as UiEye, Flower2 as UiFlower2, Globe as UiGlobe, Heart as UiHeart, Lock as UiLock, MessageCircle as UiMessageCircle, Moon as UiMoon, Pencil as UiPencil, Reply as UiReply, Save as UiSave } from "lucide-react";
+
 
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { useEffect, useState } from "react";
@@ -88,14 +90,14 @@ function CommentItem({
               onClick={() => onToggleCommentLike(diaryId, comment.id, comment.likes || [])}
               className={`flex items-center gap-0.5 text-[11px] font-bold transition-all active:scale-90 ${liked ? "text-red-400" : "text-gray-400"}`}
             >
-              <span>{liked ? "❤️" : "🤍"}</span>
+              <UiHeart aria-hidden="true" fill={liked ? "currentColor" : "none"} className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
               {comment.likes?.length > 0 && <span>{comment.likes.length}</span>}
             </button>
             <button
               onClick={() => onToggleReplies(diaryId, comment.id)}
               className="text-[11px] font-bold text-gray-400 active:scale-90 transition"
             >
-              {isOpen ? "닫기" : `↩ 답글${replies.length > 0 ? ` ${replies.length}개` : ""}`}
+              {isOpen ? "닫기" : <><UiReply aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 답글"}{replies.length > 0 ? ` ${replies.length}개` : ""}</>}
             </button>
           </div>
 
@@ -201,7 +203,7 @@ function ReactionBar({
             isOpen ? "bg-sky-100 text-sky-600" : "text-gray-400 border border-gray-100 bg-white"
           }`}
         >
-          <span>💬</span>
+          <span><UiMessageCircle aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
           {comments && comments.length > 0 ? <span>{comments.length}</span> : <span>댓글</span>}
         </button>
       </div>
@@ -226,7 +228,7 @@ function ReactionBar({
           ))}
 
           {comments?.length === 0 && (
-            <p className="text-xs text-gray-400 text-center py-1">첫 댓글을 남겨봐요 👀</p>
+            <p className="text-xs text-gray-400 text-center py-1">첫 댓글을 남겨봐요 <UiEye aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
           )}
 
           <div className="flex items-center gap-2 pt-1">
@@ -529,7 +531,7 @@ export default function DiaryPage() {
                   </div>
                   {todayEntry && !editing && (
                     <button onClick={() => setEditing(true)}
-                      className="jelly-control px-3 py-1.5 rounded-full bg-sky-50 text-sky-600 text-xs font-black">수정 ✏️</button>
+                      className="jelly-control px-3 py-1.5 rounded-full bg-sky-50 text-sky-600 text-xs font-black">수정 <UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></button>
                   )}
                 </div>
 
@@ -537,7 +539,7 @@ export default function DiaryPage() {
                   <div className="bg-sky-50 rounded-[20px] p-4">
                     <div className="text-3xl mb-2">{todayEntry.mood}</div>
                     <p className="text-slate-800 text-sm leading-relaxed">{todayEntry.content}</p>
-                    <p className="mt-3 text-xs text-sky-600 font-semibold">{todayEntry.isPublic ? "🌍 공개" : "🔒 비공개"}</p>
+                    <p className="mt-3 text-xs text-sky-600 font-semibold">{todayEntry.isPublic ? <><UiGlobe aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 공개"}</> : <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 비공개"}</>}</p>
                   </div>
                 ) : (
                   <>
@@ -552,7 +554,7 @@ export default function DiaryPage() {
                       ))}
                     </div>
                     <textarea value={content} onChange={(e) => setContent(e.target.value)}
-                      placeholder="오늘 하루는 어땠어? ✍️" maxLength={200} rows={3}
+                      placeholder="오늘 하루는 어땠어?" maxLength={200} rows={3}
                       className="jelly-input w-full text-sm text-slate-800 bg-sky-50/60 rounded-[16px] px-4 py-3 resize-none outline-none focus:ring-2 focus:ring-orange-200 placeholder:text-slate-400"
                     />
                     <div className="text-right text-xs text-slate-400 mb-3">{content.length}/200</div>
@@ -561,25 +563,25 @@ export default function DiaryPage() {
                         className={`text-xs px-4 py-2 rounded-full font-black transition-all border ${
                           isPublic ? "bg-sky-50 border-sky-300 text-sky-600" : "bg-gray-50 border-gray-200 text-gray-500"
                         }`}>
-                        {isPublic ? "🌍 공개" : "🔒 비공개"}
+                        {isPublic ? <><UiGlobe aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 공개"}</> : <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 비공개"}</>}
                       </button>
                       <button onClick={handleSave} disabled={saving || !content.trim()}
                         className="jelly-control px-6 py-2.5 bg-sky-200 text-white text-sm font-black rounded-full disabled:opacity-40 active:scale-[0.97] transition-transform">
-                        {saving ? "저장 중..." : "저장 💾"}
+                        {saving ? "저장 중..." : <>{"저장 "}<UiSave aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></>}
                       </button>
                     </div>
                   </>
                 )}
               </div>
 
-              <p className="font-black text-slate-800 text-sm mb-3 px-1">지난 일기 📖</p>
+              <p className="font-black text-slate-800 text-sm mb-3 px-1">지난 일기 <UiBookOpen aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
               <div className="space-y-3">
                 {myEntries.filter((e) => e.date !== today).map((entry) => (
                   <div key={entry.id} className="bg-sky-50 rounded-[22px] p-4">
                     <div className="flex items-start justify-between mb-2">
                       <p className="text-xs text-[#9d7060] font-semibold">{formatDate(entry.date)}</p>
                       <div className="flex items-center gap-1">
-                        <span className="text-[10px] text-sky-600">{entry.isPublic ? "🌍" : "🔒"}</span>
+                        <span className="text-[10px] text-sky-600">{entry.isPublic ? <><UiGlobe aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></> : <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></>}</span>
                         <span className="text-2xl">{entry.mood}</span>
                       </div>
                     </div>
@@ -587,7 +589,7 @@ export default function DiaryPage() {
                   </div>
                 ))}
                 {myEntries.filter((e) => e.date !== today).length === 0 && (
-                  <div className="text-center text-slate-400 text-sm py-10">아직 지난 일기가 없어요 🌙</div>
+                  <div className="text-center text-slate-400 text-sm py-10">아직 지난 일기가 없어요 <UiMoon aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
                 )}
               </div>
             </>
@@ -614,7 +616,7 @@ export default function DiaryPage() {
                 </div>
               ))}
               {!friendEntries.some(entry => hidden.visible(entry.uid, entry.nickname)) && (
-                <div className="text-center text-slate-400 text-sm py-10">친구들의 공개 일기가 없어요 🌸</div>
+                <div className="text-center text-slate-400 text-sm py-10">친구들의 공개 일기가 없어요 <UiFlower2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
               )}
             </div>
           )}

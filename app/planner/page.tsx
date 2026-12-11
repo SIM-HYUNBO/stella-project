@@ -1,4 +1,6 @@
 "use client";
+import { LibraryBig as UiLibraryBig, PartyPopper as UiPartyPopper, Pause as UiPause, Pencil as UiPencil, Play as UiPlay, Timer as UiTimer } from "lucide-react";
+
 
 import { useEffect, useRef, useState } from "react";
 import PageContainer from "@/components/PageContainer";
@@ -255,7 +257,7 @@ export default function PlannerPage() {
                       />
                     </div>
                     {doneTasks === tasks.length && tasks.length > 0 && (
-                      <p className="text-center text-xs text-sky-500 font-black mt-2">🎉 모두 완료!</p>
+                      <p className="text-center text-xs text-sky-500 font-black mt-2"><UiPartyPopper aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 모두 완료!</p>
                     )}
                   </div>
                 )}
@@ -295,7 +297,7 @@ export default function PlannerPage() {
                     </div>
                   ))}
                   {tasks.length === 0 && (
-                    <div className="text-center text-gray-400 text-sm py-10">오늘 할 일을 추가해봐요 ✏️</div>
+                    <div className="text-center text-gray-400 text-sm py-10">오늘 할 일을 추가해봐요 <UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
                   )}
                 </div>
               </>
@@ -343,7 +345,7 @@ export default function PlannerPage() {
                   />
                   <div className="flex gap-2">
                     <div className="flex items-center gap-1.5 flex-1 bg-yellow-50 rounded-[12px] px-3 py-2.5">
-                      <span className="text-xs text-gray-400">⏱</span>
+                      <span className="text-xs text-gray-400"><UiTimer aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
                       <input
                         type="number" min="1"
                         value={newDuration}
@@ -427,14 +429,14 @@ export default function PlannerPage() {
                               disabled={session.done || isFinished}
                               className="jelly-control flex items-center gap-1 px-4 py-1.5 bg-yellow-300 text-white text-xs font-black rounded-xl active:scale-90 transition disabled:opacity-40"
                             >
-                              ▶ {isActive ? "계속" : "시작"}
+                              <UiPlay aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {isActive ? "계속" : "시작"}
                             </button>
                           ) : (
                             <button
                               onClick={pauseTimer}
                               className="jelly-control flex items-center gap-1 px-4 py-1.5 bg-sky-200 text-white text-xs font-black rounded-xl active:scale-90 transition"
                             >
-                              ⏸ 일시정지
+                              <UiPause aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 일시정지
                             </button>
                           )}
                           <button
@@ -467,7 +469,7 @@ export default function PlannerPage() {
                     );
                   })}
                   {sessions.length === 0 && (
-                    <div className="text-center text-gray-400 text-sm py-10">오늘 공부할 세션을 추가해봐요 📚</div>
+                    <div className="text-center text-gray-400 text-sm py-10">오늘 공부할 세션을 추가해봐요 <UiLibraryBig aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
                   )}
                 </div>
               </>

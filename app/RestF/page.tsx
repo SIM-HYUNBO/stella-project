@@ -1,4 +1,6 @@
 ﻿"use client";
+import { Leaf as UiLeaf, Music as UiMusic, Music2 as UiMusic2, Trees as UiTrees } from "lucide-react";
+
 
 import { useEffect, useRef, useState } from "react";
 
@@ -69,7 +71,7 @@ export default function ForestBackgroundWithMusic() {
         onClick={toggleMusic}
         className="jelly-control absolute bottom-6 right-6 px-5 py-3 rounded-full bg-black/40 backdrop-blur text-white hover:bg-black/60 transition"
       >
-        {playing ? "🎵 소리 끄기" : "🎶 소리 켜기"}
+        {playing ? <><UiMusic2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 소리 끄기"}</> : <><UiMusic aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 소리 켜기"}</>}
       </button>
 
       {/* ✨ 별 */}
@@ -111,7 +113,7 @@ function Tree({ size }: { size: string }) {
     <div
       className={`${size} text-green-700/80 drop-animate-[float_10s_ease-in-out_infinite]`}
     >
-      🌲
+      <UiTrees aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
     </div>
   );
 }
@@ -119,7 +121,7 @@ function Tree({ size }: { size: string }) {
 function Grass() {
   return (
     <div className="text-6xl text-green-600/70 animate-[float_6s_ease-in-out_infinite]">
-      🌿
+      <UiLeaf aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
     </div>
   );
 }

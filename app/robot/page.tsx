@@ -1,4 +1,7 @@
 "use client";
+import InterfaceText from "@/components/InterfaceText";
+import { TriangleAlert as UiTriangleAlert } from "lucide-react";
+
 
 import AIWeatherCard from "@/components/AIWeatherCard";
 import { parseWeatherCard, type WeatherCardData } from "@/lib/ai-weather";
@@ -535,7 +538,7 @@ function RobotPage() {
         <AIRateLimit retryAt={retryAt} />
       {errorMsg && (
           <div className="mx-4 mb-2 px-4 py-2.5 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-between shrink-0">
-            <span className="text-xs text-red-600 leading-snug">⚠️ {errorMsg}</span>
+            <span className="text-xs text-red-600 leading-snug"><UiTriangleAlert aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> <InterfaceText text={errorMsg} /></span>
             <button onClick={() => setErrorMsg(null)} className="ml-2 text-red-300 text-sm font-bold shrink-0">✕</button>
           </div>
         )}

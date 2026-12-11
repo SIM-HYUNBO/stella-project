@@ -1,4 +1,6 @@
 ﻿"use client";
+import { Heart as UiHeart, Settings as UiSettings } from "lucide-react";
+
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
@@ -32,7 +34,7 @@ export default function FontSettings() {
         <div className="flex items-center min-h-14 px-4 bg-white sticky top-0 z-20" style={{ paddingTop: "env(safe-area-inset-top)" }}>
           <button aria-label="뒤로가기" onClick={() => navigateBack(router)}
             className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-600 font-bold text-lg mr-3"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
-          <span className="font-black text-slate-800 text-base">⚙️ 폰트 설정</span>
+          <span className="font-black text-slate-800 text-base"><UiSettings aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 폰트 설정</span>
         </div>
 
         <div className="px-5 pt-6 pb-16 space-y-6">
@@ -57,7 +59,7 @@ export default function FontSettings() {
               })}
             </div>
             <div className="jelly-panel mt-3 rounded-[14px] bg-white px-4 py-3 text-center text-[#b08060]" style={{ fontSize }}>
-              미리보기 — 안녕하세요 WAGIE 🧡
+              미리보기 — 안녕하세요 WAGIE <UiHeart aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
             </div>
           </div>
 

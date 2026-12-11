@@ -1,4 +1,7 @@
 "use client";
+import { CircleHelp as UiCircleHelp, Dice5 as UiDice5, Hand as UiHand, Image as UiImage, ListOrdered as UiListOrdered, Lock as UiLock, MessageCircle as UiMessageCircle, Music2 as UiMusic2, PartyPopper as UiPartyPopper, Pencil as UiPencil, Reply as UiReply, Sparkles as UiSparkles, Trash2 as UiTrash2, Users as UiUsers } from "lucide-react";
+import InterfaceText from "@/components/InterfaceText";
+
 
 import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointment";
 
@@ -138,9 +141,9 @@ function FireworksOverlay({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[300]" onClick={onClose}>
       <canvas ref={cvs} className="absolute inset-0 w-full h-full" />
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none" style={{animation:"fw-pop 0.7s 0.4s ease both",opacity:0}}>
-        <div style={{fontSize:88,lineHeight:1}}>🎆</div>
+        <div style={{fontSize:88,lineHeight:1}}><UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
         <p style={{fontSize:68,fontWeight:900,color:"#fff",marginTop:14,textShadow:"0 0 40px #ffd60a,0 0 80px #ff9f0a,0 0 120px #ff453a"}}>1000!</p>
-        <p style={{fontSize:20,fontWeight:800,color:"#ffd60a",marginTop:12}}>🎊 천 번 돌파! 🎊</p>
+        <p style={{fontSize:20,fontWeight:800,color:"#ffd60a",marginTop:12}}><UiPartyPopper aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 천 번 돌파! <UiPartyPopper aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
         <p style={{fontSize:12,color:"rgba(255,255,255,0.4)",marginTop:36}}>탭해서 닫기</p>
       </div>
       <style>{`@keyframes fw-pop{from{transform:scale(0) rotate(-12deg);opacity:0}60%{transform:scale(1.12) rotate(3deg)}to{transform:scale(1) rotate(0deg);opacity:1}}`}</style>
@@ -1446,6 +1449,7 @@ export default function GroupChat() {
 
             <button
               disabled={profileUploading}
+              aria-label="채팅방 사진 변경"
               onClick={() =>
                 profileInputRef.current?.click()
               }
@@ -1455,7 +1459,7 @@ export default function GroupChat() {
                   : "opacity-0 group-hover:opacity-100"
               }`}
             >
-              ✏️
+              <UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
             </button>
 
             <input
@@ -1566,7 +1570,7 @@ export default function GroupChat() {
       {/* 멤버 */}
       <div className="px-4 py-2 bg-white/60">
         <div className="text-xs text-sky-600 truncate font-semibold">
-          👥{" "}
+          <UiUsers aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" "}
           {currentRoom?.members.filter(name => hidden.visible(null, name)).join(", ")}
         </div>
       </div>
@@ -1591,7 +1595,7 @@ export default function GroupChat() {
       {chosungGame?.active && !chosungGame.solved && (
         <div className="flex items-center justify-between px-4 py-2 bg-purple-50 border-b border-purple-100 shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black text-purple-700">❓ 초성 퀴즈</span>
+            <span className="text-xs font-black text-purple-700"><UiCircleHelp aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 초성 퀴즈</span>
             <span className="px-2.5 py-0.5 rounded-full bg-purple-200 text-purple-700 text-xs font-black tracking-widest">【 {chosungGame.consonants} 】</span>
           </div>
           <button onClick={() => endChosungGame(`❌ 초성 퀴즈 종료. 정답은 「${chosungGame.answer}」였어요.`)} className="text-[10px] text-slate-400 font-bold px-2">종료</button>
@@ -1601,15 +1605,15 @@ export default function GroupChat() {
       {game369?.active && (
         <div className="flex items-center justify-between px-4 py-2 bg-orange-50 border-b border-orange-100 shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black text-orange-700">🔢 369 게임</span>
+            <span className="text-xs font-black text-orange-700"><UiListOrdered aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 369 게임</span>
             <span className="px-2.5 py-0.5 rounded-full bg-orange-200 text-orange-700 text-xs font-black">
-              다음: {game369.currentNumber + 1}{is369(game369.currentNumber + 1) ? " → 👏" : ""}
+              다음: {game369.currentNumber + 1}{is369(game369.currentNumber + 1) ? <>{" → "}<UiHand aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></> : ""}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <button onClick={sendClap}
               className="px-3 py-1 rounded-xl bg-orange-400 text-white text-sm font-black active:scale-90 transition">
-              👏 박수
+              <UiHand aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 박수
             </button>
             <button onClick={() => end369("🏳️ 369 게임이 종료됐어요.")} className="text-[10px] text-slate-400 font-bold px-2">종료</button>
           </div>
@@ -1705,7 +1709,7 @@ export default function GroupChat() {
                   >
                     {m.replyTo && hidden.visible(null, m.replyTo.from) && (
                       <div className={`mb-2 px-2 py-1 rounded-xl border-l-4 text-xs opacity-70 ${isMine && !bareMessage ? "border-white/60 bg-white/20" : "border-sky-300 bg-sky-50 text-gray-700"}`}>
-                        <span className="font-bold">{m.replyTo.from}</span>: {m.replyTo.spoiler ? "🔒 스포일러 메시지" : m.replyTo.content?.startsWith("data:image/") ? "🖼️ 그림 / 이모티콘" : <>{m.replyTo.content?.slice(0, 60)}{(m.replyTo.content?.length ?? 0) > 60 ? "…" : ""}</>}
+                        <span className="font-bold">{m.replyTo.from}</span>: {m.replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : m.replyTo.content?.startsWith("data:image/") ? <><UiImage aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 그림 / 이모티콘"}</> : <>{m.replyTo.content?.slice(0, 60)}{(m.replyTo.content?.length ?? 0) > 60 ? "…" : ""}</>}
                       </div>
                     )}
                     {editingMsgId === m.id ? (
@@ -1818,7 +1822,7 @@ export default function GroupChat() {
 
       {pendingAudio && (
         <div className="px-3 py-2 bg-white flex items-center gap-2 shrink-0">
-          <span className="text-lg shrink-0">🎵</span>
+          <span className="text-lg shrink-0"><UiMusic2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
           <span className="text-xs font-black text-sky-600 shrink-0">대기중</span>
           <audio src={pendingAudio.url} controls className="flex-1 h-8 min-w-0" />
           <button onClick={cancelAudio} disabled={sendingAudio} className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-gray-400 text-xs font-bold shrink-0 disabled:opacity-40">✕</button>
@@ -1831,8 +1835,8 @@ export default function GroupChat() {
       {replyTo && hidden.visible(null, replyTo.from) && (
         <div className="px-4 py-2 bg-sky-50 border-t border-sky-100 flex items-center gap-2 shrink-0">
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-black text-sky-500">↩ {replyTo.from}에게 답장</p>
-            <p className="text-xs text-gray-500 truncate">{replyTo.spoiler ? "🔒 스포일러 메시지" : replyTo.content.startsWith("data:image/") ? "🖼️ 그림 / 이모티콘" : replyTo.content}</p>
+            <p className="text-[10px] font-black text-sky-500"><UiReply aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {replyTo.from}에게 답장</p>
+            <p className="text-xs text-gray-500 truncate">{replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : replyTo.content.startsWith("data:image/") ? <><UiImage aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 그림 / 이모티콘"}</> : replyTo.content}</p>
           </div>
           <button onClick={() => setReplyTo(null)} className="text-gray-400 text-sm font-bold shrink-0">✕</button>
         </div>
@@ -2005,7 +2009,7 @@ export default function GroupChat() {
                   ))}
                   <button onMouseDown={(e) => e.preventDefault()} onClick={drawLots}
                     className="col-span-2 flex items-center justify-center px-3 py-2.5 rounded-[14px] border text-xs font-black bg-yellow-50 border-yellow-100 text-yellow-600 active:scale-95 transition">
-                    🎰 제비뽑기
+                    <UiDice5 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 제비뽑기
                   </button>
                 </div>
               </div>
@@ -2211,7 +2215,7 @@ export default function GroupChat() {
         {rooms.length === 0 && (
           <div className="flex flex-col items-center justify-center text-center text-gray-400 mt-16">
             <div className="text-6xl mb-4">
-              💬
+              <UiMessageCircle aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
             </div>
 
             <div className="font-semibold">
@@ -2237,7 +2241,7 @@ export default function GroupChat() {
         {showChosungSetup && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={() => setShowChosungSetup(false)}>
             <div className="mx-6 w-full max-w-sm bg-white rounded-3xl p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-              <p className="font-black text-slate-800 text-lg">❓ 초성 퀴즈 만들기</p>
+              <p className="font-black text-slate-800 text-lg"><UiCircleHelp aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 초성 퀴즈 만들기</p>
               <div>
                 <p className="text-xs font-bold text-gray-400 mb-1.5">초성 힌트 (모두에게 보여요)</p>
                 <input value={chosungConsonants} onChange={(e) => setChosungConsonants(e.target.value)}
@@ -2271,7 +2275,7 @@ export default function GroupChat() {
                   </svg>
                 </div>
                 <div className={`text-7xl mb-2 ${fortuneSpinning ? "animate-[fortuneSpin_0.08s_linear_infinite]" : "animate-[fortuneReveal_0.4s_ease]"}`}>
-                  {FORTUNES[fortuneIdx].emoji}
+                  <InterfaceText text={FORTUNES[fortuneIdx].emoji} />
                 </div>
                 <p className={`text-white font-black text-2xl ${fortuneSpinning ? "opacity-30" : "opacity-100 transition-opacity duration-300"}`}>
                   {fortuneSpinning ? "룰렛 돌리는 중..." : FORTUNES[fortuneIdx].title}
@@ -2290,7 +2294,7 @@ export default function GroupChat() {
                   <>
                     <p className="text-slate-700 text-sm leading-relaxed text-center">{selectedFortune?.text}</p>
                     <button onClick={() => setShowFortune(false)} className="mt-5 w-full h-12 rounded-[16px] bg-sky-100 text-sky-600 font-black text-sm active:scale-95 transition">
-                      확인 ✨
+                      확인 <UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
                     </button>
                   </>
                 )}
@@ -2302,11 +2306,11 @@ export default function GroupChat() {
       {ctxMenu && (
           <div className="fixed inset-0 z-[200]" onClick={() => setCtxMenu(null)}>
             <div className="fixed bg-white rounded-3xl shadow-2xl overflow-hidden w-44" style={{ top: ctxMenu.y, left: ctxMenu.x }} onClick={(e) => e.stopPropagation()}>
-              <button className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => { setReplyTo({ id: ctxMenu.msgId, from: ctxMenu.msg.from, content: ctxMenu.msg.content, type: ctxMenu.msg.type, spoiler: ctxMenu.msg.spoiler || false }); setCtxMenu(null); }}>↩ 답장</button>
+              <button className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => { setReplyTo({ id: ctxMenu.msgId, from: ctxMenu.msg.from, content: ctxMenu.msg.content, type: ctxMenu.msg.type, spoiler: ctxMenu.msg.spoiler || false }); setCtxMenu(null); }}><UiReply aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 답장</button>
               {ctxMenu.isMine && (
                 <>
-                  <button hidden={ctxMenu.msg.type === "sticker" || ctxMenu.msg.type === "bundle" || ctxMenu.msg.type === "appointment"} className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => editGroupMsg(ctxMenu.msgId)}>✏️ 수정</button>
-                  <button className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm" onClick={() => deleteGroupMsg(ctxMenu.msgId)}>🗑️ 삭제</button>
+                  <button hidden={ctxMenu.msg.type === "sticker" || ctxMenu.msg.type === "bundle" || ctxMenu.msg.type === "appointment"} className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => editGroupMsg(ctxMenu.msgId)}><UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 수정</button>
+                  <button className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm" onClick={() => deleteGroupMsg(ctxMenu.msgId)}><UiTrash2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 삭제</button>
                 </>
               )}
             </div>
