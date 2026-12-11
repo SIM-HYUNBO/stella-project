@@ -5,6 +5,7 @@ import { requireAIMembership } from "@/lib/membership-server";
 import { aiRetrySeconds } from "@/lib/ai-retry-delay";
 import { VOICE_RESPONSE_STYLE } from "@/lib/ai-voice-text";
 import { AI_STUDY_PROMPT } from "@/lib/ai-study-prompt";
+import { PRACTICE_PROMPTS } from "@/lib/study-practice";
 import { AI_EMOTION_PROMPT } from "@/lib/ai-emotion";
 
 export const maxDuration = 60;
@@ -12,10 +13,11 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   try {
     const { db, uid } = await apiUser(req);
-    const { messages, robotName, mode, weatherLocation, currentLocation, aei } = await req.json();
+    const { messages, robotName, mode, weatherLocation, currentLocation, aei, practice } = await req.json();
     if (mode !== "study") await requireAIMembership(db, uid);
     await apiRateLimit(db, uid, "ai", 20);
-    const searchEnabled = mode !== "profile";
+    const practiceMode = mode === "study" && (practice === "generate" || practice === "grade") ? practice : null;
+    const searchEnabled = mode !== "profile" && !practiceMode;
 
     if (!process.env.GROQ_API_KEY) {
       return NextResponse.json({ error: "Missing GROQ_API_KEY" }, { status: 500 });
@@ -32,13 +34,13 @@ export async function POST(req: Request) {
     const latestQuestion = [...safeMessages].reverse().find(m => m.role === "user")?.content || "";
     let weatherContext = "";
     let weatherCard: WeatherCardData | null = null;
-    if (mode !== "profile" && /날씨|기온|체감온도|강수확률|우산|습도|비(?:가)?\s*(?:와|오니|올까)|눈(?:이)?\s*(?:와|오니|올까)/.test(latestQuestion)) {
+    if (searchEnabled && /날씨|기온|체감온도|강수확률|우산|습도|비(?:가)?\s*(?:와|오니|올까)|눈(?:이)?\s*(?:와|오니|올까)/.test(latestQuestion)) {
       const { buildWeatherContext } = await import("@/lib/ai-weather-server");
       weatherContext = await buildWeatherContext(latestQuestion, weatherLocation, card => { weatherCard = card; });
     }
 
     let locationContext = "";
-    if (mode !== "profile" && currentLocation) {
+    if (searchEnabled && currentLocation) {
       const loc = currentLocation;
       if (loc.status === "ok" && typeof loc.latitude === "number" && Number.isFinite(loc.latitude) && Math.abs(loc.latitude) <= 90 && typeof loc.longitude === "number" && Number.isFinite(loc.longitude) && Math.abs(loc.longitude) <= 180 && typeof loc.updatedAt === "number" && loc.updatedAt <= Date.now() + 30000 && Date.now() - loc.updatedAt < 300000) {
         locationContext = `\n[사용자가 허용한 현재 대략적 위치] 위도 ${Math.round(loc.latitude*100)/100}, 경도 ${Math.round(loc.longitude*100)/100}. 확인 시각(UTC): ${new Date(loc.updatedAt).toISOString()}. 사용자가 AI 페이지를 사용하는 동안만 갱신되며 정확한 주소는 알 수 없다. 위치와 관련된 질문에만 이 자료를 사용해. 사용자가 다른 지역을 지정하면 그 지역을 우선해. 주변 장소는 browser_search로 실제 이름·주소·영업시간·출처를 확인하고 존재하지 않는 가게나 정확한 거리/도보시간을 지어내지 마. GPS를 바탕으로 실제 행정구역을 확인하지 않고 특정 동네나 주소를 단정하지 마. 무관한 질문에서는 위치나 좌표를 언급하지 마. 보통 답변에 원시 좌표를 노출하지 마.`;
@@ -94,7 +96,7 @@ EMOJI: 분위기에 맞는 이모지 3개
 
 hex 색상은 반드시 실제 존재하는 색상 코드로 써. 분위기에 맞게 예쁘고 세련되게 만들어줘.`
         : mode === "study"
-        ? AI_STUDY_PROMPT
+        ? (practiceMode ? PRACTICE_PROMPTS[practiceMode] : AI_STUDY_PROMPT)
         : `너는 ${robotName || "AI"} 야. 친근하고 자연스럽게 대화해줘. 너무 길게 말하지 말고 간결하게. 반드시 한국어로만 답해.`);
 
     const emotionPrompt = aei === true && mode === undefined ? AI_EMOTION_PROMPT : "";
@@ -118,9 +120,9 @@ hex 색상은 반드시 실제 존재하는 색상 코드로 써. 분위기에 �
       }),
     });
 
-    let response = await requestModel(searchEnabled ? "openai/gpt-oss-120b" : process.env.GROQ_CHAT_MODEL || "qwen/qwen3.8-27b");
-    // One alternate model attempt, only for provider throttling. Both support search.
-    if (searchEnabled && response.status === 429) {
+    let response = await requestModel(searchEnabled || practiceMode ? "openai/gpt-oss-120b" : process.env.GROQ_CHAT_MODEL || "qwen/qwen3.8-27b");
+    // One alternate model attempt for provider throttling.
+    if ((searchEnabled || practiceMode) && response.status === 429) {
       const original = response;
       const alternate = await requestModel("openai/gpt-oss-20b");
       if (alternate.status === 429) {

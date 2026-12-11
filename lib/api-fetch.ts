@@ -12,7 +12,7 @@ export async function apiFetch(url: string, options: RequestInit = {}) {
     try {
       const body = JSON.parse(options.body);
       const latest = Array.isArray(body.messages) ? [...body.messages].reverse().find(m => m?.role === "user") : null;
-      if (body.mode !== "profile" && latest && !latest.media && typeof latest.content === "string") {
+      if (body.mode !== "profile" && !(body.mode === "study" && body.practice) && latest && !latest.media && typeof latest.content === "string") {
         if (requestsLocationOff(latest.content)) {
           aiLiveLocation.disable();
           options = { ...options, body: JSON.stringify({ ...body, currentLocation: {status:"disabled"} }) };
