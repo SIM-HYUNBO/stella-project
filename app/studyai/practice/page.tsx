@@ -11,6 +11,7 @@ import { apiFetch } from "@/lib/api-fetch";
 import { readAIStream } from "@/lib/ai-stream";
 import type { AIMedia } from "@/lib/ai-media";
 import { parsePracticeGrades, parseWorksheet, splitPracticeTable, type PracticeGrade, type PracticeTable, type PracticeWorksheet } from "@/lib/study-practice";
+import "@fontsource/noto-serif-kr/600.css";
 import styles from "./practice.module.css";
 
 type Answer = { mode: "text" | "handwriting"; work: string; final: string; ink: boolean };
