@@ -48,4 +48,3 @@
 .stage[data-grabbed="true"] { cursor: grabbing; }
 .stage:focus-visible, .back:focus-visible, .reset:focus-visible { outline: 2px solid #a3ffe8; outline-offset: 3px; }
 .sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-.mesh { inset: -14%; width: 128%; height: 128%; }

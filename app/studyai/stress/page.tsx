@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { createElasticDuckRenderer, elasticPull } from "@/lib/elastic-duck";
+import { createElasticDuckRenderer, elasticPull, ELASTIC_CANVAS_SCALE } from "@/lib/elastic-duck";
 import styles from "./stress.module.css";
 
 const spriteUrl = "/characters/elastic-wagie.png";
@@ -40,9 +40,15 @@ export default function StressPage() {
       const dt = Math.min((now - previous) / 1000, 1 / 30);
       previous = now;
       const { target, position, velocity } = physics.current;
-      for (const axis of ["x", "y"] as const) {
-        velocity[axis] += ((target[axis] - position[axis]) * 205 - velocity[axis] * 13) * dt;
-        position[axis] += velocity[axis] * dt;
+      const holding = Boolean(grab.current);
+      const stiffness = holding ? 380 : 280;
+      const damping = holding ? 24 : 7.5;
+      const step = dt / 2;
+      for (let i = 0; i < 2; i++) {
+        for (const axis of ["x", "y"] as const) {
+          velocity[axis] += ((target[axis] - position[axis]) * stiffness - velocity[axis] * damping) * step;
+          position[axis] += velocity[axis] * step;
+        }
       }
       if (Math.hypot(target.x - position.x, target.y - position.y, velocity.x, velocity.y) < 0.002) {
         Object.assign(position, target);
@@ -83,7 +89,7 @@ export default function StressPage() {
     if (!stage || !canvas) return;
     const sprite = new window.Image();
     const resize = () => {
-      const size = Math.max(1, Math.round(stage.clientWidth * 1.28 * Math.min(window.devicePixelRatio || 1, 2)));
+      const size = Math.max(1, Math.round(stage.clientWidth * ELASTIC_CANVAS_SCALE * Math.min(window.devicePixelRatio || 1, 2)));
       if (canvas.width !== size || canvas.height !== size) { canvas.width = size; canvas.height = size; }
       draw();
     };
@@ -128,7 +134,7 @@ export default function StressPage() {
   function move(event: PointerEvent<HTMLButtonElement>) {
     if (grab.current?.id !== event.pointerId) return;
     const point = location(event);
-    aim(elasticPull((point.x - grab.current.anchor.x) * 1.4, (point.y - grab.current.anchor.y) * 1.4));
+    aim(elasticPull((point.x - grab.current.anchor.x) * 1.7, (point.y - grab.current.anchor.y) * 1.7));
   }
 
   function end(event: PointerEvent<HTMLButtonElement>) {
@@ -165,7 +171,8 @@ export default function StressPage() {
           onLostPointerCapture={end} onKeyDown={keyboard}>
           <span id="elastic-keyboard" className="sr-only">방향키로 당기거나 스페이스 키로 튕겨요.</span>
           <img ref={fallbackRef} src={spriteUrl} alt="" className={styles.sprite} draggable={false} hidden={ready} />
-          <canvas ref={canvasRef} aria-hidden="true" className={`${styles.sprite} ${styles.mesh}`} hidden={!ready} />
+          <canvas ref={canvasRef} aria-hidden="true" className={styles.sprite} hidden={!ready}
+            style={{ inset: `${(1 - ELASTIC_CANVAS_SCALE) * 50}%`, width: `${ELASTIC_CANVAS_SCALE * 100}%`, height: `${ELASTIC_CANVAS_SCALE * 100}%` }} />
         </button>
       </section>
     </main>

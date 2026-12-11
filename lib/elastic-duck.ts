@@ -1,3 +1,5 @@
+export const ELASTIC_CANVAS_SCALE = 1.68;
+
 const vertexSource = `
 attribute vec2 aPosition;
 uniform vec2 uAnchor;
@@ -5,9 +7,9 @@ uniform vec2 uOffset;
 varying vec2 vUv;
 void main() {
   vec2 distance = aPosition - uAnchor;
-  float weight = exp(-dot(distance, distance) / 0.12);
+  float weight = exp(-dot(distance, distance) / 0.27);
   vec2 point = aPosition + uOffset * weight;
-  gl_Position = vec4((point * 2.0 - 1.0) * vec2(0.78125, -0.78125), 0.0, 1.0);
+  gl_Position = vec4((point * 2.0 - 1.0) * vec2(1.0, -1.0) / ${ELASTIC_CANVAS_SCALE}, 0.0, 1.0);
   vUv = aPosition;
 }
 `;
@@ -101,6 +103,6 @@ export function createElasticDuckRenderer(canvas: HTMLCanvasElement, sprite: HTM
 
 export function elasticPull(dx: number, dy: number) {
   const distance = Math.hypot(dx, dy);
-  const scale = distance > 0.31 ? 0.31 / distance : 1;
+  const scale = distance > 0.49 ? 0.49 / distance : 1;
   return { x: dx * scale, y: dy * scale };
 }
