@@ -216,15 +216,16 @@ export default function ProfilePage() {
         <div className={styles.heroActions}><button type="button" className={styles.customize} onClick={() => profileRef.current?.click()}><Camera size={17} />프로필 사진 바꾸기</button></div>
       </section>
       <Link href="/points" className="jelly-panel flex items-center justify-between rounded-2xl bg-white p-5 text-slate-700"><span><b className="text-sm">P 지갑 · 꾸미기 상점</b><small className="block mt-1 text-xs text-slate-400">내 포인트로 나답게 꾸며 봐</small></span><ChevronRight size={18} /></Link>
-      {studyUid === user.uid && (
-        <Link href="/studyai" className="jelly-panel flex items-center gap-3 rounded-2xl bg-white p-5 text-slate-700">
-          <BookOpen size={19} className="text-sky-700" aria-hidden="true" />
-          <span className="flex-1 text-sm font-bold">학습하기</span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-      )}
       <ProfileActivityChart uid={user.uid} />
-      <section className={styles.menuCard} aria-label="프로필 메뉴"><button type="button" onClick={() => setShowQR(true)}><span className={styles.menuIcon}><QrCode size={20} strokeWidth={1.6} /></span><span><b>내 친구 초대장</b><small>QR코드로 더 가깝게</small></span><ChevronRight size={17} /></button><button type="button" onClick={() => setShowNotifications(value => !value)} aria-expanded={showNotifications}><span className={styles.menuIcon}><Bell size={19} strokeWidth={1.6} /></span><span><b>최근 알림</b><small>최근 한 달의 소식</small></span><ChevronRight size={17} /></button>
+      <section className={styles.menuCard} aria-label="프로필 메뉴"><button type="button" onClick={() => setShowQR(true)}><span className={styles.menuIcon}><QrCode size={20} strokeWidth={1.6} /></span><span><b>내 친구 초대장</b><small>QR코드로 더 가깝게</small></span><ChevronRight size={17} /></button>
+        {studyUid === user.uid && (
+          <button type="button" onClick={() => router.push("/studyai")}>
+            <span className={styles.menuIcon}><BookOpen size={19} strokeWidth={1.6} aria-hidden="true" /></span>
+            <span><b>학습하기</b></span>
+            <ChevronRight size={17} aria-hidden="true" />
+          </button>
+        )}
+        <button type="button" onClick={() => setShowNotifications(value => !value)} aria-expanded={showNotifications}><span className={styles.menuIcon}><Bell size={19} strokeWidth={1.6} /></span><span><b>최근 알림</b><small>최근 한 달의 소식</small></span><ChevronRight size={17} /></button>
         {showNotifications && <div className={styles.notifications}>{notifications.length ? notifications.map(n => <button type="button" key={n.id} onClick={() => { if (typeof n.url === "string" && n.url.startsWith("/") && !n.url.startsWith("//")) router.push(n.url); }}><strong>{n.from || "WAGIE"}</strong><p>{n.message}</p></button>) : <p>최근 한 달 알림이 없어.</p>}</div>}
         <button type="button" onClick={handleLogout}><span className={styles.menuIcon}><LogOut size={19} strokeWidth={1.6} /></span><span><b>로그아웃</b><small>다음에 또 만나</small></span><ChevronRight size={17} /></button></section>
       <div className={styles.pageFoot}><span className="flex items-center gap-2">나답게, WAGIE.<Link href="/locked" aria-label="비밀 공간 열기" title="비밀 공간" className={styles.secretLink}><LockKeyhole size={15} strokeWidth={1.6} aria-hidden="true" /></Link></span><button type="button" onClick={() => setConfirmDelete(true)}>계정 탈퇴</button></div>
