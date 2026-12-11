@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, BookOpen, Check, CircleAlert, Keyboard, LoaderCircle, Pencil, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
@@ -177,8 +178,13 @@ export default function StudyPracticePage() {
           <BookOpen size={21} aria-hidden="true" className={styles.brand} />
         </header>
         <section className={styles.hero}>
-          <div><h1>풀어보기</h1><p>{worksheet ? worksheet.topic : "최근 대화로 만드는 연습 문제"}</p></div>
-          {worksheet && <div className={styles.progress} aria-label={`정답 입력 ${filled}/3`}><span>{filled}<small> / 3</small></span><progress max={3} value={filled} /></div>}
+          <div className={styles.heroCopy}>
+            <h1>풀어보기</h1>
+            <p>{worksheet ? worksheet.topic : "최근 대화로 만드는 연습 문제"}</p>
+            {worksheet && <div className={styles.progress} aria-label={`정답 입력 ${filled}/3`}><span>{filled}<small> / 3</small></span><progress max={3} value={filled} /></div>}
+          </div>
+          <Image src="/characters/studying-wagie.png" alt="책을 펼치고 연필로 공부하는 와기" width={1254} height={1254}
+            sizes="(max-width: 640px) 32vw, (max-width: 840px) 27vw, 250px" className={styles.heroMascot} priority />
         </section>
 
         {uid === null ? (
