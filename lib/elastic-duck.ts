@@ -6,6 +6,8 @@ uniform vec2 uAnchor;
 uniform vec2 uOffset;
 uniform vec2 uDirection;
 uniform vec2 uRipple;
+uniform vec2 uHeldWave;
+uniform vec2 uBody;
 varying vec2 vUv;
 void main() {
   vec2 fromGrab = aPosition - uAnchor;
@@ -19,7 +21,11 @@ void main() {
   float packet = exp(-front * front / 0.012);
   float wave = sin(front * 51.0) * packet * (1.0 - smoothstep(0.16, 0.49, radius));
   vec2 outward = fromGrab / max(radius, 0.001);
-  vec2 point = aPosition + uOffset * weight + outward * wave * uRipple.y;
+  float heldEnvelope = smoothstep(0.015, 0.07, radius) * (1.0 - smoothstep(0.15, 0.43, radius));
+  float heldWave = sin(radius * 47.0 - uHeldWave.x) * heldEnvelope * uHeldWave.y;
+  vec2 centered = aPosition - vec2(0.5);
+  vec2 bodySway = (uBody + vec2(-centered.y, centered.x) * uBody.x * 0.54) * (1.0 - weight * 0.72);
+  vec2 point = aPosition + uOffset * weight + bodySway + outward * (wave * uRipple.y + heldWave);
   gl_Position = vec4((point * 2.0 - 1.0) * vec2(1.0, -1.0) / ${ELASTIC_CANVAS_SCALE}, 0.0, 1.0);
   vUv = aPosition;
 }
@@ -85,6 +91,8 @@ export function createElasticDuckRenderer(canvas: HTMLCanvasElement, sprite: HTM
   const offset = gl.getUniformLocation(program, "uOffset");
   const direction = gl.getUniformLocation(program, "uDirection");
   const ripple = gl.getUniformLocation(program, "uRipple");
+  const heldWave = gl.getUniformLocation(program, "uHeldWave");
+  const body = gl.getUniformLocation(program, "uBody");
   gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(position);
@@ -103,18 +111,26 @@ export function createElasticDuckRenderer(canvas: HTMLCanvasElement, sprite: HTM
   gl.clearColor(0, 0, 0, 0);
 
   return {
-    draw(x: number, y: number, dx: number, dy: number, angle: number, waveAge: number, waveStrength: number) {
+    draw(frame: ElasticDuckFrame) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform2f(anchor, x, y);
-      gl.uniform2f(offset, dx, dy);
-      gl.uniform2f(direction, Math.cos(angle), Math.sin(angle));
-      gl.uniform2f(ripple, waveAge, waveStrength);
+      gl.uniform2f(anchor, frame.anchor.x, frame.anchor.y);
+      gl.uniform2f(offset, frame.pull.x, frame.pull.y);
+      gl.uniform2f(direction, Math.cos(frame.angle), Math.sin(frame.angle));
+      gl.uniform2f(ripple, frame.releaseAge, frame.releaseStrength);
+      gl.uniform2f(heldWave, frame.heldPhase, frame.heldStrength);
+      gl.uniform2f(body, frame.body.x, frame.body.y);
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
     },
     dispose,
   };
 }
+
+type Point = { x: number; y: number };
+type ElasticDuckFrame = {
+  anchor: Point; pull: Point; body: Point; angle: number;
+  releaseAge: number; releaseStrength: number; heldPhase: number; heldStrength: number;
+};
 
 export function elasticPull(dx: number, dy: number) {
   const distance = Math.hypot(dx, dy);
