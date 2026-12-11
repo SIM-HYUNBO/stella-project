@@ -13,24 +13,22 @@ type Point = { x: number; y: number };
 export default function StressPage() {
   const stageRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const fallbackRef = useRef<HTMLImageElement>(null);
   const renderer = useRef<ReturnType<typeof createElasticDuckRenderer>>(undefined);
   const frame = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const grab = useRef<{ id: number; anchor: Point } | null>(null);
-  const physics = useRef({ position: { ...origin }, velocity: { ...origin }, target: { ...origin }, anchor: { x: 0.5, y: 0.55 } });
+  const physics = useRef({
+    position: { ...origin }, velocity: { ...origin }, target: { ...origin },
+    anchor: { x: 0.5, y: 0.55 }, angle: 0, waveAt: 0, waveStrength: 0,
+  });
   const [ready, setReady] = useState(false);
   const [grabbed, setGrabbed] = useState(false);
 
-  function draw() {
-    const { anchor, position } = physics.current;
-    renderer.current?.draw(anchor.x, anchor.y, position.x, position.y);
-    if (!renderer.current && fallbackRef.current) {
-      const distance = Math.hypot(position.x, position.y);
-      const angle = distance ? Math.atan2(position.y, position.x) : 0;
-      fallbackRef.current.style.transformOrigin = `${anchor.x * 100}% ${anchor.y * 100}%`;
-      fallbackRef.current.style.transform = `translate(${position.x * 45}%, ${position.y * 45}%) rotate(${angle}rad) scale(${1 + distance * 1.3}, ${1 - distance * 0.45}) rotate(${-angle}rad)`;
-    }
+  function draw(now = performance.now()) {
+    const { anchor, position, angle, waveAt, waveStrength } = physics.current;
+    const age = waveAt ? Math.max(0, (now - waveAt) / 1000) : 0;
+    renderer.current?.draw(anchor.x, anchor.y, position.x, position.y, angle,
+      age, age < 1.1 ? waveStrength * Math.exp(-age * 3.8) : 0);
   }
 
   function animate() {
@@ -39,10 +37,10 @@ export default function StressPage() {
     const tick = (now: number) => {
       const dt = Math.min((now - previous) / 1000, 1 / 30);
       previous = now;
-      const { target, position, velocity } = physics.current;
+      const { target, position, velocity, waveAt, waveStrength } = physics.current;
       const holding = Boolean(grab.current);
       const stiffness = holding ? 380 : 280;
-      const damping = holding ? 24 : 7.5;
+      const damping = holding ? 24 : 10.5;
       const step = dt / 2;
       for (let i = 0; i < 2; i++) {
         for (const axis of ["x", "y"] as const) {
@@ -50,14 +48,15 @@ export default function StressPage() {
           position[axis] += velocity[axis] * step;
         }
       }
-      if (Math.hypot(target.x - position.x, target.y - position.y, velocity.x, velocity.y) < 0.002) {
+      const visibleWave = waveStrength > 0 && now - waveAt < 1100;
+      if (!visibleWave && Math.hypot(target.x - position.x, target.y - position.y, velocity.x, velocity.y) < 0.002) {
         Object.assign(position, target);
         Object.assign(velocity, origin);
-        draw();
+        draw(now);
         frame.current = 0;
         return;
       }
-      draw();
+      draw(now);
       frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
@@ -67,20 +66,40 @@ export default function StressPage() {
     clearTimeout(timer.current);
     grab.current = null;
     setGrabbed(false);
-    physics.current.target = { ...origin };
+    const state = physics.current;
+    state.waveAt = performance.now();
+    state.waveStrength = Math.min(0.061, 0.16 * Math.hypot(state.position.x, state.position.y));
+    state.target = { ...origin };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      physics.current.position = { ...origin };
-      physics.current.velocity = { ...origin };
+      state.position = { ...origin };
+      state.velocity = { ...origin };
+      state.waveStrength = 0;
       draw();
     } else animate();
   }
 
   function aim(point: Point) {
-    physics.current.target = point;
+    const state = physics.current;
+    state.target = point;
+    if (Math.hypot(point.x, point.y) > 0.035) state.angle = Math.atan2(point.y, point.x);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       physics.current.position = { ...point };
       draw();
     } else animate();
+  }
+
+  function reset() {
+    clearTimeout(timer.current);
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    grab.current = null;
+    setGrabbed(false);
+    const state = physics.current;
+    state.target = { ...origin };
+    state.position = { ...origin };
+    state.velocity = { ...origin };
+    state.waveStrength = 0;
+    draw();
   }
 
   useEffect(() => {
@@ -127,6 +146,7 @@ export default function StressPage() {
     clearTimeout(timer.current);
     grab.current = { id: event.pointerId, anchor };
     physics.current.anchor = anchor;
+    physics.current.waveStrength = 0;
     event.currentTarget.setPointerCapture(event.pointerId);
     setGrabbed(true);
   }
@@ -160,7 +180,7 @@ export default function StressPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link href="/studyai/practice" className={styles.back}><ArrowLeft size={19} aria-hidden="true" /> 뒤로가기</Link>
-        <button type="button" onClick={release} className={styles.reset}><RotateCcw size={17} aria-hidden="true" /> 처음 모양</button>
+        <button type="button" onClick={reset} className={styles.reset}><RotateCcw size={17} aria-hidden="true" /> 처음 모양</button>
       </header>
       <section className={styles.content}>
         <h1>엘라스틱 오리</h1>
@@ -170,7 +190,7 @@ export default function StressPage() {
           onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
           onLostPointerCapture={end} onKeyDown={keyboard}>
           <span id="elastic-keyboard" className="sr-only">방향키로 당기거나 스페이스 키로 튕겨요.</span>
-          <img ref={fallbackRef} src={spriteUrl} alt="" className={styles.sprite} draggable={false} hidden={ready} />
+          <img src={spriteUrl} alt="" className={styles.sprite} draggable={false} hidden={ready} />
           <canvas ref={canvasRef} aria-hidden="true" className={styles.sprite} hidden={!ready}
             style={{ inset: `${(1 - ELASTIC_CANVAS_SCALE) * 50}%`, width: `${ELASTIC_CANVAS_SCALE * 100}%`, height: `${ELASTIC_CANVAS_SCALE * 100}%` }} />
         </button>

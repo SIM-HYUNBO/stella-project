@@ -4,11 +4,22 @@ const vertexSource = `
 attribute vec2 aPosition;
 uniform vec2 uAnchor;
 uniform vec2 uOffset;
+uniform vec2 uDirection;
+uniform vec2 uRipple;
 varying vec2 vUv;
 void main() {
-  vec2 distance = aPosition - uAnchor;
-  float weight = exp(-dot(distance, distance) / 0.27);
-  vec2 point = aPosition + uOffset * weight;
+  vec2 fromGrab = aPosition - uAnchor;
+  vec2 crossAxis = vec2(-uDirection.y, uDirection.x);
+  float along = dot(fromGrab, uDirection);
+  float across = dot(fromGrab, crossAxis);
+  float distanceInPull = length(vec2(along / (along < 0.0 ? 0.43 : 0.72), across / 0.24));
+  float weight = 1.0 - smoothstep(0.0, 1.0, distanceInPull);
+  float radius = length(fromGrab);
+  float front = radius - uRipple.x * 0.68;
+  float packet = exp(-front * front / 0.012);
+  float wave = sin(front * 51.0) * packet * (1.0 - smoothstep(0.16, 0.49, radius));
+  vec2 outward = fromGrab / max(radius, 0.001);
+  vec2 point = aPosition + uOffset * weight + outward * wave * uRipple.y;
   gl_Position = vec4((point * 2.0 - 1.0) * vec2(1.0, -1.0) / ${ELASTIC_CANVAS_SCALE}, 0.0, 1.0);
   vUv = aPosition;
 }
@@ -57,7 +68,7 @@ export function createElasticDuckRenderer(canvas: HTMLCanvasElement, sprite: HTM
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { dispose(); return; }
   gl.useProgram(program);
 
-  const steps = 32;
+  const steps = 56;
   const points: number[] = [];
   const indices: number[] = [];
   for (let y = 0; y <= steps; y++) {
@@ -72,6 +83,8 @@ export function createElasticDuckRenderer(canvas: HTMLCanvasElement, sprite: HTM
   const position = gl.getAttribLocation(program, "aPosition");
   const anchor = gl.getUniformLocation(program, "uAnchor");
   const offset = gl.getUniformLocation(program, "uOffset");
+  const direction = gl.getUniformLocation(program, "uDirection");
+  const ripple = gl.getUniformLocation(program, "uRipple");
   gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(position);
@@ -90,11 +103,13 @@ export function createElasticDuckRenderer(canvas: HTMLCanvasElement, sprite: HTM
   gl.clearColor(0, 0, 0, 0);
 
   return {
-    draw(x: number, y: number, dx: number, dy: number) {
+    draw(x: number, y: number, dx: number, dy: number, angle: number, waveAge: number, waveStrength: number) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(anchor, x, y);
       gl.uniform2f(offset, dx, dy);
+      gl.uniform2f(direction, Math.cos(angle), Math.sin(angle));
+      gl.uniform2f(ripple, waveAge, waveStrength);
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
     },
     dispose,
