@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, BookOpen, Check, CircleAlert, Keyboard, LoaderCircle, Pencil, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, Check, CircleAlert, Keyboard, LoaderCircle, Pencil, RotateCcw, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
 import { auth, db } from "@/app/firebase";
@@ -18,6 +18,13 @@ import styles from "./practice.module.css";
 type Answer = { mode: "text" | "handwriting"; work: string; final: string; ink: boolean };
 const blankAnswer = (): Answer => ({ mode: "text", work: "", final: "", ink: false });
 const freshAnswers = () => Array.from({ length: 3 }, blankAnswer);
+let pausedWorksheet: {
+  uid: string;
+  worksheet: PracticeWorksheet;
+  answers: Answer[];
+  grades: Record<number, PracticeGrade>;
+  handwriting: (ImageData | null)[];
+} | null = null;
 
 async function askPractice(practice: "generate" | "grade", content: string, signal: AbortSignal, media?: AIMedia) {
   const response = await apiFetch("/api/ai", {
@@ -69,6 +76,7 @@ export default function StudyPracticePage() {
   const [error, setError] = useState("");
   const [touch, setTouch] = useState(false);
   const pads = useRef<(HTMLCanvasElement | null)[]>([]);
+  const restoredPads = useRef<(ImageData | null)[]>([]);
   const gradingRequest = useRef<AbortController | null>(null);
   const feedbackSection = useRef<HTMLDivElement>(null);
 
@@ -83,14 +91,26 @@ export default function StudyPracticePage() {
 
   useEffect(() => {
     if (!uid) return;
+    const saved = pausedWorksheet?.uid === uid && attempt === 0 ? pausedWorksheet : null;
+    pausedWorksheet = null;
+    if (saved) {
+      restoredPads.current = saved.handwriting;
+      setWorksheet(saved.worksheet);
+      setAnswers(saved.answers);
+      setGrades(saved.grades);
+      setLoading(false);
+    }
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
-    setWorksheet(null);
-    setAnswers(freshAnswers());
-    setGrades({});
-    setGrading(false);
-    void (async () => {
+    if (!saved) {
+      setLoading(true);
+      setError("");
+      setWorksheet(null);
+      setAnswers(freshAnswers());
+      setGrades({});
+      setGrading(false);
+      void loadWorksheet();
+    }
+    async function loadWorksheet() {
       try {
         const snapshot = await getDocs(query(collection(db, "studyChats", uid, "messages"), orderBy("createdAt", "desc"), limit(8)));
         if (controller.signal.aborted || auth.currentUser?.uid !== uid) return;
@@ -108,7 +128,7 @@ export default function StudyPracticePage() {
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
-    })();
+    }
     return () => {
       controller.abort();
       gradingRequest.current?.abort();
@@ -123,6 +143,15 @@ export default function StudyPracticePage() {
   const ready = filled === 3 && remaining.length > 0 && !grading;
   const updateAnswer = (index: number, changes: Partial<Answer>) => {
     setAnswers(current => current.map((answer, i) => i === index ? { ...answer, ...changes } : answer));
+  };
+  const pauseWorksheet = () => {
+    if (!uid || !worksheet) return;
+    const handwriting = answers.map((answer, index) => {
+      if (!answer.ink) return null;
+      const canvas = pads.current[index];
+      return canvas?.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height) ?? null;
+    });
+    pausedWorksheet = { uid, worksheet, answers, grades, handwriting };
   };
   const resetProblem = (number: number) => {
     setGrades(current => {
@@ -181,7 +210,10 @@ export default function StudyPracticePage() {
           <div className={styles.heroCopy}>
             <h1>풀어보기</h1>
             <p>{worksheet ? worksheet.topic : "최근 대화로 만드는 연습 문제"}</p>
-            {worksheet && <div className={styles.progress} aria-label={`정답 입력 ${filled}/3`}><span>{filled}<small> / 3</small></span><progress max={3} value={filled} /></div>}
+            <div className={styles.heroActions}>
+              <Link href="/studyai/stress" className={styles.stressLink} onClick={pauseWorksheet}><Sparkles size={15} aria-hidden="true" /> 스트레스 풀기</Link>
+              {worksheet && <div className={styles.progress} aria-label={`정답 입력 ${filled}/3`}><span>{filled}<small> / 3</small></span><progress max={3} value={filled} /></div>}
+            </div>
           </div>
           <Image src="/characters/studying-wagie.png" alt="책을 펼치고 연필로 공부하는 와기" width={1254} height={1254}
             sizes="(max-width: 640px) 32vw, (max-width: 840px) 27vw, 250px" className={styles.heroMascot} priority />
@@ -242,7 +274,14 @@ export default function StudyPracticePage() {
                         </div>
                         <HandwritingPad
                           number={number} disabled={grading || Boolean(feedback)}
-                          saveCanvas={canvas => { pads.current[index] = canvas; }}
+                          saveCanvas={canvas => {
+                            pads.current[index] = canvas;
+                            const restored = restoredPads.current[index];
+                            if (canvas && restored) {
+                              canvas.getContext("2d")?.putImageData(restored, 0, 0);
+                              restoredPads.current[index] = null;
+                            }
+                          }}
                           onInk={() => { if (!answer.ink) updateAnswer(index, { ink: true }); }}
                         />
                       </div>}

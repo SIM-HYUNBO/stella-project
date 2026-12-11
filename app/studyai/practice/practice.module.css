@@ -43,13 +43,16 @@
 .hero p { margin: 12px 0 0; max-width: 48ch; color: #c9e8dd; font-size: clamp(13px, 2vw, 16px); line-height: 1.5; overflow-wrap: anywhere; }
 .heroCopy { min-width: 0; }
 .heroMascot { display: block; width: 100%; height: auto; filter: drop-shadow(0 9px 16px #0c212d80); }
+.heroActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.stressLink { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; border: 1px solid #a7f3d080; border-radius: 12px; padding: 7px 10px; background: #b5f5d9; color: #173f37; font-size: 13px; font-weight: 750; white-space: nowrap; }
+.stressLink:hover { background: #d0ffe9; }
+.stressLink:focus-visible { outline: 2px solid #c9ffe9; outline-offset: 3px; }
 .progress {
   display: flex;
   align-items: center;
   gap: 10px;
   width: fit-content;
   max-width: 100%;
-  margin-top: 15px;
   border: 1px solid #aeffe043;
   border-radius: 15px;
   background: #0b262f85;
