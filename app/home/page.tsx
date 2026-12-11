@@ -1,5 +1,5 @@
 "use client";
-import { CircleAlert as UiCircleAlert, CircleCheck as UiCircleCheck, ClipboardList as UiClipboardList, Construction as UiConstruction, Hand as UiHand, HandHeart as UiHandHeart, Headphones as UiHeadphones, Lightbulb as UiLightbulb, Megaphone as UiMegaphone, NotebookPen as UiNotebookPen, Sparkles as UiSparkles, TrendingUp as UiTrendingUp, UsersRound as UiUsersRound } from "lucide-react";
+import { CircleAlert as UiCircleAlert, CircleCheck as UiCircleCheck, ClipboardList as UiClipboardList, Construction as UiConstruction, HandHeart as UiHandHeart, Headphones as UiHeadphones, Lightbulb as UiLightbulb, Megaphone as UiMegaphone, NotebookPen as UiNotebookPen, Sparkles as UiSparkles, TrendingUp as UiTrendingUp, UsersRound as UiUsersRound } from "lucide-react";
 import InterfaceText from "@/components/InterfaceText";
 
 import { useActiveChatUsers } from "@/components/ActiveChatUsers";
@@ -535,7 +535,7 @@ export default function HomePage() {
                   <p className="text-sky-700 text-sm font-semibold mb-1"><InterfaceText text={getGreeting()} /></p>
                   <h1 className="text-4xl font-black leading-tight">
                     <span className="text-[#365879]">안녕,</span><br />
-                    <span className="text-[#243B53]"><CosmeticName nickname={nickname || ""} /></span> <UiHand aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
+                    <span className="text-[#243B53]"><CosmeticName nickname={nickname || ""} /></span>
                   </h1>
                   {title && TITLE_MAP[title] && (
                     <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 backdrop-blur-sm">
