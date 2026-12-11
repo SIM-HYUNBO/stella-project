@@ -10,7 +10,7 @@ import StudyMathText from "@/components/StudyMathText";
 import { apiFetch } from "@/lib/api-fetch";
 import { readAIStream } from "@/lib/ai-stream";
 import type { AIMedia } from "@/lib/ai-media";
-import { parsePracticeGrades, parseWorksheet, type PracticeGrade, type PracticeWorksheet } from "@/lib/study-practice";
+import { parsePracticeGrades, parseWorksheet, splitPracticeTable, type PracticeGrade, type PracticeTable, type PracticeWorksheet } from "@/lib/study-practice";
 import styles from "./practice.module.css";
 
 type Answer = { mode: "text" | "handwriting"; work: string; final: string; ink: boolean };
@@ -144,14 +144,14 @@ export default function StudyPracticePage() {
       const submissions = remaining.map(number => {
         const index = number - 1;
         const answer = answers[index];
-        const question = worksheet.questions[index].question;
+        const problem = worksheet.questions[index];
         if (handwritten(answer)) {
           const canvas = pads.current[index];
           if (!canvas) throw new Error(`${number}번 손글씨를 불러오지 못했어.`);
           handwriting.push({ number, canvas });
-          return { number, question, input: "첨부된 손글씨" };
+          return { number, ...problem, input: "첨부된 손글씨" };
         }
-        return { number, question, work: answer.work.trim(), final: answer.final.trim() };
+        return { number, ...problem, work: answer.work.trim(), final: answer.final.trim() };
       });
       const raw = await askPractice("grade", JSON.stringify(submissions), controller.signal, handwritingSheet(handwriting));
       if (controller.signal.aborted) return;
@@ -195,16 +195,18 @@ export default function StudyPracticePage() {
               {Object.keys(grades).length > 0 && `정답 ${Object.values(grades).filter(item => item.result === "correct").length}개 / 전체 3문제`}
             </div>
             <div className={styles.worksheet}>
-              {worksheet.questions.map(({ question }, index) => {
+              {worksheet.questions.map(({ question, table }, index) => {
                 const number = index + 1;
                 const answer = answers[index];
                 const feedback = grades[number];
+                const explanation = feedback ? splitPracticeTable(feedback.feedback) : null;
                 const penMode = handwritten(answer);
                 return (
                   <article className={styles.card} key={number} aria-labelledby={`question-${number}`}>
                     <div className={styles.question}>
                       <span className={styles.number} id={`question-${number}`}>문제 {number}</span>
                       <div className={styles.questionText}><StudyMathText text={question} /></div>
+                      {table && <WorksheetTable table={table} caption={`${number}번 문제 자료`} />}
                     </div>
                     <div className={styles.answer}>
                       {touch && (
@@ -242,7 +244,8 @@ export default function StudyPracticePage() {
                       <div className={styles.feedback} data-result={feedback.result}>
                         <h2>{feedback.result === "correct" ? <Check size={17} aria-hidden="true" /> : <CircleAlert size={17} aria-hidden="true" />}
                           {feedback.result === "correct" ? "정답" : feedback.result === "incorrect" ? "오답" : "답을 확인하기 어려워"}</h2>
-                        <div className={styles.feedbackText}><StudyMathText text={feedback.feedback} /></div>
+                        <div className={styles.feedbackText}><StudyMathText text={explanation.text} /></div>
+                        {explanation.table && <WorksheetTable table={explanation.table} caption={`${number}번 풀이 표`} />}
                         {feedback.result !== "correct" && <button type="button" disabled={grading} onClick={() => resetProblem(number)}><RotateCcw size={14} aria-hidden="true" /> 다시 풀기</button>}
                       </div>
                     )}
@@ -262,6 +265,20 @@ export default function StudyPracticePage() {
       </div>
     </main>
   );
+}
+
+function WorksheetTable({ table, caption }: { table: PracticeTable; caption: string }) {
+  return <div className={styles.tableFrame}>
+    <table className={styles.dataTable}>
+      <caption className="sr-only">{caption}</caption>
+      <thead><tr>{table.headers.map((cell, index) => (
+        <th scope="col" key={index}><StudyMathText text={cell} /></th>
+      ))}</tr></thead>
+      <tbody>{table.rows.map((row, index) => (
+        <tr key={index}>{row.map((cell, column) => <td key={column}><StudyMathText text={cell} /></td>)}</tr>
+      ))}</tbody>
+    </table>
+  </div>;
 }
 
 function HandwritingPad({ number, disabled, saveCanvas, onInk }: {

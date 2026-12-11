@@ -46,6 +46,13 @@
 .number { display: inline-flex; background: #eeecff; color: #4b3eac; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 750; }
 .questionText, .feedbackText { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75; }
 .questionText { font-size: clamp(15px, 2.2vw, 19px); font-weight: 620; }
+.tableFrame { margin-top: 16px; overflow-x: auto; border: 1px solid #dfe2f2; border-radius: 12px; }
+.dataTable { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; text-align: left; }
+.dataTable th, .dataTable td { min-width: 3.5rem; padding: 9px 12px; border-bottom: 1px solid #e7e9f5; border-right: 1px solid #e7e9f5; vertical-align: top; }
+.dataTable th { background: #f3f2ff; color: #3e357f; font-weight: 750; }
+.dataTable th:last-child, .dataTable td:last-child { border-right: 0; }
+.dataTable tbody tr:last-child td { border-bottom: 0; }
+.dataTable tbody tr:nth-child(even) { background: #fafaff; }
 .answer { min-width: 0; padding: clamp(16px, 3vw, 26px); }
 .answer label, .penHeader { display: block; margin-bottom: 6px; color: #394568; font-size: 12px; font-weight: 700; }
 .answer textarea, .pad {
