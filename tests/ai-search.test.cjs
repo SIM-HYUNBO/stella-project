@@ -1,12 +1,10 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');const vm=require('node:vm');const ts=require('typescript');
 const retryModule={exports:{}};vm.runInNewContext(ts.transpileModule(fs.readFileSync("lib/ai-retry-delay.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,retryModule);
-const { canAccessStudyAI } = require("../lib/study-access.ts");
 const { AI_STUDY_PROMPT } = require("../lib/ai-study-prompt.ts");
-let birthdate = new Date(Date.UTC(new Date().getUTCFullYear() - 20, 0, 1)).toISOString().slice(0, 10);
 let membershipCalls = 0;
 let payload;
-const context={exports:{},require:name=>name==='@/lib/study-access'?{canAccessStudyAI}:name==='@/lib/ai-study-prompt'?{AI_STUDY_PROMPT}:name==='@/lib/membership-server'?{requireAIMembership:async()=>{membershipCalls++;}}:name==='@/lib/ai-retry-delay'?retryModule.exports:name==='@/lib/api-user'?{apiUser:async()=>({db:{collection:()=>({doc:()=>({get:async()=>({data:()=>({birthdate})})})})},uid:'test'}),apiRateLimit:async()=>{},ApiError:class extends Error{constructor(status,message){super(message);this.status=status;}}}:({NextResponse:{json:(body,options)=>Response.json(body,options)}}),Response,Date,process:{env:{GROQ_API_KEY:'test'}},fetch:async(_,options)=>{payload=JSON.parse(options.body);return new Response('data: [DONE]\n',{status:200});}};
+const context={exports:{},require:name=>name==='@/lib/ai-study-prompt'?{AI_STUDY_PROMPT}:name==='@/lib/membership-server'?{requireAIMembership:async()=>{membershipCalls++;}}:name==='@/lib/ai-retry-delay'?retryModule.exports:name==='@/lib/api-user'?{apiUser:async()=>({db:{},uid:'test'}),apiRateLimit:async()=>{},ApiError:class extends Error{constructor(status,message){super(message);this.status=status;}}}:({NextResponse:{json:(body,options)=>Response.json(body,options)}}),Response,Date,process:{env:{GROQ_API_KEY:'test'}},fetch:async(_,options)=>{payload=JSON.parse(options.body);return new Response('data: [DONE]\n',{status:200});}};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('app/api/ai/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,context);
 (async()=>{
  const run=body=>context.exports.POST({json:async()=>({messages:[{role:'user',content:'hello'}],...body})});
@@ -16,12 +14,6 @@ vm.runInNewContext(ts.transpileModule(fs.readFileSync('app/api/ai/route.ts','utf
  assert.equal(membershipCalls,initialMembershipCalls);
  assert.equal(payload.tools[0].type,'browser_search');
  assert.ok(payload.messages[0].content.startsWith(AI_STUDY_PROMPT));
- const originalBirthdate = birthdate;
- birthdate = undefined;
- assert.equal((await run({mode:'study'})).status,403);
- birthdate = "1990-01-01";
- assert.equal((await run({mode:'study'})).status,403);
- birthdate = originalBirthdate;
  await run({webSearch:false});assert.equal(payload.tools[0].type,'browser_search');assert.equal(payload.model,'openai/gpt-oss-120b');
  await run({webSearch:'true'});assert.equal(payload.tools[0].type,'browser_search');
  await run({mode:'profile',webSearch:true});assert.equal(payload.tools,undefined);

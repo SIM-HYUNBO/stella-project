@@ -13,7 +13,6 @@ import { aiRetryContext } from "@/lib/ai-retry-context";
 import { runTransaction } from "firebase/firestore";
 import AIRateLimit, { useAIRateLimit } from "@/components/AIRateLimit";
 import { apiFetch } from "@/lib/api-fetch";
-import StudyAccessGate from "@/components/StudyAccessGate";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -657,11 +656,7 @@ function NoteDrawer({
    MAIN
 ========================================================= */
 
-export default function StudyAIPageEntry() {
-  return <StudyAccessGate><StudyAIPage /></StudyAccessGate>;
-}
-
-function StudyAIPage() {
+export default function StudyAIPage() {
   const { retryAt, requestError, clearRateLimit } = useAIRateLimit();
   const [pendingMedia, setPendingMedia] = useState<AIMedia | null>(null);
   const [mediaBusy, setMediaBusy] = useState(false);

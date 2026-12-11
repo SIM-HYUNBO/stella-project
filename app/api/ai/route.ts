@@ -5,7 +5,6 @@ import { requireAIMembership } from "@/lib/membership-server";
 import { aiRetrySeconds } from "@/lib/ai-retry-delay";
 import { VOICE_RESPONSE_STYLE } from "@/lib/ai-voice-text";
 import { AI_STUDY_PROMPT } from "@/lib/ai-study-prompt";
-import { canAccessStudyAI } from "@/lib/study-access";
 import { AI_EMOTION_PROMPT } from "@/lib/ai-emotion";
 
 export const maxDuration = 60;
@@ -14,12 +13,7 @@ export async function POST(req: Request) {
   try {
     const { db, uid } = await apiUser(req);
     const { messages, robotName, mode, weatherLocation, currentLocation, aei } = await req.json();
-    if (mode === "study") {
-      const profile = await db.collection("users").doc(uid).get();
-      if (!canAccessStudyAI(profile.data()?.birthdate)) throw new ApiError(403, "학습하기는 생년월일이 확인된 만 25세 미만 회원이 이용할 수 있어.");
-    } else {
-      await requireAIMembership(db, uid);
-    }
+    if (mode !== "study") await requireAIMembership(db, uid);
     await apiRateLimit(db, uid, "ai", 20);
     const searchEnabled = mode !== "profile";
 
