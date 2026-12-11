@@ -15,30 +15,20 @@ export default function StressPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<ReturnType<typeof createElasticDuckRenderer>>(undefined);
   const frame = useRef(0);
-  const reducedMotion = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const grab = useRef<{ id: number; anchor: Point; startedAt: number } | null>(null);
+  const grab = useRef<{ id: number; anchor: Point } | null>(null);
   const physics = useRef({
     position: { ...origin }, velocity: { ...origin }, target: { ...origin },
-    body: { ...origin }, bodyVelocity: { ...origin },
     anchor: { x: 0.5, y: 0.55 }, angle: 0, waveAt: 0, waveStrength: 0,
   });
   const [ready, setReady] = useState(false);
   const [grabbed, setGrabbed] = useState(false);
 
   function draw(now = performance.now()) {
-    const { anchor, position, body, angle, waveAt, waveStrength, target, velocity } = physics.current;
+    const { anchor, position, angle, waveAt, waveStrength } = physics.current;
     const age = waveAt ? Math.max(0, (now - waveAt) / 1000) : 0;
-    const held = grab.current;
-    renderer.current?.draw({
-      anchor, pull: position, body, angle,
-      releaseAge: age,
-      releaseStrength: age < 1.1 ? waveStrength * Math.exp(-age * 3.8) : 0,
-      heldPhase: held ? (now - held.startedAt) * 0.018 : 0,
-      heldStrength: held && !reducedMotion.current
-        ? Math.min(0.044, Math.hypot(target.x, target.y) * 0.09 + Math.hypot(velocity.x, velocity.y) * 0.004)
-        : 0,
-    });
+    renderer.current?.draw(anchor.x, anchor.y, position.x, position.y, angle,
+      age, age < 1.1 ? waveStrength * Math.exp(-age * 3.8) : 0);
   }
 
   function animate() {
@@ -47,7 +37,7 @@ export default function StressPage() {
     const tick = (now: number) => {
       const dt = Math.min((now - previous) / 1000, 1 / 30);
       previous = now;
-      const { target, position, velocity, body, bodyVelocity, waveAt, waveStrength } = physics.current;
+      const { target, position, velocity, waveAt, waveStrength } = physics.current;
       const holding = Boolean(grab.current);
       const stiffness = holding ? 380 : 280;
       const damping = holding ? 24 : 10.5;
@@ -56,18 +46,12 @@ export default function StressPage() {
         for (const axis of ["x", "y"] as const) {
           velocity[axis] += ((target[axis] - position[axis]) * stiffness - velocity[axis] * damping) * step;
           position[axis] += velocity[axis] * step;
-          bodyVelocity[axis] += ((target[axis] * 0.24 - body[axis]) * 115 - bodyVelocity[axis] * 10.5) * step;
-          body[axis] += bodyVelocity[axis] * step;
         }
       }
-      const visibleWave = (holding && Math.hypot(target.x, target.y) > 0.015) || (waveStrength > 0 && now - waveAt < 1100);
-      const motion = Math.hypot(target.x - position.x, target.y - position.y, velocity.x, velocity.y,
-        target.x * 0.24 - body.x, target.y * 0.24 - body.y, bodyVelocity.x, bodyVelocity.y);
-      if (!visibleWave && motion < 0.002) {
+      const visibleWave = waveStrength > 0 && now - waveAt < 1100;
+      if (!visibleWave && Math.hypot(target.x - position.x, target.y - position.y, velocity.x, velocity.y) < 0.002) {
         Object.assign(position, target);
         Object.assign(velocity, origin);
-        Object.assign(body, { x: target.x * 0.24, y: target.y * 0.24 });
-        Object.assign(bodyVelocity, origin);
         draw(now);
         frame.current = 0;
         return;
@@ -86,11 +70,9 @@ export default function StressPage() {
     state.waveAt = performance.now();
     state.waveStrength = Math.min(0.061, 0.16 * Math.hypot(state.position.x, state.position.y));
     state.target = { ...origin };
-    if (reducedMotion.current) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       state.position = { ...origin };
       state.velocity = { ...origin };
-      state.body = { ...origin };
-      state.bodyVelocity = { ...origin };
       state.waveStrength = 0;
       draw();
     } else animate();
@@ -100,9 +82,8 @@ export default function StressPage() {
     const state = physics.current;
     state.target = point;
     if (Math.hypot(point.x, point.y) > 0.035) state.angle = Math.atan2(point.y, point.x);
-    if (reducedMotion.current) {
-      state.position = { ...point };
-      state.body = { x: point.x * 0.24, y: point.y * 0.24 };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      physics.current.position = { ...point };
       draw();
     } else animate();
   }
@@ -117,8 +98,6 @@ export default function StressPage() {
     state.target = { ...origin };
     state.position = { ...origin };
     state.velocity = { ...origin };
-    state.body = { ...origin };
-    state.bodyVelocity = { ...origin };
     state.waveStrength = 0;
     draw();
   }
@@ -127,10 +106,6 @@ export default function StressPage() {
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     if (!stage || !canvas) return;
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => { reducedMotion.current = preference.matches; };
-    updatePreference();
-    preference.addEventListener("change", updatePreference);
     const sprite = new window.Image();
     const resize = () => {
       const size = Math.max(1, Math.round(stage.clientWidth * ELASTIC_CANVAS_SCALE * Math.min(window.devicePixelRatio || 1, 2)));
@@ -149,7 +124,6 @@ export default function StressPage() {
     canvas.addEventListener("webglcontextlost", lost);
     return () => {
       sprite.onload = null;
-      preference.removeEventListener("change", updatePreference);
       canvas.removeEventListener("webglcontextlost", lost);
       observer.disconnect();
       clearTimeout(timer.current);
@@ -170,7 +144,7 @@ export default function StressPage() {
     const anchor = location(event);
     if (anchor.x < 0.12 || anchor.x > 0.88 || anchor.y < 0.1 || anchor.y > 0.9) return;
     clearTimeout(timer.current);
-    grab.current = { id: event.pointerId, anchor, startedAt: performance.now() };
+    grab.current = { id: event.pointerId, anchor };
     physics.current.anchor = anchor;
     physics.current.waveStrength = 0;
     event.currentTarget.setPointerCapture(event.pointerId);
