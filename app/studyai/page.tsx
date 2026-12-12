@@ -924,7 +924,7 @@ export default function StudyAIPage() {
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             onClick={() =>
-              router.push("/profile")
+              router.replace("/profile")
             }
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/60 text-gray-500 transition hover:bg-white/90 active:scale-90"
           >
