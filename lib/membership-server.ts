@@ -40,7 +40,7 @@ export async function getMembership(db: Firestore, uid: string) {
 export async function requireAIMembership(db: Firestore, uid: string, study = false) {
   const membership = await getMembership(db, uid);
   if (!canUseAI(membership, study)) throw new ApiError(403, study
-    ? "학습용 AI는 프리미엄 멤버십에서 이용할 수 있어."
-    : "일반 AI는 라이트 또는 프리미엄 멤버십에서 이용할 수 있어.");
+    ? "학습용 AI는 프리미엄 또는 메가 멤버십에서 이용할 수 있어."
+    : "일반 AI는 라이트, 프리미엄 또는 메가 멤버십에서 이용할 수 있어.");
   return membership;
 }

@@ -71,8 +71,8 @@ export default function AIMembershipGate({ study = false, children }: { study?: 
         <div className="mb-7"><RobotWelcomeArt color="#38bdf8" compact /></div>
         {state === "loading" ? <p role="status" className="text-sm text-slate-500">멤버십 확인 중…</p> : (
           <>
-            <h1 className="text-2xl font-semibold tracking-tight">{state === "login" ? "로그인하고 만나 봐" : state === "error" ? "연결을 확인해 줘" : study ? "학습용 AI는 프리미엄으로" : "AI와 함께하는 라이트"}</h1>
-            <p className="mb-7 mt-4 text-sm leading-6 text-slate-500">{state === "login" ? "AI를 이용하려면 먼저 로그인해 줘." : state === "error" ? error : study ? "프리미엄 멤버십으로 일반 AI와 학습용 AI를 함께 이용할 수 있어." : "일반 AI는 라이트·프리미엄 멤버십 또는 유효한 라이트 무료 체험으로 이용할 수 있어."}</p>
+            <h1 className="text-2xl font-semibold tracking-tight">{state === "login" ? "로그인하고 만나 봐" : state === "error" ? "연결을 확인해 줘" : study ? "학습용 AI는 프리미엄·메가로" : "AI와 함께하는 라이트"}</h1>
+            <p className="mb-7 mt-4 text-sm leading-6 text-slate-500">{state === "login" ? "AI를 이용하려면 먼저 로그인해 줘." : state === "error" ? error : study ? "프리미엄 또는 메가 멤버십으로 일반 AI와 학습용 AI를 함께 이용할 수 있어." : "일반 AI는 라이트·프리미엄·메가 멤버십 또는 유효한 라이트 무료 체험으로 이용할 수 있어."}</p>
             {state === "error" ? <button onClick={() => { setState("loading"); setRetry(value => value + 1); }} className="rounded-full bg-sky-500 px-7 py-3 text-sm font-semibold text-white">다시 시도</button> : <Link href={state === "login" ? "/login" : "/upgrade"} className="rounded-full bg-sky-500 px-7 py-3 text-sm font-semibold text-white">{state === "login" ? "로그인" : "멤버십 알아보기"}</Link>}
           </>
         )}

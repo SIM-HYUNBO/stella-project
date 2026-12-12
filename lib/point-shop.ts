@@ -84,9 +84,9 @@ export function settlePoints(previous: PointWallet | null, plan: string, paidMem
   const state: PointWallet = previous ? { ...previous, owned: [...previous.owned], equipped: { ...previous.equipped }, history: [...previous.history] } : { balance: 100, owned: [], equipped: {}, month: "", monthlyGranted: 0, history: [{ label: "처음 만난 선물", amount: 100, at: now }] };
   const month = pointMonth(now);
   if (state.month !== month) { state.month = month; state.monthlyGranted = 0; }
-  const allowance = paidMembership ? plan === "premium" ? 200 : plan === "light" ? 10 : 0 : 0;
+  const allowance = paidMembership ? plan === "mega" ? 500 : plan === "premium" ? 200 : plan === "light" ? 10 : 0 : 0;
   const grant = Math.max(0, allowance - state.monthlyGranted);
-  if (grant) { state.balance += grant; state.monthlyGranted += grant; state.history.unshift({ label: `${month} ${plan === "premium" ? "프리미엄" : "라이트"} 월 지급`, amount: grant, at: now }); }
+  if (grant) { state.balance += grant; state.monthlyGranted += grant; state.history.unshift({ label: `${month} ${plan === "mega" ? "메가" : plan === "premium" ? "프리미엄" : "라이트"} 월 지급`, amount: grant, at: now }); }
   state.history = state.history.slice(0, 50);
   return state;
 }

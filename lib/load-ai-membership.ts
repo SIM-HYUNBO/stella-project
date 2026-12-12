@@ -21,7 +21,7 @@ export async function loadAIMembership(
     }
     const data = await response.json().catch(() => null);
     if (response.ok) {
-      if (!data || !["free", "light", "premium"].includes(data.plan) || !(data.expiresAt === null || typeof data.expiresAt === "number" && Number.isFinite(data.expiresAt))) throw new Error("멤버십 응답을 읽지 못했어. 다시 시도해 줘.");
+      if (!data || !["free", "light", "premium", "mega"].includes(data.plan) || !(data.expiresAt === null || typeof data.expiresAt === "number" && Number.isFinite(data.expiresAt))) throw new Error("멤버십 응답을 읽지 못했어. 다시 시도해 줘.");
       return data;
     }
     if (data?.retryable !== false && [502, 503, 504, 500].includes(response.status) && attempt < 2) { await wait(500 * (attempt + 1)); continue; }

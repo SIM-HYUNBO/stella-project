@@ -5,9 +5,10 @@ import Link from "next/link";
 import LightTrialNotice from "@/components/LightTrialNotice";
 
 const plans = [
-  { name: "LIGHT", label: "라이트", price: "2,000", premium: false },
-  { name: "PREMIUM", label: "프리미엄", price: "5,000", premium: true },
-];
+  { name: "LIGHT", label: "라이트", price: "2,000", highlight: false, points: "10", study: false, preview: false, all: false },
+  { name: "PREMIUM", label: "프리미엄", price: "5,000", highlight: true, points: "200", study: true, preview: true, all: false },
+  { name: "MEGA", label: "메가", price: "8,000", highlight: true, points: "500", study: true, preview: true, all: true },
+] as const;
 
 export default function UpgradePage() {
   return (
@@ -25,20 +26,20 @@ export default function UpgradePage() {
         <Link href="/home" className="text-sm font-semibold tracking-[0.2em] text-slate-200">WAGIE<span className="ml-1 text-sky-300">.</span></Link>
       </header>
 
-      <div className="relative mx-auto max-w-4xl px-5 pb-16 pt-10 sm:px-6 sm:pt-16">
+      <div className="relative mx-auto max-w-5xl px-5 pb-16 pt-10 sm:px-6 sm:pt-16">
         <div className="mb-12 text-center sm:mb-16">
           <p className="mb-6 text-[10px] font-medium tracking-[0.32em] text-sky-200/80">WAGIE MEMBERSHIP</p>
           <h1 className="text-[clamp(2.3rem,7vw,4.4rem)] font-medium leading-[1.2] tracking-[-0.055em]">우리의 대화에<br /><span className="bg-gradient-to-r from-white via-sky-200 to-blue-400 bg-clip-text text-transparent">조금 더 특별함을.</span></h1>
-          <p className="mt-6 text-sm leading-relaxed text-slate-400">라이트와 프리미엄, 나에게 맞는 와기를 만나 봐.</p>
+          <p className="mt-6 text-sm leading-relaxed text-slate-400">라이트·프리미엄·메가, 나에게 맞는 와기를 만나 봐.</p>
           <p className="mt-5 inline-flex rounded-full border border-sky-200/20 bg-sky-200/10 px-4 py-2 text-xs font-medium text-sky-200">첫 1개월 무료 체험 · 오픈 예정</p>
           <LightTrialNotice />
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 sm:gap-6">
+        <div className="grid gap-5 sm:grid-cols-3 sm:gap-6">
           {plans.map((plan) => (
-            <section key={plan.name} aria-labelledby={`plan-${plan.name}`} className={`group relative isolate overflow-hidden rounded-[30px] border p-5 transition duration-500 motion-safe:hover:-translate-y-1 sm:p-7 ${plan.premium ? "border-sky-200/25 bg-gradient-to-b from-[#17283c] to-[#0e1725] shadow-[0_0_64px_-24px_rgba(56,189,248,0.35)]" : "border-white/10 bg-gradient-to-b from-[#19212e] to-[#101723]"}`}>
-              <div aria-hidden="true" className={`pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent to-transparent ${plan.premium ? "via-sky-100/80" : "via-white/30"}`} />
-              <div className={`relative mb-8 flex aspect-[1.7] flex-col justify-between overflow-hidden rounded-[20px] border p-5 shadow-2xl ${plan.premium ? "border-sky-100/30 bg-[linear-gradient(120deg,#314b67_0%,#142236_40%,#203d58_65%,#101a2a_100%)] text-sky-50" : "border-white/80 bg-[linear-gradient(120deg,#e8eef3_0%,#c3ced9_40%,#f4f7fa_65%,#b9c6d4_100%)] text-slate-700"}`}>
+            <section key={plan.name} aria-labelledby={`plan-${plan.name}`} className={`group relative isolate overflow-hidden rounded-[30px] border p-5 transition duration-500 motion-safe:hover:-translate-y-1 sm:p-7 ${plan.highlight ? "border-sky-200/25 bg-gradient-to-b from-[#17283c] to-[#0e1725] shadow-[0_0_64px_-24px_rgba(56,189,248,0.35)]" : "border-white/10 bg-gradient-to-b from-[#19212e] to-[#101723]"}`}>
+              <div aria-hidden="true" className={`pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent to-transparent ${plan.highlight ? "via-sky-100/80" : "via-white/30"}`} />
+              <div className={`relative mb-8 flex aspect-[1.7] flex-col justify-between overflow-hidden rounded-[20px] border p-5 shadow-2xl ${plan.highlight ? "border-sky-100/30 bg-[linear-gradient(120deg,#314b67_0%,#142236_40%,#203d58_65%,#101a2a_100%)] text-sky-50" : "border-white/80 bg-[linear-gradient(120deg,#e8eef3_0%,#c3ced9_40%,#f4f7fa_65%,#b9c6d4_100%)] text-slate-700"}`}>
                 <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-72 w-36 rotate-[28deg] bg-white/10 blur-xl transition-transform duration-700 group-hover:translate-x-[-70px]" />
                 <div className="relative flex items-center justify-between">
                   <span className="text-[11px] font-semibold tracking-[0.22em]">WAGIE</span>
@@ -50,9 +51,9 @@ export default function UpgradePage() {
                 </div>
               </div>
               <div className="mb-6 flex items-center gap-3">
-                <div aria-hidden="true" className={`flex h-9 w-9 items-center justify-center rounded-xl border ${plan.premium ? "border-sky-200/20 bg-sky-200/10 text-sky-200" : "border-white/10 bg-white/5 text-slate-300"}`}>
+                <div aria-hidden="true" className={`flex h-9 w-9 items-center justify-center rounded-xl border ${plan.highlight ? "border-sky-200/20 bg-sky-200/10 text-sky-200" : "border-white/10 bg-white/5 text-slate-300"}`}>
                   <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                    {plan.premium ? <><path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" /><path d="m19 2 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z" /></> : <><circle cx="12" cy="12" r="8" /><path d="m8 12 3 3 5-6" /></>}
+                    {plan.highlight ? <><path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" /><path d="m19 2 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z" /></> : <><circle cx="12" cy="12" r="8" /><path d="m8 12 3 3 5-6" /></>}
                   </svg>
                 </div>
                 <h2 id={`plan-${plan.name}`} className="text-lg font-medium">{plan.label}</h2>
@@ -66,10 +67,12 @@ export default function UpgradePage() {
               <p className="mb-7 text-xs leading-relaxed text-slate-400">무료 체험 종료 후 월 {plan.price}원</p>
               <ul className="mb-7 space-y-3 border-t border-white/10 pt-5 text-sm text-slate-200">
                 <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>일반 AI 이용</li>
-                <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>매월 {plan.premium ? "200" : "10"}P 지급</li>
-                {plan.premium && <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>새 기능 미리보기</li>}
+                <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>매월 {plan.points}P 지급</li>
+                <li className={`flex items-center gap-2 ${plan.study ? "" : "text-slate-500"}`}><span aria-hidden="true" className={plan.study ? "text-sky-300" : "text-slate-500"}>{plan.study ? "✓" : "✕"}</span>학습용 AI 이용{plan.study ? "" : " (미포함)"}</li>
+                {plan.preview && <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>새 기능 미리보기</li>}
+                {plan.all && <li className="flex items-center gap-2"><span aria-hidden="true" className="text-sky-300">✓</span>모든 기능 다 포함</li>}
               </ul>
-              <button type="button" disabled className={`flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl border text-sm font-medium ${plan.premium ? "border-sky-100 bg-gradient-to-r from-sky-200 to-[#c5dfff] text-[#172a40] shadow-[0_0_24px_-8px_rgba(125,211,252,0.5)]" : "border-white/15 bg-white/5 text-slate-300"}`}>
+              <button type="button" disabled className={`flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl border text-sm font-medium ${plan.highlight ? "border-sky-100 bg-gradient-to-r from-sky-200 to-[#c5dfff] text-[#172a40] shadow-[0_0_24px_-8px_rgba(125,211,252,0.5)]" : "border-white/15 bg-white/5 text-slate-300"}`}>
                 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
                 1개월 무료 체험 준비 중
               </button>
@@ -79,23 +82,38 @@ export default function UpgradePage() {
         <section aria-labelledby="plan-comparison" className="mt-10 overflow-hidden rounded-[24px] border border-white/10 bg-white/[0.03]">
           <h2 id="plan-comparison" className="px-5 pb-4 pt-6 text-lg font-medium sm:px-7">기능 비교</h2>
           <table className="w-full table-fixed text-sm">
-            <caption className="sr-only">라이트와 프리미엄의 멤버십 혜택 비교</caption>
+            <caption className="sr-only">라이트·프리미엄·메가의 멤버십 혜택 비교</caption>
             <thead>
               <tr className="border-b border-white/10 text-xs text-slate-400">
-                <th scope="col" className="w-[42%] px-5 py-4 text-left font-normal sm:px-7">기능</th>
+                <th scope="col" className="w-[34%] px-5 py-4 text-left font-normal sm:px-7">기능</th>
                 <th scope="col" className="px-2 py-4 font-medium text-slate-200">라이트</th>
                 <th scope="col" className="px-2 py-4 font-medium text-sky-200">프리미엄</th>
+                <th scope="col" className="px-2 py-4 font-medium text-sky-200">메가</th>
               </tr>
             </thead>
             <tbody>
-              <tr className="border-b border-white/5"><th scope="row" className="px-5 py-5 text-left font-normal text-slate-300 sm:px-7">매월 P 지급</th><td className="px-2 py-5 text-center text-sky-200">10P</td><td className="px-2 py-5 text-center text-sky-200">200P</td></tr>
+              <tr className="border-b border-white/5"><th scope="row" className="px-5 py-5 text-left font-normal text-slate-300 sm:px-7">매월 P 지급</th><td className="px-2 py-5 text-center text-sky-200">10P</td><td className="px-2 py-5 text-center text-sky-200">200P</td><td className="px-2 py-5 text-center text-sky-200">500P</td></tr>
               <tr className="border-b border-white/5">
                 <th scope="row" className="px-5 py-5 text-left font-normal text-slate-300 sm:px-7">일반 AI</th>
                 <td className="px-2 py-5 text-center text-sky-200">포함</td>
                 <td className="px-2 py-5 text-center text-sky-200">포함</td>
+                <td className="px-2 py-5 text-center text-sky-200">포함</td>
+              </tr>
+              <tr className="border-b border-white/5">
+                <th scope="row" className="px-5 py-5 text-left font-normal text-slate-300 sm:px-7">학습용 AI</th>
+                <td className="px-2 py-5 text-center text-slate-500">미포함</td>
+                <td className="px-2 py-5 text-center text-sky-200">포함</td>
+                <td className="px-2 py-5 text-center text-sky-200">포함</td>
+              </tr>
+              <tr className="border-b border-white/5">
+                <th scope="row" className="px-5 py-5 text-left font-normal text-slate-300 sm:px-7">새 기능 미리보기</th>
+                <td className="px-2 py-5 text-center text-slate-500">미포함</td>
+                <td className="px-2 py-5 text-center text-sky-200">포함</td>
+                <td className="px-2 py-5 text-center text-sky-200">포함</td>
               </tr>
               <tr>
-                <th scope="row" className="px-5 py-5 text-left font-normal text-slate-300 sm:px-7">새 기능 미리보기</th>
+                <th scope="row" className="px-5 py-5 text-left font-normal text-slate-300 sm:px-7">모든 기능 다 포함</th>
+                <td className="px-2 py-5 text-center text-slate-500">미포함</td>
                 <td className="px-2 py-5 text-center text-slate-500">미포함</td>
                 <td className="px-2 py-5 text-center text-sky-200">포함</td>
               </tr>
@@ -103,7 +121,7 @@ export default function UpgradePage() {
           </table>
           <p className="border-t border-white/5 px-5 py-4 text-xs leading-5 text-slate-400 sm:px-7">정식 오픈 시 제공할 멤버십 혜택이에요.</p>
         </section>
-        <p className="mt-9 text-center text-xs leading-6 text-slate-400">라이트와 프리미엄은 출시 예정이에요.<br />현재 유료 구독 구매는 제공하지 않아요.</p>
+        <p className="mt-9 text-center text-xs leading-6 text-slate-400">라이트·프리미엄·메가는 출시 예정이에요.<br />현재 유료 구독 구매는 제공하지 않아요.</p>
       </div>
     </main>
   );
