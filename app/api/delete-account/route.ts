@@ -66,6 +66,10 @@ export async function POST(req: NextRequest) {
     });
 
     await safeDelete(() => db.recursiveDelete(db.doc(`pointWallets/${uid}`)));
+    for (const name of ["robotChats", "studyChats"]) {
+      await safeDelete(() => db.recursiveDelete(db.collection(name).doc(uid)));
+    }
+    await safeDelete(() => db.collection("robotSettings").doc(uid).delete());
 
     if (cleanupFailed) throw Error("일부 계정 정보를 정리하지 못했어. 다시 탈퇴를 눌러 줘.");
     // Do not report success while the authentication account still exists.

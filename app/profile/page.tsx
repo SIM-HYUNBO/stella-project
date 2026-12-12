@@ -14,8 +14,10 @@ import { QRCodeSVG } from "qrcode.react";
 import { ChevronLeft, Settings, Pencil, ImagePlus, QrCode, LogOut, Bell, ChevronRight, Camera, Check, X, LockKeyhole } from "lucide-react";
 import ProfileActivityChart from "@/components/ProfileActivityChart";
 import LoadingScreen from "@/components/LoadingScreen";
-import { recordReviewAction } from "@/lib/review-activity-client";
 import { CosmeticName, DuckBadge, ProfileBackdrop, usePointCosmetics } from "@/components/PointCosmetics";
+import { clearAIConsent } from "@/lib/ai-consent-client";
+import { confirmAppleAccountDeletion } from "@/lib/apple-sign-in";
+import { recordReviewAction } from "@/lib/review-activity-client";
 import styles from "./profile.module.css";
 
 export default function ProfilePage() {
@@ -36,9 +38,19 @@ export default function ProfilePage() {
   useEffect(() => {
     if (confirmDelete) recordReviewAction("deleteOpen", "started");
   }, [confirmDelete]);
+  useEffect(() => {
+    const openDeletion = () => {
+      if (window.location.hash === "#delete-account") setConfirmDelete(true);
+    };
+    openDeletion();
+    window.addEventListener("hashchange", openDeletion);
+    return () => window.removeEventListener("hashchange", openDeletion);
+  }, []);
   const [password, setPassword] = useState("");
   const [deleting, setDeleting] = useState(false);
   const deleteLock = useRef(false);
+  const deletedAccount = useRef<"deleted" | "apple-link" | null>(null);
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const [coverGradient, setCoverGradient] = useState<string | null>(null);
   const [nicknameSaving, setNicknameSaving] = useState(false);
   const [showQR, setShowQR] = useState(false);
@@ -50,7 +62,11 @@ export default function ProfilePage() {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
-      if (!u) { setUser(null); setLoading(false); router.replace("/login"); return; }
+      if (!u) {
+        // The deletion handler owns navigation until it reaches the signed-out landing page.
+        if (deleteLock.current || deletedAccount.current) return;
+        setUser(null); setLoading(false); router.replace("/login"); return;
+      }
       setUser(u);
       try {
       const snap = await getDoc(doc(db, "users", u.uid));
@@ -164,13 +180,30 @@ export default function ProfilePage() {
     } catch (error) { alert(error instanceof Error ? error.message : "다시 로그아웃해 줘."); }
   };
 
+  const leaveDeletedAccount = async () => {
+    if (!deletedAccount.current) return;
+    try {
+      await signOut(auth);
+    } catch {
+      if (auth.currentUser) {
+        setLogoutFailed(true);
+        return;
+      }
+    }
+    window.location.replace(`/?accountDeleted=${deletedAccount.current}`);
+  };
+
   const handleDelete = async () => {
     if (!user || deleteLock.current) return;
     const passwordAccount = user.providerData.some((provider: { providerId: string }) => provider.providerId === "password");
+    const appleAccount = user.providerData.some((provider: { providerId: string }) => provider.providerId === "apple.com");
     if (passwordAccount && !password) return alert("비밀번호를 입력해 줘.");
     deleteLock.current = true; setDeleting(true);
     try {
-      if (passwordAccount) {
+      let appleRevoked = false;
+      if (appleAccount && !passwordAccount) {
+        appleRevoked = await confirmAppleAccountDeletion(user);
+      } else if (passwordAccount) {
         const credential = EmailAuthProvider.credential(user.email!, password);
         await reauthenticateWithCredential(user, credential);
       } else {
@@ -186,14 +219,24 @@ export default function ProfilePage() {
       });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "서버 오류");
-      await signOut(auth);
-      alert("탈퇴 완료");
-      router.replace("/");
+      deletedAccount.current = appleAccount && !appleRevoked ? "apple-link" : "deleted";
+      clearAIConsent(user.uid);
+      await leaveDeletedAccount();
     } catch (err: any) {
       alert("탈퇴 실패: " + (err?.message ?? ""));
+      if (!auth.currentUser) router.replace("/login");
     } finally { deleteLock.current = false; setDeleting(false); }
   };
 
+  if (logoutFailed) return (
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-sky-50 p-6 text-center text-slate-800">
+      <h1 className="text-lg font-bold">와기 계정이 삭제됐어요.</h1>
+      <p role="status" className="text-sm">이 기기의 로그인을 정리하지 못했어요.</p>
+      <button type="button" onClick={() => void leaveDeletedAccount()} className="rounded-xl bg-sky-700 px-4 py-3 text-white">
+        시작 화면으로 다시 이동
+      </button>
+    </main>
+  );
   if (loading) return <LoadingScreen />;
   if (!user) return null;
   return <div className={styles.page}>
@@ -223,7 +266,7 @@ export default function ProfilePage() {
         <button type="button" onClick={() => setShowNotifications(value => !value)} aria-expanded={showNotifications}><span className={styles.menuIcon}><Bell size={19} strokeWidth={1.6} /></span><span><b>최근 알림</b><small>최근 한 달의 소식</small></span><ChevronRight size={17} /></button>
         {showNotifications && <div className={styles.notifications}>{notifications.length ? notifications.map(n => <button type="button" key={n.id} onClick={() => { if (typeof n.url === "string" && n.url.startsWith("/") && !n.url.startsWith("//")) router.push(n.url); }}><strong>{n.from || "WAGIE"}</strong><p>{n.message}</p></button>) : <p>최근 한 달 알림이 없어.</p>}</div>}
         <button type="button" onClick={handleLogout}><span className={styles.menuIcon}><LogOut size={19} strokeWidth={1.6} /></span><span><b>로그아웃</b><small>다음에 또 만나</small></span><ChevronRight size={17} /></button></section>
-      <div className={styles.pageFoot}><span className="flex items-center gap-2">나답게, WAGIE.<Link href="/locked" aria-label="비밀 공간 열기" title="비밀 공간" className={styles.secretLink}><LockKeyhole size={15} strokeWidth={1.6} aria-hidden="true" /></Link></span><button type="button" onClick={() => setConfirmDelete(true)}>계정 탈퇴</button></div>
+      <div className={styles.pageFoot}><span className="flex items-center gap-2">나답게, WAGIE.<Link href="/locked" aria-label="비밀 공간 열기" title="비밀 공간" className={styles.secretLink}><LockKeyhole size={15} strokeWidth={1.6} aria-hidden="true" /></Link></span><button type="button" onClick={() => setConfirmDelete(true)}>계정 삭제</button></div>
     </main>
     <input type="file" accept="image/*" ref={profileRef} onChange={changeProfileImage} className="hidden" />
     <input type="file" accept="image/*" ref={coverRef} onChange={changeCoverImage} className="hidden" />

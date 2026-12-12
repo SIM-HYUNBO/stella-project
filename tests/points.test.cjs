@@ -17,13 +17,13 @@ function setup(providerFails = false) {
   shared['@/lib/profile-image-generation'] = generator;
   const server = moduleAt('lib/points-server.ts', name => shared[name] || require(name));
   shared['@/lib/points-server'] = server;
-  const route = moduleAt('app/api/points/route.ts', name => name === 'next/server' ? { NextResponse: { json: (body, options) => ({ body, status: options?.status || 200 }) } } : shared[name], { fetch: async () => ({ ok: !providerFails, json: async () => ({ choices: [{ message: { content: JSON.stringify({ animal: 'cat', color: '#bbaaff', accent: '#ffcc66', background: '#fff4dd', accessory: 'crown' }) } }] }) }) });
+  const route = moduleAt('app/api/points/route.ts', name => name === '@/lib/ai-consent' ? moduleAt('lib/ai-consent.ts') : name === 'next/server' ? { NextResponse: { json: (body, options) => ({ body, status: options?.status || 200 }) } } : shared[name], { fetch: async () => ({ ok: !providerFails, json: async () => ({ choices: [{ message: { content: JSON.stringify({ animal: 'cat', color: '#bbaaff', accent: '#ffcc66', background: '#fff4dd', accessory: 'crown' }) } }] }) }) });
   shared['@/lib/push-delivery'] = { sendUserPush: async () => 'no_token' };
   shared['@/lib/couple-profiles'] = moduleAt('lib/couple-profiles.ts');
   let actingUid = 'user1';
   const coupleShared = { ...shared, '@/lib/api-user': { ApiError, apiUser: async () => ({ db, uid: actingUid, nickname: storage.get('users/' + actingUid)?.nickname || 'Unknown' }), apiRateLimit: async () => {} } };
   const coupleRoute = moduleAt('app/api/points/couple/route.ts', name => name === 'next/server' ? { NextResponse: { json: (body, options) => ({ body, status: options?.status || 200 }) } } : coupleShared[name]);
-  return { couplePost: (body, uid = 'user1') => { actingUid = uid; return coupleRoute.POST({ json: async () => body }); }, coupleGet: (uid = 'user1') => { actingUid = uid; return coupleRoute.GET({}); }, packPointOrder: server.packPointOrder, storage, get: () => route.GET({}), post: body => route.POST({ json: async () => body }) };
+  return { couplePost: (body, uid = 'user1') => { actingUid = uid; return coupleRoute.POST({ json: async () => body }); }, coupleGet: (uid = 'user1') => { actingUid = uid; return coupleRoute.GET({}); }, packPointOrder: server.packPointOrder, storage, get: () => route.GET({}), post: (body, consent = 'image-v1') => route.POST({ headers: new Headers({ 'X-Wagie-AI-Consent': consent }), json: async () => body }) };
 }
 test('welcome credit occurs once, concurrent duplicate purchases charge once, and client prices are ignored', async () => {
   const api = setup();
@@ -36,6 +36,14 @@ test('welcome credit occurs once, concurrent duplicate purchases charge once, an
   assert.equal(wallet.equipped.frame, 'frame-jelly');
   assert.equal((await api.post({ action: 'equip', itemId: 'none', kind: 'frame' })).body.balance, 85);
   assert.equal((await api.post({ action: 'equip', itemId: 'frame-jelly' })).body.balance, 85);
+});
+
+test('AI image generation requires image consent before reserving points', async () => {
+  const api = setup();
+  assert.equal((await api.get()).body.balance, 100);
+  const response = await api.post({ action: 'generate', prompt: '고양이' }, 'conversation-v1');
+  assert.equal(response.status, 403);
+  assert.equal((await api.get()).body.balance, 100);
 });
 test('unowned items cannot be equipped, unknown products fail, insufficient funds never go negative', async () => {
   const api = setup();

@@ -8,19 +8,20 @@ function fixture(){
  const change=(key,values)=>{const current={...data.get(key)};for(const [k,v]of Object.entries(values))current[k]=v?.remove!==undefined?(current[k]||[]).filter(x=>x!==v.remove):v;data.set(key,current);};
  function ref(key){return {key,id:key.split('/').pop(),get:async()=>snapshot(key),set:async(v,o)=>o?.merge?change(key,v):data.set(key,v),update:async v=>change(key,v),delete:async()=>data.delete(key),collection:name=>collection(`${key}/${name}`)};}
  function collection(key,filters=[],maximum=Infinity){return {key,doc:id=>ref(`${key}/${id||'auto'+(++count)}`),where:(f,op,v)=>collection(key,[...filters,[f,op,v]],maximum),limit:n=>collection(key,filters,n),get:async()=>{const docs=[...data.keys()].filter(k=>k.startsWith(key+'/')&&k.split('/').length===key.split('/').length+1).filter(k=>filters.every(([f,op,v])=>op==='array-contains'?data.get(k)[f]?.includes(v):data.get(k)[f]===v)).slice(0,maximum).map(snapshot);return {docs,empty:!docs.length};},add:async value=>{const r=ref(`${key}/auto${++count}`);await r.set(value);return r;}};}
- const db={collection,collectionGroup:()=>({where:()=>({get:async()=>({docs:[]})})}),doc:ref,runTransaction:async fn=>{const writes=[];const out=await fn({get:r=>r.get(),set:(r,v,o)=>writes.push(()=>r.set(v,o)),update:(r,v)=>writes.push(()=>r.update(v)),delete:r=>writes.push(()=>r.delete())});for(const w of writes)await w();return out;},recursiveDelete:async r=>{for(const key of [...data.keys()])if(key===r.key||key.startsWith(r.key+'/'))data.delete(key);}};
+ const db={batch(){const refs=[];return {delete(r){refs.push(r);return this},async commit(){for(const r of refs)await r.delete()}}},collection,collectionGroup:()=>({where:()=>({get:async()=>({docs:[]})})}),doc:ref,runTransaction:async fn=>{const writes=[];const out=await fn({get:r=>r.get(),set:(r,v,o)=>writes.push(()=>r.set(v,o)),update:(r,v)=>writes.push(()=>r.update(v)),delete:r=>writes.push(()=>r.delete())});for(const w of writes)await w();return out;},recursiveDelete:async r=>{for(const key of [...data.keys()])if(key===r.key||key.startsWith(r.key+'/'))data.delete(key);}};
  const sends=[];const admin={firestore:Object.assign(()=>db,{FieldValue:{serverTimestamp:()=>123,arrayRemove:v=>({remove:v})}}),auth:()=>({verifyIdToken:async token=>{if(!['a','b','c'].includes(token))throw Error('invalid');return {uid:token,auth_time:Math.floor(Date.now()/1000)};},deleteUser:async uid=>authDeleted.push(uid)}),messaging:()=>({send:async message=>sends.push(message)})};
  const guard=load('lib/moderation-server.ts',name=>name==='./moderation'?load('lib/moderation.ts',require):require(name));
  const user=load('lib/api-user.ts',name=>name==='@/lib/moderation-server'?guard:()=>admin);
  const hidden=load('lib/hidden-friends-server.ts',require);
  const delivery=load('lib/push-delivery.ts',require);
- const api=file=>load(file,name=>name==='@/lib/login-id-server'?load('lib/login-id-server.ts',dependency=>dependency==='./login-id'?load('lib/login-id.ts',require):require(dependency)):name==='@/lib/account-message-cleanup'?load('lib/account-message-cleanup.ts',require):name==='@/lib/moderation-server'?guard:name==='next/server'?next:name==='@/lib/api-user'?user:name==='@/lib/push-delivery'?delivery:name==='@/lib/hidden-friends-server'?hidden:()=>admin);
+ const api=file=>load(file,name=>name==='@/lib/login-id-server'?load('lib/login-id-server.ts',dependency=>dependency==='./login-id'?load('lib/login-id.ts',require):require(dependency)):name==='@/lib/login-id'?load('lib/login-id.ts',require):name==='@/lib/ai-consent'?load('lib/ai-consent.ts',require):name==='@/lib/account-message-cleanup'?load('lib/account-message-cleanup.ts',require):name==='@/lib/moderation-server'?guard:name==='next/server'?next:name==='@/lib/api-user'?user:name==='@/lib/push-delivery'?delivery:name==='@/lib/hidden-friends-server'?hidden:()=>admin);
  const req=(uid,body)=>({headers:new Headers(uid?{Authorization:`Bearer ${uid}`} : {}),json:async()=>body});
  return {data,db,admin,user,api,req,sends,authDeleted};
 }
 (async()=>{
  let f=fixture(),push=f.api('app/api/fcm/route.ts');
  assert.equal((await f.api('app/api/ai/route.ts').POST(f.req(null,{messages:[]}))).status,401);
+ assert.equal((await f.api('app/api/ai/route.ts').POST(f.req('a',{messages:[]}))).status,403);
  assert.equal((await push.POST(f.req(null,{}))).status,401);
  assert.equal((await push.POST(f.req('invalid',{}))).status,401);
  f.data.get('users/a').nickname='Stella';

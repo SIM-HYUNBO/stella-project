@@ -6,6 +6,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 if (!existsSync(resolve(root,"ios/App/App.xcodeproj/project.pbxproj"))) throw Error("The iOS project is missing. Run npx cap add ios --packagemanager SPM first.");
 const sync = spawnSync(process.execPath,[resolve(root,"node_modules/@capacitor/cli/bin/capacitor"),"sync","ios"],{cwd:root,stdio:"inherit"});
 if (sync.status !== 0) process.exit(sync.status || 1);
+const nativeConfig = JSON.parse(readFileSync(resolve(root, "ios/App/App/capacitor.config.json"), "utf8"));
+if (!nativeConfig.packageClassList?.includes("SignInWithApple")) {
+  throw Error("SignInWithApple is missing from the generated iOS Capacitor configuration.");
+}
 // Windows-generated Swift paths must also work on GitHub's macOS runners.
 const spm = resolve(root,"ios/App/CapApp-SPM/Package.swift");
 writeFileSync(spm,readFileSync(spm,"utf8").replaceAll("\\","/"));

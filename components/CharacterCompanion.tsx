@@ -8,6 +8,7 @@ import { useRobotVoice } from "@/lib/use-robot-voice";
 import { aiReadAloud } from "@/lib/ai-read-aloud";
 import { AIVoiceSession, VoiceState } from "@/lib/ai-voice-session";
 import { NaturalAIVoice } from "@/lib/natural-ai-voice";
+import { requireVoiceConsent } from "@/lib/ai-consent-client";
 import { recordReviewAction } from "@/lib/review-activity-client";
 
 export function useEquippedCharacter(): string | null {
@@ -61,8 +62,9 @@ export default function FloatingCharacter() {
     catch { setState({ phase: "error" }); return; }
     if (!session.current) session.current = new AIVoiceSession({
       busy: () => false,
-      prepare: () => voice.current!.prepare(() => {}),
-      send: text => latestSend.current(text),
+      prepare: async () => { await requireVoiceConsent(); await voice.current!.prepare(() => {}); },
+      streamSpeech: true,
+      send: (text, onChunk, signal) => latestSend.current(text, onChunk, signal),
       state: next => {
         setState(next);
         if (errorTimer.current) { clearTimeout(errorTimer.current); errorTimer.current = null; }

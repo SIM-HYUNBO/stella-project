@@ -41,3 +41,17 @@ xcode-project build-ipa \
   --export-options-plist "$signing_dir/export.plist" \
   --disable-xcpretty
 
+signed_app="output/ios/testflight/archive/App.xcarchive/Products/Applications/App.app"
+if [[ ! -d "$signed_app" ]]; then
+  signed_app=$(find output/ios/testflight/archive -path '*/Products/Applications/App.app' -type d -print -quit)
+fi
+if [[ -z "$signed_app" ]]; then
+  echo "Could not locate the signed WAGIE app to verify Apple sign-in capability." >&2
+  exit 1
+fi
+codesign -d --entitlements :- "$signed_app" > "$signing_dir/app-entitlements.plist"
+if [[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.applesignin:0' "$signing_dir/app-entitlements.plist")" != "Default" ]]; then
+  echo "The signed WAGIE app is missing its Sign in with Apple entitlement." >&2
+  exit 1
+fi
+

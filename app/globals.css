@@ -83,3 +83,21 @@ button {
   @media (hover:hover) and (pointer:fine) { .jelly-control:not(:disabled):hover { translate:0 -2px; } }
   @media (prefers-reduced-motion:reduce) { .jelly-control { transition:none; } .jelly-control:hover { translate:none; } }
 }
+.wagie-ai-consent {
+  margin: auto;
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: #0f172a;
+  padding: 1.25rem;
+}
+.wagie-ai-consent::backdrop { background: rgb(15 23 42 / 65%); }
+.wagie-ai-consent h2 { font-size: 1.125rem; font-weight: 700; }
+.wagie-ai-consent p { margin-top: .7rem; font-size: .9rem; line-height: 1.55; }
+.wagie-ai-consent a { display: inline-block; margin-top: .75rem; color: #0369a1; text-decoration: underline; }
+.wagie-ai-consent form { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.wagie-ai-consent button { flex: 1 1 auto; min-height: 44px; border-radius: .75rem; padding: .5rem; background: #e2e8f0; }
+.wagie-ai-consent button[value="accept"] { background: #0369a1; color: white; }

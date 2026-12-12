@@ -1,5 +1,5 @@
 const { test }=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
-const subject={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/ai-voice-session.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,{exports:subject,Error,setTimeout,clearTimeout});
+const subject={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/ai-voice-session.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,{exports:subject,Error,AbortController,setTimeout,clearTimeout});
 function harness(send=async()=> '답변'){
  const timers=new Map(),recs=[],speeches=[],states=[];let seq=0,busy=false;
  const deps={createRecognition(){const rec={start(){},abort(){this.aborted=true},onresult:null,onend:null,onerror:null};recs.push(rec);return rec},busy:()=>busy,send,speak(text,started,ended,failed){const speech={text,ended,failed,cancelled:false};speeches.push(speech);started();return()=>{speech.cancelled=true}},state:s=>states.push(s),schedule(fn,ms){timers.set(++seq,{fn,ms});return seq},cancel(id){timers.delete(id)}};
@@ -40,4 +40,50 @@ test('voice entry remains outside the name editing conditional',()=>{
 });
 test('prepares natural voice before opening microphone, cancellation stays stopped',async()=>{
  const h=harness();let resolve;h.deps.prepare=()=>new Promise(done=>{resolve=done});h.session.start();assert.equal(h.recs.length,0);assert.equal(h.states.at(-1).phase,'loading');h.session.stop();resolve();await h.flush();assert.equal(h.recs.length,0);
+});
+
+test('companion speaks a complete streamed sentence before the reply finishes', async () => {
+  let emit, finish;
+  const h = harness((_text, onChunk) => {
+    emit = onChunk;
+    return new Promise(resolve => { finish = resolve; });
+  });
+  h.deps.streamSpeech = true;
+  h.session.start();
+  h.result('기온을 알려 줘');
+  assert.ok(emit, 'a final transcript submits immediately');
+  emit('지금 기온은 2.');
+  assert.equal(h.speeches.length, 0);
+  emit('지금 기온은 2.5도야. ');
+  assert.equal(h.speeches[0].text, '지금 기온은 2.5도야.');
+  emit('지금 기온은 2.5도야. 밖은 추워.');
+  finish('지금 기온은 2.5도야. 밖은 추워.');
+  await h.flush();
+  assert.equal(h.speeches.length, 1);
+  h.speeches[0].ended();
+  assert.equal(h.speeches[1].text, '밖은 추워.');
+  h.speeches[1].ended();
+  await h.advance(500);
+  assert.equal(h.recs.length, 2);
+});
+
+test('closing the companion aborts the active reply and drops queued speech', async () => {
+  let emit, signal, finish;
+  const h = harness((_text, onChunk, requestSignal) => {
+    emit = onChunk;
+    signal = requestSignal;
+    return new Promise(resolve => { finish = resolve; });
+  });
+  h.deps.streamSpeech = true;
+  h.session.start();
+  h.result('질문');
+  emit('첫 문장이야. 두 번째야. ');
+  h.session.stop();
+  assert.equal(signal.aborted, true);
+  assert.equal(h.speeches[0].cancelled, true);
+  h.speeches[0].ended();
+  finish('첫 문장이야. 두 번째야. 마지막이야.');
+  await h.flush();
+  assert.equal(h.speeches.length, 1);
+  assert.equal(h.timers.size, 0);
 });

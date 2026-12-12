@@ -1,6 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 function setup(){let sent,weatherCalls=0;const exports={};class ApiError extends Error{};
  vm.runInNewContext(ts.transpileModule(fs.readFileSync('app/api/ai/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,{exports,Date,Response,process:{env:{GROQ_API_KEY:'test'}},require:name=>{
+ if(name==='@/lib/ai-consent')return{hasAIConsent:()=>true};
  if(name==='next/server')return{NextResponse:{json:(b,o)=>Response.json(b,o)}};
  if(name==='@/lib/api-user')return{ApiError,apiUser:async()=>({db:{},uid:'test'}),apiRateLimit:async()=>{}};
  if(name==='@/lib/membership-server')return{requireAIMembership:async()=>{}};

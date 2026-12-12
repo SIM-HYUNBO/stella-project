@@ -49,8 +49,12 @@ test('main AI endpoint denies free accounts and Light study requests before cont
     exports: route,
     fetch: () => { providerCalls++; throw Error('Provider must not be contacted'); },
     require: name => {
+      if (name === '@/lib/ai-consent') return { hasAIConsent: () => true };
       if (name === '@/lib/ai-voice-text') return { VOICE_RESPONSE_STYLE: 'voice conversation' };
       if (name === '@/lib/ai-retry-delay') return { aiRetrySeconds: () => null };
+      if (name === '@/lib/ai-study-prompt') return { AI_STUDY_PROMPT: 'study prompt' };
+      if (name === '@/lib/study-practice') return { PRACTICE_PROMPTS: {} };
+      if (name === '@/lib/ai-emotion') return { AI_EMOTION_PROMPT: 'emotion prompt' };
       if (name === 'next/server') return { NextResponse: { json: (body, options) => ({ body, status: options.status }) } };
       if (name === '@/lib/api-user') return { ApiError, apiUser: async () => ({ db: {}, uid: 'user' }), apiRateLimit: async () => { limitCalls++; } };
       if (name === '@/lib/membership-server') return { requireAIMembership: async (_db, _uid, study) => {

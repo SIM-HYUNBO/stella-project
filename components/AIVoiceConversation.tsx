@@ -7,6 +7,7 @@ import { aiReadAloud } from "@/lib/ai-read-aloud";
 import AIRateLimit from "./AIRateLimit";
 import { AIVoiceSession, VoiceState } from "@/lib/ai-voice-session";
 import { NaturalAIVoice, AIVoiceGender } from "@/lib/natural-ai-voice";
+import { requireVoiceConsent } from "@/lib/ai-consent-client";
 import { recordReviewAction } from "@/lib/review-activity-client";
 import styles from "./ai-voice.module.css";
 
@@ -38,7 +39,7 @@ export default function AIVoiceConversation({ disabled, name, onSend, retryAt = 
     try { voice.current ||= new NaturalAIVoice(); voice.current.setVoice(gender); voice.current.unlock(); } catch { setState({ phase: "error", error: "이 기기에서는 자연스러운 음성 재생을 시작할 수 없어. 다른 브라우저에서 열어 줘." }); return; }
     if (!session.current) session.current = new AIVoiceSession({
       busy: () => latest.current.disabled,
-      prepare: () => voice.current!.prepare(setVoiceProgress),
+      prepare: async () => { await requireVoiceConsent(); await voice.current!.prepare(setVoiceProgress); },
       send: text => latest.current.onSend(text),
       state: setState,
       createRecognition: () => {
@@ -51,13 +52,13 @@ export default function AIVoiceConversation({ disabled, name, onSend, retryAt = 
     session.current.start();
   };
   const close = () => { recordReviewAction("voiceClose", "completed"); session.current?.stop(); voice.current?.dispose(); setOpen(false); entry.current?.focus(); };
-  useEffect(() => () => { session.current?.stop(); voice.current?.dispose(); }, []);
   useEffect(() => {
     if (!open) return;
     if (state.phase === "listening") recordReviewAction("voiceListening", "started");
     if (state.phase === "speaking") recordReviewAction("voicePlayback", "started");
     if (state.phase === "error") recordReviewAction("voiceError", "failed");
   }, [open, state.phase]);
+  useEffect(() => () => { session.current?.stop(); voice.current?.dispose(); }, []);
   useEffect(() => {
     if (!open) return;
     const entryButton = entry.current;

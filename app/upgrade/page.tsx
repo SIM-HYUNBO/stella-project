@@ -103,7 +103,7 @@ export default function UpgradePage() {
           </table>
           <p className="border-t border-white/5 px-5 py-4 text-xs leading-5 text-slate-400 sm:px-7">정식 오픈 시 제공할 멤버십 혜택이에요.</p>
         </section>
-        <p className="mt-9 text-center text-xs leading-6 text-slate-400">멤버십 오픈 예정 · 현재는 요금 안내 페이지예요.<br />구매와 결제는 정식 오픈 후 이용할 수 있어요.</p>
+        <p className="mt-9 text-center text-xs leading-6 text-slate-400">라이트와 프리미엄은 출시 예정이에요.<br />현재 유료 구독 구매는 제공하지 않아요.</p>
       </div>
     </main>
   );

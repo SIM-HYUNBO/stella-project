@@ -14,6 +14,7 @@ import { doc, getDoc, updateDoc, collection, query, where, getDocs, Timestamp, o
 import { auth, db } from "@/app/firebase";
 import TextAvatar from "@/components/TextAvatar";
 import { setPushPreference } from "@/app/hooks/usePushSubscription";
+import { ClearAIConsentButton } from "@/components/ClearAIConsentButton";
 
 type UserInfo = {
   nickname: string;
@@ -258,6 +259,15 @@ export default function SettingsPage() {
             </div>
           </div>
         </div>
+
+        {uid && <section className="jelly-panel space-y-3 rounded-[20px] bg-white/80 px-5 py-4" aria-label="계정 및 개인정보">
+          <h2 className="text-sm font-bold text-slate-800">계정 및 개인정보</h2>
+          <button type="button" onClick={() => router.push("/profile#delete-account")}
+            className="block w-full rounded-xl bg-red-50 px-3 py-2.5 text-left text-sm font-bold text-red-700">
+            계정 삭제
+          </button>
+          <ClearAIConsentButton uid={uid} />
+        </section>}
 
         {/* 채팅 테마 */}
         <div className="jelly-panel bg-white/80 backdrop-blur-sm rounded-[20px] px-5 py-4">

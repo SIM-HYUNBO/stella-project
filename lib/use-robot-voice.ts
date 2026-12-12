@@ -22,20 +22,25 @@ export function useRobotVoice() {
     return onSnapshot(doc(db, "robotSettings", user.uid), snap => setRobotName(snap.data()?.name || null), () => {});
   }, [user]);
 
-  const send = async (text: string): Promise<string> => {
+  const send = async (text: string, onChunk: (text: string) => void = () => {}, signal?: AbortSignal): Promise<string> => {
     if (!user) throw new Error("로그인 후 이용할 수 있어.");
     if (sendingRef.current) throw new Error("이전 요청을 처리하고 있어. 잠시 후 다시 말해 줘.");
     sendingRef.current = true;
     try {
-      if (!sessionId.current) sessionId.current = crypto.randomUUID();
+      const id = sessionId.current ??= crypto.randomUUID();
+      const messages = collection(db, "robotChats", user.uid, "messages");
       const history = mediaHistory([...historyRef.current, { role: "user", content: text }]);
-      await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: sessionId.current, role: "user", content: text, createdAt: serverTimestamp() });
-      const res = await apiFetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history, robotName, mode: "voice" }) });
+      const save = (role: "user" | "assistant", content: string) =>
+        addDoc(messages, { sessionId: id, role, content, createdAt: serverTimestamp() }).catch(() => {
+          console.warn("와기 AI 음성 대화 내역을 저장하지 못했어.");
+        });
+      const savedQuestion = save("user", text);
+      const res = await apiFetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history, robotName, mode: "voice" }), signal });
       if (!res.ok) throw await requestError(res);
       clearRateLimit();
       if (!res.body) throw new Error("empty response");
-      const full = await readAIStream(res.body, () => {});
-      await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: sessionId.current, role: "assistant", content: full, createdAt: serverTimestamp() });
+      const full = await readAIStream(res.body, onChunk);
+      void savedQuestion.then(() => save("assistant", full));
       historyRef.current = [...historyRef.current, { role: "user", content: text }, { role: "assistant", content: full }].slice(-20);
       return full;
     } finally { sendingRef.current = false; }

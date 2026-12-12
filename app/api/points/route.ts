@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiUser, apiRateLimit, ApiError } from "@/lib/api-user";
+import { hasAIConsent } from "@/lib/ai-consent";
 import { packWallet, transactionWallet, packPointOrder, readPointOrder, packPointGift, readPointGift } from "@/lib/points-server";
 import { WALLET_COLORS } from "@/lib/wallet-colors";
 import { POINT_ITEMS, AI_PROFILE_PRICE, CosmeticKind } from "@/lib/point-shop";
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
   try {
     const { db, uid, nickname } = await apiUser(req);
     const body = await req.json();
+    if (body?.action === "generate" && !hasAIConsent(req, "image")) throw new ApiError(403, "AI 이미지 데이터 공유에 먼저 동의해 주세요.");
     if (!["buy", "equip", "generate", "apply-ai", "gift", "wallet-color"].includes(body?.action)) throw new ApiError(400, "요청을 확인해 줘.");
     await apiRateLimit(db, uid, "point-shop", 20);
     if (body.action === "wallet-color") {

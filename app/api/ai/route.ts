@@ -1,6 +1,7 @@
 import type { WeatherCardData } from "@/lib/ai-weather";
 import { NextResponse } from "next/server";
 import { apiUser, apiRateLimit, ApiError } from "@/lib/api-user";
+import { hasAIConsent } from "@/lib/ai-consent";
 import { requireAIMembership } from "@/lib/membership-server";
 import { aiRetrySeconds } from "@/lib/ai-retry-delay";
 import { VOICE_RESPONSE_STYLE } from "@/lib/ai-voice-text";
@@ -13,8 +14,9 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   try {
     const { db, uid } = await apiUser(req);
+    if (!hasAIConsent(req, "conversation")) throw new ApiError(403, "AI 데이터 공유에 먼저 동의해 주세요.");
     const { messages, robotName, mode, weatherLocation, currentLocation, aei, practice } = await req.json();
-    if (mode !== "study") await requireAIMembership(db, uid);
+    await requireAIMembership(db, uid, mode === "study");
     await apiRateLimit(db, uid, "ai", 20);
     const practiceMode = mode === "study" && (practice === "generate" || practice === "grade") ? practice : null;
     const searchEnabled = mode !== "profile" && !practiceMode;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, BookOpen, Check, CircleAlert, Keyboard, LoaderCircle, Pencil, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BarChart3, BookOpen, Check, CircleAlert, Keyboard, LoaderCircle, Pencil, RotateCcw, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
 import { auth, db } from "@/app/firebase";
@@ -14,7 +14,6 @@ import type { AIMedia } from "@/lib/ai-media";
 import { parsePracticeGrades, parseWorksheet, splitPracticeTable, type PracticeGrade, type PracticeTable, type PracticeWorksheet } from "@/lib/study-practice";
 import "@fontsource/noto-serif-kr/600.css";
 import styles from "./practice.module.css";
-import StudyStatsButton from "@/components/StudyStatsButton";
 import { recordStudyGrades, useStudyTimer } from "@/lib/study-stats";
 
 type Answer = { mode: "text" | "handwriting"; work: string; final: string; ink: boolean };
@@ -209,7 +208,9 @@ export default function StudyPracticePage() {
         <header className={styles.top}>
           <Link href="/studyai" className={styles.back}><ArrowLeft size={17} aria-hidden="true" /> 학습 채팅</Link>
           <div className="flex items-center gap-3">
-            {uid && <StudyStatsButton uid={uid} />}
+            {uid && <Link href="/studyai/stats" onClick={pauseWorksheet} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-sm font-bold text-emerald-900">
+              <BarChart3 size={15} aria-hidden="true" />통계
+            </Link>}
             <BookOpen size={21} aria-hidden="true" className={styles.brand} />
           </div>
         </header>

@@ -8,7 +8,8 @@ type Dependencies = {
   createRecognition: () => Recognition;
   busy: () => boolean;
   prepare?: () => Promise<void>;
-  send: (text: string) => Promise<string | undefined>;
+  send: (text: string, onChunk: (text: string) => void, signal: AbortSignal) => Promise<string | undefined>;
+  streamSpeech?: boolean;
   speak: (text: string, started: () => void, ended: () => void, failed: (message?: string) => void) => () => void;
   state: (state: VoiceState) => void;
   schedule?: typeof setTimeout;
@@ -22,6 +23,7 @@ export class AIVoiceSession {
   private recognition: Recognition | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private stopSpeech: (() => void) | null = null;
+  private request: AbortController | null = null;
   constructor(private deps: Dependencies) {}
   private clearTimer() { if (this.timer !== null) (this.deps.cancel || clearTimeout)(this.timer); this.timer = null; }
   private later(callback: () => void, delay: number) {
@@ -34,6 +36,7 @@ export class AIVoiceSession {
   }
   stop() {
     this.running = false; this.generation++; this.clearTimer(); this.releaseRecognition();
+    this.request?.abort(); this.request = null;
     const cancel = this.stopSpeech; this.stopSpeech = null; cancel?.();
   }
   pause() { this.stop(); this.deps.state({ phase: "paused" }); }
@@ -62,29 +65,65 @@ export class AIVoiceSession {
       submitted = true; this.clearTimer(); this.releaseRecognition();
       if (!transcript.trim()) { this.later(() => this.listen(token), 600); return; }
       this.deps.state({ phase: "thinking" });
-      try {
-        const answer = await this.deps.send(transcript.trim());
-        if (!this.valid(token)) return;
-        if (!answer?.trim()) { this.fail("답변을 받지 못했어. 연결 상태를 확인한 뒤 다시 연결해 줘."); return; }
+      const request = new AbortController();
+      this.request = request;
+      const queue: string[] = [];
+      let consumed = 0, finished = false, playing = false, hasSpeech = false;
+      const play = () => {
+        if (!this.valid(token) || playing) return;
+        const chunk = queue.shift();
+        if (!chunk) {
+          if (finished) this.later(() => this.listen(token), 500);
+          return;
+        }
+        playing = true;
+        hasSpeech = true;
         this.later(() => { if (this.valid(token)) this.fail("목소리 생성이 오래 걸리고 있어. 다시 연결해 줘."); }, 90000);
         let ended = false;
-        const cancelSpeech = this.deps.speak(answer,
+        const cancelSpeech = this.deps.speak(chunk,
           () => { if (this.valid(token) && !ended) { this.clearTimer(); this.deps.state({ phase: "speaking" }); } },
           () => {
             if (!this.valid(token) || ended) return;
-            ended = true; this.clearTimer(); this.stopSpeech = null;
-            this.later(() => this.listen(token), 500);
+            ended = true; playing = false; this.clearTimer(); this.stopSpeech = null;
+            if (!finished && !queue.length) this.deps.state({ phase: "thinking" });
+            play();
           },
           message => { if (this.valid(token) && !ended) this.fail(message || "목소리를 재생하지 못했어. 소리 설정을 확인하고 다시 연결해 줘."); },
         );
         if (this.valid(token) && !ended) this.stopSpeech = cancelSpeech;
-        else cancelSpeech();
+        else if (!ended) cancelSpeech();
+      };
+      const enqueue = (text: string) => {
+        if (!this.valid(token) || !this.deps.streamSpeech) return;
+        const remainder = text.slice(consumed);
+        // A following space confirms sentence punctuation without cutting decimals or URLs.
+        const boundary = /[.!?。！？]+(?:["'”’」』)]*)(?=\s)/g;
+        let from = 0;
+        for (const match of Array.from(remainder.matchAll(boundary))) {
+          const end = match.index! + match[0].length;
+          const sentence = remainder.slice(from, end).trim();
+          if (sentence) queue.push(sentence);
+          from = end;
+        }
+        consumed += from;
+        play();
+      };
+      try {
+        const answer = await this.deps.send(transcript.trim(), enqueue, request.signal);
+        if (!this.valid(token)) return;
+        const tail = answer?.slice(consumed).trim();
+        if (tail) queue.push(tail);
+        if (!queue.length && !hasSpeech) { this.fail("답변을 받지 못했어. 연결 상태를 확인한 뒤 다시 연결해 줘."); return; }
+        finished = true;
+        play();
       } catch (error) { if (this.valid(token)) this.fail(error instanceof Error ? error.message : "연결이 끊겼어. 다시 연결해 줘."); }
+      finally { if (this.request === request) this.request = null; }
     };
     rec.onresult = event => {
       if (!this.valid(token) || submitted) return;
       transcript = Array.from(event.results as ArrayLike<any>).map(result => result[0].transcript).join("");
       // Some engines never emit onend/final. Silence also completes the turn.
+      if (this.deps.streamSpeech && event.results[event.results.length - 1]?.isFinal) { void submit(); return; }
       this.later(() => { void submit(); }, event.results[event.results.length - 1]?.isFinal ? 1000 : 1800);
     };
     rec.onend = () => { void submit(); };
