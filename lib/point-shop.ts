@@ -1,4 +1,11 @@
-export type CosmeticKind = "frame" | "bubble" | "nickname" | "duck" | "background" | "character";
+export type CosmeticKind = "frame" | "bubble" | "nickname" | "duck" | "background" | "character" | "homeHeader";
+export const HOME_HEADER_COLORS: Record<string, { edge: string; shine: string }> = {
+  "home-header-gold": { edge: "#bd862b", shine: "#ffe4a3" },
+  "home-header-silver": { edge: "#8295a9", shine: "#e7f2ff" },
+  "home-header-rose": { edge: "#b76a80", shine: "#ffe0eb" },
+  "home-header-mint": { edge: "#419784", shine: "#baf3df" },
+  "home-header-sapphire": { edge: "#526eb8", shine: "#c0d9ff" },
+};
 export const CHARACTER_IMAGES: Record<string, string> = {
   "character-skybot": "/characters/skybot.webp",
   "character-heartbot": "/characters/heartbot.webp",
@@ -7,6 +14,11 @@ export const CHARACTER_IMAGES: Record<string, string> = {
   "character-glassesbot": "/characters/glassesbot.webp",
 };
 export const POINT_ITEMS = [
+  { id: "home-header-gold", kind: "homeHeader", name: "골드 테두리", price: 15, detail: "홈 헤더를 감싸는 따뜻한 금빛" },
+  { id: "home-header-silver", kind: "homeHeader", name: "실버 테두리", price: 15, detail: "서늘하고 맑은 은빛" },
+  { id: "home-header-rose", kind: "homeHeader", name: "로즈 테두리", price: 15, detail: "부드럽게 빛나는 장밋빛" },
+  { id: "home-header-mint", kind: "homeHeader", name: "민트 테두리", price: 15, detail: "산뜻하고 은은한 민트빛" },
+  { id: "home-header-sapphire", kind: "homeHeader", name: "사파이어 테두리", price: 15, detail: "깊고 선명한 푸른빛" },
   { id: "frame-water", kind: "frame", name: "물방울 액자", price: 15, detail: "맑은 하늘색 유리 테두리" },
   { id: "frame-jelly", kind: "frame", name: "젤리 액자", price: 15, detail: "분홍과 보라가 흐르는 테두리" },
   { id: "frame-star", kind: "frame", name: "별빛 액자", price: 15, detail: "반짝이는 금빛 테두리" },

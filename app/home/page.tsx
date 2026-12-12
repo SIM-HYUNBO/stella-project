@@ -18,7 +18,7 @@ import { auth, db } from "../firebase";
 import { collection, doc, getDoc, getDocs, query, where, onSnapshot, setDoc, updateDoc, orderBy, serverTimestamp } from "firebase/firestore";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import PageContainer from "@/components/PageContainer";
-import { CosmeticName } from "@/components/PointCosmetics";
+import { CosmeticName, HomeHeaderEdge, usePointCosmetics } from "@/components/PointCosmetics";
 import TextAvatar from "@/components/TextAvatar";
 import LoadingScreen from "@/components/LoadingScreen";
 import AppRating from "@/components/AppRating";
@@ -64,6 +64,7 @@ export default function HomePage() {
   const hidden = useHiddenFriends();
   const router = useRouter();
   const [nickname, setNickname] = useState<string | null>(null);
+  const homeCosmetics = usePointCosmetics(nickname || "");
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [uid, setUid] = useState<string | null>(null);
   const [friends, setFriends] = useState<Friend[]>([]);
@@ -523,7 +524,8 @@ export default function HomePage() {
           <AppInstallButton />
 
           {/* ── 히어로 ── */}
-          <div className={`${panels.panel} ${panels.hero} rounded-[32px] overflow-hidden`}>
+          <div className={`${panels.panel} ${panels.hero} relative rounded-[32px] overflow-hidden`}>
+            <HomeHeaderEdge value={homeCosmetics.homeHeader} />
             <div className="p-6 relative">
               <div className="absolute top-0 right-0 w-52 h-52 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2" />
               <div className="absolute bottom-0 left-0 w-36 h-36 rounded-full bg-white/10 translate-y-1/2 -translate-x-1/2" />

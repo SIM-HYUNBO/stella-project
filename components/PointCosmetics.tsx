@@ -4,7 +4,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { auth, db } from "@/app/firebase";
 import { apiFetch } from "@/lib/api-fetch";
-import { POINT_ITEMS, CosmeticSelection, validCosmetics } from "@/lib/point-shop";
+import { HOME_HEADER_COLORS, POINT_ITEMS, CosmeticSelection, validCosmetics } from "@/lib/point-shop";
 
 const Context = createContext<{ values: Record<string, CosmeticSelection>; register: (name: string) => void }>({ values: {}, register: () => {} });
 export function PointCosmeticsProvider({ children }: { children: ReactNode }) {
@@ -33,6 +33,11 @@ export function usePointCosmetics(nickname: string) {
 export function CosmeticName({ nickname }: { nickname: string }) {
   const c = usePointCosmetics(nickname);
   return <span className="points-name" data-effect={c.nickname}>{nickname}</span>;
+}
+export function HomeHeaderEdge({ value }: { value?: string }) {
+  const color = value ? HOME_HEADER_COLORS[value] : undefined;
+  return color?.edge ? <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] border-2"
+    style={{ borderColor: color.edge, boxShadow: `inset 0 0 0 1px ${color.shine}` }} /> : null;
 }
 export function DuckBadge({ outfit }: { outfit?: string }) {
   if (!outfit) return null;

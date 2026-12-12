@@ -53,6 +53,19 @@ test('unowned items cannot be equipped, unknown products fail, insufficient fund
   assert.equal((await api.post({ action: 'buy', itemId: 'frame-star' })).status, 400);
   assert.equal((await api.get()).body.balance, 0);
 });
+test('home header trims can be purchased, cleared and re-equipped without another debit', async () => {
+  const api = setup();
+  const itemId = 'home-header-gold';
+  assert.equal((await api.post({ action: 'equip', itemId })).status, 403);
+  const purchase = await api.post({ action: 'buy', itemId });
+  assert.equal(purchase.body.balance, 85);
+  assert.equal(purchase.body.equipped.homeHeader, itemId);
+  assert.equal(catalog.validCosmetics({ homeHeader: itemId }).homeHeader, itemId);
+  assert.equal((await api.post({ action: 'equip', itemId: 'none', kind: 'homeHeader' })).body.equipped.homeHeader, undefined);
+  const reapplied = await api.post({ action: 'equip', itemId });
+  assert.equal(reapplied.body.equipped.homeHeader, itemId);
+  assert.equal(reapplied.body.balance, 85);
+});
 test('Korean calendar monthly credits are idempotent, upgrade grants only the difference, expired/free trials receive none', () => {
   const before = Date.parse('2026-11-30T14:59:00Z'), next = Date.parse('2026-11-30T15:00:00Z');
   let wallet = catalog.settlePoints(null, 'light', true, before);
