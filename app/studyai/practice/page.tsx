@@ -192,6 +192,18 @@ export default function StudyPracticePage() {
       if (uid && auth.currentUser?.uid === uid) recordStudyGrades(uid, results.map(result => result.result));
       setGrades(current => ({ ...current, ...Object.fromEntries(results.map(result => [result.number, result])) }));
       requestAnimationFrame(() => feedbackSection.current?.focus());
+      const notes = results.filter(result => result.result !== "unclear").map(result => ({
+        ...worksheet.questions[result.number - 1], topic: worksheet.topic, feedback: result.feedback,
+        result: result.result, answer: handwritten(answers[result.number - 1]) ? "손글씨로 제출" : answers[result.number - 1].final.trim(),
+      }));
+      if (notes.length && uid && auth.currentUser?.uid === uid) {
+        try {
+          const response = await apiFetch("/api/study-mistakes", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: notes }),
+          });
+          if (!response.ok) throw new Error();
+        } catch { setError("채점은 끝났지만 오답 노트에 저장하지 못했어."); }
+      }
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "채점하지 못했어. 다시 시도해 줘.");
     } finally {
@@ -208,6 +220,7 @@ export default function StudyPracticePage() {
         <header className={styles.top}>
           <Link href="/studyai" className={styles.back}><ArrowLeft size={17} aria-hidden="true" /> 학습 채팅</Link>
           <div className="flex items-center gap-3">
+            {uid && <Link href="/studyai/mistakes" onClick={pauseWorksheet} className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl border border-emerald-200 bg-white px-3 text-sm font-bold text-emerald-900">오답 노트</Link>}
             {uid && <Link href="/studyai/stats" onClick={pauseWorksheet} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-sm font-bold text-emerald-900">
               <BarChart3 size={15} aria-hidden="true" />통계
             </Link>}

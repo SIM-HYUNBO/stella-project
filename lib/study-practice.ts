@@ -22,7 +22,7 @@ function parseObject(text: string) {
   }
 }
 
-function parseTable(input: unknown): PracticeTable | undefined {
+export function parseTable(input: unknown): PracticeTable | undefined {
   if (!input || typeof input !== "object") return;
   const { headers, rows } = input as PracticeTable;
   const validCell = (cell: unknown) => (typeof cell === "string" || typeof cell === "number") && String(cell).length <= 160;
