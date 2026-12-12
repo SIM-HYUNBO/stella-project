@@ -25,6 +25,7 @@ import AIAssistantPortrait from "@/components/AIAssistantPortrait";
 import { readAIStream } from "@/lib/ai-stream";
 import { db } from "@/app/firebase";
 import { watchAuthState } from "../authService";
+import { useStudyTimer } from "@/lib/study-stats";
 
 import {
   writeBatch, collection,
@@ -671,6 +672,7 @@ export default function StudyAIPage() {
   const [retryingId, setRetryingId] = useState<string | null>(null);
   const [user, setUser] =
     useState<any>(null);
+  useStudyTimer(user?.uid);
 
   const [messages, setMessages] =
     useState<StudyMsg[]>([]);

@@ -14,6 +14,8 @@ import type { AIMedia } from "@/lib/ai-media";
 import { parsePracticeGrades, parseWorksheet, splitPracticeTable, type PracticeGrade, type PracticeTable, type PracticeWorksheet } from "@/lib/study-practice";
 import "@fontsource/noto-serif-kr/600.css";
 import styles from "./practice.module.css";
+import StudyStatsButton from "@/components/StudyStatsButton";
+import { recordStudyGrades, useStudyTimer } from "@/lib/study-stats";
 
 type Answer = { mode: "text" | "handwriting"; work: string; final: string; ink: boolean };
 const blankAnswer = (): Answer => ({ mode: "text", work: "", final: "", ink: false });
@@ -67,6 +69,7 @@ function handwritingSheet(pads: { number: number; canvas: HTMLCanvasElement }[])
 
 export default function StudyPracticePage() {
   const [uid, setUid] = useState<string | null | undefined>(undefined);
+  useStudyTimer(uid);
   const [worksheet, setWorksheet] = useState<PracticeWorksheet | null>(null);
   const [answers, setAnswers] = useState(freshAnswers);
   const [grades, setGrades] = useState<Record<number, PracticeGrade>>({});
@@ -187,6 +190,7 @@ export default function StudyPracticePage() {
       const raw = await askPractice("grade", JSON.stringify(submissions), controller.signal, handwritingSheet(handwriting));
       if (controller.signal.aborted) return;
       const results = parsePracticeGrades(raw, remaining);
+      if (uid && auth.currentUser?.uid === uid) recordStudyGrades(uid, results.map(result => result.result));
       setGrades(current => ({ ...current, ...Object.fromEntries(results.map(result => [result.number, result])) }));
       requestAnimationFrame(() => feedbackSection.current?.focus());
     } catch (cause) {
@@ -204,7 +208,10 @@ export default function StudyPracticePage() {
       <div className={styles.shell}>
         <header className={styles.top}>
           <Link href="/studyai" className={styles.back}><ArrowLeft size={17} aria-hidden="true" /> 학습 채팅</Link>
-          <BookOpen size={21} aria-hidden="true" className={styles.brand} />
+          <div className="flex items-center gap-3">
+            {uid && <StudyStatsButton uid={uid} />}
+            <BookOpen size={21} aria-hidden="true" className={styles.brand} />
+          </div>
         </header>
         <section className={styles.hero}>
           <div className={styles.heroCopy}>
