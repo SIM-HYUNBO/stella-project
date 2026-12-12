@@ -258,7 +258,7 @@ export default function ProfilePage() {
       <Link href="/points" className="jelly-panel flex items-center justify-between rounded-2xl bg-white p-5 text-slate-700"><span><b className="text-sm">P 지갑 · 꾸미기 상점</b><small className="block mt-1 text-xs text-slate-400">내 포인트로 나답게 꾸며 봐</small></span><ChevronRight size={18} /></Link>
       <ProfileActivityChart uid={user.uid} />
       <section className={styles.menuCard} aria-label="프로필 메뉴"><button type="button" onClick={() => setShowQR(true)}><span className={styles.menuIcon}><QrCode size={20} strokeWidth={1.6} /></span><span><b>내 친구 초대장</b><small>QR코드로 더 가깝게</small></span><ChevronRight size={17} /></button>
-        <button type="button" onClick={() => router.push("/studyai")}>
+        <button type="button" onClick={() => router.replace("/studyai")}>
           <span className={styles.menuIcon}><BookOpen size={19} strokeWidth={1.6} aria-hidden="true" /></span>
           <span><b>학습하기</b></span>
           <ChevronRight size={17} aria-hidden="true" />
