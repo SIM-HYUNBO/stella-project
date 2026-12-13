@@ -16,7 +16,7 @@ export function wallpaperBackground(image: string): CSSProperties {
   return {
     backgroundImage: `linear-gradient(rgba(255,255,255,0.6), rgba(255,255,255,0.6)), url("${image}")`,
     backgroundSize: "cover, cover",
-    backgroundPosition: "center, center",
+    backgroundPosition: "center, center bottom",
     backgroundRepeat: "no-repeat, no-repeat",
     backgroundAttachment: "scroll",
   };
