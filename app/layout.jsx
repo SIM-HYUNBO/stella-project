@@ -22,6 +22,7 @@ import { FontProvider } from "./FontContext";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import FCMToken from "@/components/FCMToken";
 import NativePush from "@/components/NativePush";
+import NativePurchases from "@/components/NativePurchases";
 import AccountModerationGate from "@/components/AccountModerationGate";
 import AppBadge from "@/components/AppBadge";
 import ActiveChatUsers from "@/components/ActiveChatUsers";
@@ -79,6 +80,7 @@ export default function RootLayout({ children }) {
             <AccountModerationGate><HiddenFriendsProvider><ActiveChatUsers>
             <FCMToken />
             <NativePush />
+            <NativePurchases />
             <RecordAppVisit />
 
             {/* 앱 아이콘 배지 */}

@@ -1,6 +1,6 @@
 {
   "name": "stella-project",
-  "version": "1.5.70",
+  "version": "1.5.71",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -26,6 +26,7 @@
     "@fontsource/noto-serif-kr": "5.3.2",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
+    "@revenuecat/purchases-capacitor": "^15.2.0",
     "@vladmandic/face-api": "^1.7.15",
     "antd": "^5.27.6",
     "express": "^5.2.1",

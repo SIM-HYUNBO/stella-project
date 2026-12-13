@@ -1,8 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import BackButton from "@/components/BackButton";
 import Link from "next/link";
 import LightTrialNotice from "@/components/LightTrialNotice";
+import { isNativeApp } from "@/lib/native-push";
+import { currentCustomerInfo, planFromCustomerInfo, planPackage, purchasePlan, type PlanId } from "@/lib/purchases";
+import type { PurchasesPackage } from "@revenuecat/purchases-capacitor";
 
 const ACCENT = {
   none: {
@@ -35,12 +39,48 @@ const ACCENT = {
 } as const;
 
 const plans = [
-  { name: "LIGHT", label: "라이트", price: "2,000", accent: "none", points: "10", study: false, preview: false, all: false },
-  { name: "PREMIUM", label: "프리미엄", price: "5,000", accent: "sky", points: "200", study: true, preview: true, all: false },
-  { name: "MEGA", label: "메가", price: "8,000", accent: "gold", points: "500", study: true, preview: true, all: true },
+  { name: "LIGHT", tier: "light", label: "라이트", price: "2,000", accent: "none", points: "10", study: false, preview: false, all: false },
+  { name: "PREMIUM", tier: "premium", label: "프리미엄", price: "5,000", accent: "sky", points: "200", study: true, preview: true, all: false },
+  { name: "MEGA", tier: "mega", label: "메가", price: "8,000", accent: "gold", points: "500", study: true, preview: true, all: true },
 ] as const;
 
 export default function UpgradePage() {
+  const native = isNativeApp();
+  const [packages, setPackages] = useState<Partial<Record<PlanId, PurchasesPackage | null>>>({});
+  const [currentPlan, setCurrentPlan] = useState<PlanId | "free" | null>(null);
+  const [purchasing, setPurchasing] = useState<PlanId | null>(null);
+  const [purchaseError, setPurchaseError] = useState("");
+
+  useEffect(() => {
+    if (!native) return;
+    let cancelled = false;
+    void (async () => {
+      const info = await currentCustomerInfo().catch(() => null);
+      if (!cancelled && info) setCurrentPlan(planFromCustomerInfo(info));
+      for (const plan of plans) {
+        const pkg = await planPackage(plan.tier).catch(() => null);
+        if (!cancelled) setPackages(prev => ({ ...prev, [plan.tier]: pkg }));
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [native]);
+
+  async function buy(tier: PlanId) {
+    const pkg = packages[tier];
+    if (!pkg || purchasing) return;
+    setPurchasing(tier);
+    setPurchaseError("");
+    try {
+      const info = await purchasePlan(pkg);
+      setCurrentPlan(planFromCustomerInfo(info));
+    } catch (error) {
+      const userCancelled = error && typeof error === "object" && "userCancelled" in error && (error as { userCancelled?: boolean }).userCancelled;
+      if (!userCancelled) setPurchaseError("구매를 완료하지 못했어. 잠시 후 다시 시도해 줘.");
+    } finally {
+      setPurchasing(null);
+    }
+  }
+
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#080e19] text-white selection:bg-sky-300 selection:text-slate-900">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -63,6 +103,7 @@ export default function UpgradePage() {
           <p className="mt-6 text-sm leading-relaxed text-slate-400">라이트·프리미엄·메가, 나에게 맞는 와기를 만나 봐.</p>
           <p className="mt-5 inline-flex rounded-full border border-sky-200/20 bg-sky-200/10 px-4 py-2 text-xs font-medium text-sky-200">첫 1개월 무료 체험 · 오픈 예정</p>
           <LightTrialNotice />
+          {purchaseError && <p role="alert" className="mt-4 text-sm text-rose-300">{purchaseError}</p>}
         </div>
 
         <div className="grid gap-5 sm:grid-cols-3 sm:gap-6">
@@ -104,10 +145,19 @@ export default function UpgradePage() {
                   {plan.preview && <li className="flex items-center gap-2"><span aria-hidden="true" className={a.mark}>✓</span>새 기능 미리보기</li>}
                   {plan.all && <li className="flex items-center gap-2"><span aria-hidden="true" className={a.mark}>✓</span>모든 기능 다 포함</li>}
                 </ul>
-                <button type="button" disabled className={`flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl border text-sm font-medium ${a.button}`}>
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
-                  1개월 무료 체험 준비 중
-                </button>
+                {(() => {
+                  const owned = currentPlan === plan.tier;
+                  const pkg = packages[plan.tier];
+                  const ready = native && pkg;
+                  const label = owned ? "이용 중" : purchasing === plan.tier ? "구매 처리 중…" : ready ? `${pkg.product.priceString}으로 시작하기` : native ? "상품 준비 중" : "앱에서 구매할 수 있어";
+                  return (
+                    <button type="button" disabled={owned || !ready || purchasing !== null} onClick={() => buy(plan.tier)}
+                      className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border text-sm font-medium ${ready && !owned ? "" : "cursor-not-allowed"} ${a.button}`}>
+                      {!ready && <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>}
+                      {label}
+                    </button>
+                  );
+                })()}
               </section>
             );
           })}
