@@ -607,11 +607,11 @@ function RobotPage() {
               disabled={!textRequest && (isStreaming || mediaBusy || !historyReady || (!input.trim() && !pendingMedia))}
               className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full text-white transition active:scale-90 disabled:opacity-40"
               style={{
-                background: textRequest ? "#0284c7" : `linear-gradient(145deg, ${accent.from}, ${accent.to})`,
+                background: textRequest ? "#4b94b5" : `linear-gradient(145deg, ${accent.from}, ${accent.to})`,
                 boxShadow: textRequest ? undefined : `0 6px 20px ${accent.shadow}, inset 0 1px 0 rgba(255,255,255,0.4)`,
               }}>
               {textRequest ? (
-                <span aria-hidden="true" className="size-3 rounded-sm bg-sky-100" />
+                <span aria-hidden="true" className="size-3 rounded-sm bg-[#edfaff]" />
               ) : (
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
