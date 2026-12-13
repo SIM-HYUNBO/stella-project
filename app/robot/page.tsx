@@ -577,43 +577,47 @@ function RobotPage() {
               placeholder={isStreaming ? "응답 중이야..." : `${robotName}에게 말해봐...`}
               disabled={isStreaming || mediaBusy || !historyReady}
               className="relative min-w-0 flex-1 bg-transparent text-[13.5px] text-gray-700 placeholder:text-gray-400 outline-none disabled:opacity-50 font-medium z-10"/>
-            {textRequest ? (
-              <button type="button" aria-label="답변 중지" title="답변 중지"
-                onClick={() => { textRequest.abort(); setTextRequest(null); }}
-                className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-slate-800 text-white transition active:scale-90">
+            <button type="button" aria-label="음성 입력" title="음성 입력" onClick={startVoice} disabled={isStreaming || isListening}
+              className="relative z-10 w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90"
+              style={{
+                background: isListening
+                  ? `linear-gradient(145deg, ${accent.from}, ${accent.to})`
+                  : "linear-gradient(145deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6))",
+                boxShadow: isListening
+                  ? `0 6px 20px ${accent.shadow}, inset 0 1px 0 rgba(255,255,255,0.4)`
+                  : "0 3px 10px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9)",
+              }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke={isListening ? "white" : accent.from} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="9" y="2" width="6" height="12" rx="3"/>
+                <path d="M5 10a7 7 0 0 0 14 0"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="9" y1="23" x2="15" y2="23"/>
+              </svg>
+            </button>
+            <button type="button" aria-label={textRequest ? "답변 중지" : "전송"} title={textRequest ? "답변 중지" : "전송"}
+              onClick={() => {
+                if (textRequest) {
+                  textRequest.abort();
+                  setTextRequest(null);
+                } else {
+                  void send();
+                }
+              }}
+              disabled={!textRequest && (isStreaming || mediaBusy || !historyReady || (!input.trim() && !pendingMedia))}
+              className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full text-white transition active:scale-90 disabled:opacity-40"
+              style={{
+                background: textRequest ? "#1e293b" : `linear-gradient(145deg, ${accent.from}, ${accent.to})`,
+                boxShadow: textRequest ? undefined : `0 6px 20px ${accent.shadow}, inset 0 1px 0 rgba(255,255,255,0.4)`,
+              }}>
+              {textRequest ? (
                 <span aria-hidden="true" className="size-3 rounded-sm bg-current" />
-              </button>
-            ) : input.trim() || pendingMedia ? (
-              <button onClick={() => send()} disabled={isStreaming || mediaBusy || !historyReady}
-                className="relative z-10 w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90"
-                style={{
-                  background: `linear-gradient(145deg, ${accent.from}, ${accent.to})`,
-                  boxShadow: `0 6px 20px ${accent.shadow}, inset 0 1px 0 rgba(255,255,255,0.4)`,
-                }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              ) : (
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
                 </svg>
-              </button>
-            ) : (
-              <button onClick={startVoice} disabled={isStreaming || isListening}
-                className="relative z-10 w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90"
-                style={{
-                  background: isListening
-                    ? `linear-gradient(145deg, ${accent.from}, ${accent.to})`
-                    : "linear-gradient(145deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6))",
-                  boxShadow: isListening
-                    ? `0 6px 20px ${accent.shadow}, inset 0 1px 0 rgba(255,255,255,0.4)`
-                    : "0 3px 10px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9)",
-                }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                  stroke={isListening ? "white" : accent.from} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="9" y="2" width="6" height="12" rx="3"/>
-                  <path d="M5 10a7 7 0 0 0 14 0"/>
-                  <line x1="12" y1="19" x2="12" y2="23"/>
-                  <line x1="9" y1="23" x2="15" y2="23"/>
-                </svg>
-              </button>
-            )}
+              )}
+            </button>
           </div>
         </div>
 
