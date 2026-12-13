@@ -1,5 +1,5 @@
 "use client";
-import { ClipboardList as UiClipboardList, Image as UiImage, Lock as UiLock, Music2 as UiMusic2, Pencil as UiPencil, Pin as UiPin, Reply as UiReply, Siren as UiSiren, Trash2 as UiTrash2, Users as UiUsers } from "lucide-react";
+import { ClipboardList as UiClipboardList, Image as UiImage, Lock as UiLock, Music2 as UiMusic2, Pencil as UiPencil, Pin as UiPin, Reply as UiReply, Siren as UiSiren, Trash2 as UiTrash2 } from "lucide-react";
 
 
 import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointment";
@@ -918,13 +918,6 @@ export default function MeetingRoomPage() {
         </p>
         <span className="text-orange-300 text-xs"><UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
       </button>
-
-      {/* 멤버 */}
-      <div className="px-4 py-2 bg-white/60">
-        <div className="text-xs text-sky-600 truncate font-semibold">
-          <UiUsers aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {currentRoom?.members.filter(name => hidden.visible(null, name)).join(", ")}
-        </div>
-      </div>
 
       {/* 메시지 */}
       <div className="relative flex-1 min-h-0 flex flex-col">

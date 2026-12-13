@@ -1,5 +1,5 @@
 "use client";
-import { CircleHelp as UiCircleHelp, Dice5 as UiDice5, Hand as UiHand, Image as UiImage, ListOrdered as UiListOrdered, Lock as UiLock, MessageCircle as UiMessageCircle, Music2 as UiMusic2, PartyPopper as UiPartyPopper, Pencil as UiPencil, Reply as UiReply, Sparkles as UiSparkles, Trash2 as UiTrash2, Users as UiUsers } from "lucide-react";
+import { CircleHelp as UiCircleHelp, Dice5 as UiDice5, Hand as UiHand, Image as UiImage, ListOrdered as UiListOrdered, Lock as UiLock, MessageCircle as UiMessageCircle, Music2 as UiMusic2, PartyPopper as UiPartyPopper, Pencil as UiPencil, Reply as UiReply, Sparkles as UiSparkles, Trash2 as UiTrash2 } from "lucide-react";
 import InterfaceText from "@/components/InterfaceText";
 
 
@@ -1518,14 +1518,6 @@ export default function GroupChat() {
           })}
         </div>
       )}
-
-      {/* 멤버 */}
-      <div className="px-4 py-2 bg-white/60">
-        <div className="text-xs text-sky-600 truncate font-semibold">
-          <UiUsers aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" "}
-          {currentRoom?.members.filter(name => hidden.visible(null, name)).join(", ")}
-        </div>
-      </div>
 
       {wordGame?.active && (
         <div className="flex items-center justify-between px-4 py-2 bg-sky-50 border-b border-sky-100 shrink-0">
