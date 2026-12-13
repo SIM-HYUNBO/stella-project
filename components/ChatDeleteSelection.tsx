@@ -4,17 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { doc, writeBatch } from "firebase/firestore";
 import { db } from "@/app/firebase";
 import { Check, Trash2 } from "lucide-react";
+import { readHiddenChatMessages, watchHiddenChatMessages, writeHiddenChatMessages } from "@/lib/hidden-chat-messages";
 import styles from "./chat-jelly.module.css";
 
 type Message = { id: string; from: string; type?: string };
 const maxSelection = 500;
-
-function storedHidden(key: string): string[] {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(value) ? value.filter(id => typeof id === "string") : [];
-  } catch { return []; }
-}
 
 export function useChatDeleteSelection<T extends Message>(scope: string | undefined, path: string[], messages: T[], nickname: string | null) {
   const [selection, setSelection] = useState<{ scope: string; ids: string[] } | null>(null);
@@ -25,13 +19,12 @@ export function useChatDeleteSelection<T extends Message>(scope: string | undefi
   const key = scope ? `wagie-hidden-messages:${path[0]}:${scope}` : "";
   useEffect(() => {
     setSelection(null);
-    if (!key) return;
-    const refresh = () => setHidden({ key, ids: storedHidden(key) });
+    if (!scope) return;
+    const root = path[0];
+    const refresh = () => setHidden({ key, ids: Array.from(readHiddenChatMessages(root, scope)) });
     refresh();
-    const onStorage = (event: StorageEvent) => { if (event.key === key || event.key === null) refresh(); };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, [key]);
+    return watchHiddenChatMessages(root, scope, refresh);
+  }, [key, scope, path[0]]);
   const active = Boolean(scope && selection?.scope === scope);
   const deleteForEveryone = (message: Message) => Boolean(nickname && message.from === nickname
     && !["appointment", "system", "urgent"].includes(message.type ?? ""));
@@ -64,10 +57,9 @@ export function useChatDeleteSelection<T extends Message>(scope: string | undefi
       const items = visibleMessages.filter(message => selected.has(message.id));
       const own = items.filter(deleteForEveryone);
       const local = items.filter(message => !deleteForEveryone(message));
-      if (local.length) {
-        const next = Array.from(new Set([...storedHidden(key), ...local.map(message => message.id)]));
-        localStorage.setItem(key, JSON.stringify(next));
-        setHidden({ key, ids: next });
+      if (local.length && scope) {
+        const next = new Set([...Array.from(readHiddenChatMessages(path[0], scope)), ...local.map(message => message.id)]);
+        writeHiddenChatMessages(path[0], scope, next);
         hiddenLocally = true;
       }
       if (own.length) {

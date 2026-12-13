@@ -21,11 +21,18 @@ export async function GET(req: NextRequest) {
       friendIds(db, uid),
     ]);
     const friends = ids.length ? await db.getAll(...ids.map(id => db.collection("users").doc(id))) : [];
+    const summaries = await Promise.all(rooms.docs.map(async doc => {
+      const room = doc.data() as SpyRoom & { latestMessage?: SpyRoom["messages"][number]; historyMigrated?: boolean };
+      let last = room.latestMessage ?? room.messages?.at(-1);
+      if (!last && room.startedAt && room.historyMigrated) {
+        const snapshot = await doc.ref.collection("messages").orderBy("at", "desc").limit(1).get();
+        last = snapshot.docs[0]?.data() as typeof last;
+      }
+      const latest = last ? { text: last.text, at: last.at, uid: last.uid, name: room.members.find(member => member.uid === last.uid)?.name } : undefined;
+      return { id: doc.id, name: room.name, count: room.members.length, startedAt: room.startedAt, createdAt: room.createdAt, latest };
+    }));
     return json({ uid, friends: friends.filter(d => d.exists).map(d => ({ uid: d.id, name: d.data()?.nickname || "친구" })),
-      rooms: rooms.docs.map(d => {
-        const r = d.data() as SpyRoom;
-        return { id: d.id, name: r.name, count: r.members.length, startedAt: r.startedAt, createdAt: r.createdAt };
-      }).sort((a, b) => b.createdAt - a.createdAt) });
+      rooms: summaries.sort((a, b) => b.createdAt - a.createdAt) });
   } catch (error) { return fail(error); }
 }
 
@@ -99,6 +106,7 @@ export async function POST(req: NextRequest) {
           const item = { id, uid, text: message, at: now };
           tx.set(history.doc(id), item);
           recent.push(item);
+          tx.update(ref, { latestMessage: item });
         }
       }
       const combined = [...recent, ...legacy].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

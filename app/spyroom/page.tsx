@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronLeft as BackIcon } from "lucide-react";
+import { ChevronLeft as BackIcon, Plus } from "lucide-react";
 import listCards from "@/app/avatar/friend-list.module.css";
 
 import { useChatDraft } from "@/app/hooks/useChatDraft";
 import { useHiddenFriends } from "@/components/HiddenFriends";
+import ChatListTime from "@/components/ChatListTime";
 import SpyIcon from "@/components/SpyIcon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -13,7 +14,7 @@ import LoadingScreen from "@/components/LoadingScreen";
 import { apiFetch } from "@/lib/api-fetch";
 import type { SpyMember, SpyMessage } from "@/lib/spy-room";
 
-type RoomSummary = { id: string; name: string; count: number; startedAt: number | null };
+type RoomSummary = { id: string; name: string; count: number; startedAt: number | null; latest?: { text: string; at: number; uid: string; name?: string } };
 type RoomView = { id: string; name: string; members: SpyMember[]; online: string[]; startedAt: number | null; role: "spy" | "member" | null; mission: string | null; messages: SpyMessage[]; hasMore: boolean };
 type Lobby = { uid: string; rooms: RoomSummary[]; friends: SpyMember[] };
 const inputClass = "min-w-0 rounded-2xl border border-sky-200 bg-white px-4 py-2.5 text-sm text-slate-800 focus-visible:outline-sky-400";
@@ -53,6 +54,13 @@ export default function SpyRoomPage() {
     catch (e) { setError(errorText(e)); }
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    if (entry) return;
+    const refreshOnFocus = () => { void refresh(); };
+    window.addEventListener("focus", refreshOnFocus);
+    return () => window.removeEventListener("focus", refreshOnFocus);
+  }, [entry, refresh]);
 
   useEffect(() => {
     if (!entry) return;
@@ -133,7 +141,8 @@ export default function SpyRoomPage() {
   return (
     <PageContainer>
       <div className="flex flex-col bg-gray-50 pb-20">
-        <header className="px-4 py-4">
+        <header className="relative px-4 py-4 pr-16">
+          {!entry && <div className="absolute right-4 top-3"><button type="button" aria-label="스파이방 만들기" aria-expanded={creating} onClick={() => setCreating(open => !open)} disabled={!lobby} className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-sm transition hover:bg-sky-50 disabled:opacity-40"><Plus size={20} aria-hidden="true" /></button></div>}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xl font-black bg-yellow-200">WAGIE SPY</span>
             <Link href="/groupchat" className="inline-flex items-center gap-1 rounded-xl bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-600">
@@ -196,7 +205,6 @@ export default function SpyRoomPage() {
           <div className="space-y-3 px-3">
             {!lobby && !error && <LoadingScreen />}
             <div className="flex flex-col items-end gap-2">
-              <button type="button" className={`${primary} w-full`} disabled={!lobby} onClick={() => setCreating(v => !v)}>{creating ? "만들기 닫기" : "+ 스파이방 만들기"}</button>
               <button type="button" className={secondary} onClick={() => void refresh()}>목록 새로고침</button>
             </div>
             {creating && <form className="space-y-3 rounded-2xl bg-white p-4" onSubmit={e => { e.preventDefault(); void create(); }}>
@@ -210,9 +218,22 @@ export default function SpyRoomPage() {
               </fieldset>
               <button className={`${primary} w-full`} disabled={busy || !invited.length || !name.trim()}>만들기</button>
             </form>}
-            {lobby?.rooms.map(item => <button type="button" key={item.id} onClick={() => open(item.id)} className={`${listCards.card} flex w-full items-center justify-between gap-2 px-4 py-3 text-left`}>
-              <span className="min-w-0 truncate font-bold text-slate-800">{item.name}</span><span className="shrink-0 text-xs text-slate-500">{item.count}명 · {item.startedAt ? "진행 중" : "입장 대기"}</span>
-            </button>)}
+            {lobby?.rooms.map(item => {
+              const latest = item.latest && hidden.visible(item.latest.uid, item.latest.name) ? item.latest : undefined;
+              return (
+                <button type="button" key={item.id} onClick={() => open(item.id)} className={`${listCards.card} flex w-full items-center gap-3 px-4 py-3 text-left`}>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate font-bold text-slate-800">{item.name}</span>
+                      <span className="shrink-0 text-sm tabular-nums text-slate-500"><span className="sr-only">멤버 수 </span>{item.count}</span>
+                      <span className="shrink-0 text-xs text-slate-500">{item.startedAt ? "진행 중" : "입장 대기"}</span>
+                    </div>
+                    <div className="mt-0.5 truncate text-xs text-slate-500">{latest?.text || "대화 없음"}</div>
+                  </div>
+                  <ChatListTime timestamp={latest?.at} />
+                </button>
+              );
+            })}
             {lobby && !lobby.rooms.length && <p className="rounded-2xl bg-white p-5 text-center text-sm text-slate-500">아직 스파이방이 없어. 친구를 초대해서 시작해 봐!</p>}
           </div>
         )}

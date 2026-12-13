@@ -4,9 +4,11 @@ import { ClipboardList as UiClipboardList, Image as UiImage, Lock as UiLock, Mus
 
 import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointment";
 
-import { ChevronLeft as BackIcon } from "lucide-react";
+import { ChevronLeft as BackIcon, Palette, Plus } from "lucide-react";
 import { CosmeticName } from "@/components/PointCosmetics";
 import TextAvatar from "@/components/TextAvatar";
+import ChatListTime from "@/components/ChatListTime";
+import { useRoomListMessages } from "@/app/hooks/useRoomListMessages";
 import { useRoomMemberPhotos } from "@/app/hooks/useRoomMemberPhotos";
 import PhotoAlbum from "@/components/PhotoAlbum";
 import PendingPhotos, { PendingPhoto } from "@/components/PendingPhotos";
@@ -198,7 +200,6 @@ export default function MeetingRoomPage() {
   const [newRoomNameEdit, setNewRoomNameEdit] = useState("");
   const [showTopicEdit, setShowTopicEdit] = useState(false);
   const [topicInput, setTopicInput] = useState("");
-  const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
 
   const chatScroll = useChatScroll(currentRoom?.id, messages, nickname);
 
@@ -267,21 +268,7 @@ export default function MeetingRoomPage() {
     });
   }, [nickname]);
 
-  // 읽지 않은 메시지 수
-  useEffect(() => {
-    if (!nickname || rooms.length === 0) return;
-    const unsubs = rooms.map((room) => {
-      const q = query(collection(db, "meeting_rooms", room.id, "messages"));
-      return onSnapshot(q, (snap) => {
-        const count = snap.docs.filter((d) => {
-          const data = d.data();
-          return data.from !== nickname && !(data.readBy || []).includes(nickname);
-        }).length;
-        setUnreadCounts((prev) => ({ ...prev, [room.id]: count }));
-      });
-    });
-    return () => unsubs.forEach((u) => u());
-  }, [rooms.map((r) => r.id).join(","), nickname]);
+  const { unreadCounts, roomPreviews } = useRoomListMessages("meeting_rooms", rooms.map(room => room.id), nickname, uid);
 
   // currentRoom 동기화
   useEffect(() => {
@@ -881,9 +868,11 @@ export default function MeetingRoomPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={(e) => { e.stopPropagation(); setShowThemePicker(p => !p); }}
-            className="w-7 h-7 rounded-full border-2 border-white shadow-md hover:scale-110 transition-transform"
-            style={{ background: `linear-gradient(135deg, ${accent.from}, ${accent.to})` }}/>
+          <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
+            onClick={(event) => { event.stopPropagation(); setShowThemePicker(open => !open); }}
+            className="grid size-9 shrink-0 place-items-center rounded-full text-slate-600 transition hover:bg-white active:scale-90">
+            <Palette size={20} aria-hidden="true" />
+          </button>
           <button
             onClick={(e) => { e.stopPropagation(); setShowHeaderMenu((p) => !p); }}
             className="w-9 h-9 flex items-center justify-center rounded-xl bg-gray-100 hover:bg-gray-200 transition text-gray-500"
@@ -1363,7 +1352,8 @@ export default function MeetingRoomPage() {
   // 방 목록
   const renderRoomList = () => (
     <div className="flex flex-col h-full bg-gray-50">
-      <div className="px-4 py-4">
+      <div className="relative px-4 py-4 pr-16">
+        <div className="absolute right-4 top-3"><button type="button" aria-label="회의방 만들기" aria-expanded={showCreate} onClick={() => setShowCreate(open => !open)} className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-sm transition hover:bg-sky-50 disabled:opacity-40"><Plus size={20} aria-hidden="true" /></button></div>
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xl font-black bg-yellow-200">
@@ -1400,8 +1390,8 @@ export default function MeetingRoomPage() {
         </div>
       </div>
 
-      <div className="px-3 py-3">
-        {showCreate ? (
+      {showCreate && (
+        <div className="px-3 py-3">
           <div className="flex flex-col gap-2">
             <input
               className="w-full h-11 rounded-[16px] bg-white border border-sky-200 px-4 text-sm outline-none text-slate-800 placeholder:text-slate-400"
@@ -1426,15 +1416,8 @@ export default function MeetingRoomPage() {
               </button>
             </div>
           </div>
-        ) : (
-          <button
-            onClick={() => setShowCreate(true)}
-            className="w-full h-11 rounded-[16px] bg-sky-200 text-white font-black"
-          >
-            + 회의방 만들기
-          </button>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto p-3">
         {rooms.map((room) => (
@@ -1460,12 +1443,14 @@ export default function MeetingRoomPage() {
               {room.topic && (
                 <div className="text-xs truncate text-sky-600 font-semibold mt-0.5"><UiPin aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {room.topic}</div>
               )}
+              <div className="mt-0.5 truncate text-xs text-slate-500">{roomPreviews[room.id]?.preview || "대화 없음"}</div>
             </div>
             {(unreadCounts[room.id] ?? 0) > 0 && (
               <div className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-red-500 text-white text-[11px] font-black flex items-center justify-center shadow shrink-0">
                 {unreadCounts[room.id] > 99 ? "99+" : unreadCounts[room.id]}
               </div>
             )}
+            <ChatListTime timestamp={roomPreviews[room.id]?.time} />
           </button>
         ))}
 

@@ -7,7 +7,7 @@ import { existingSenderCounts, type UnreadMessage } from "@/lib/unread-messages"
 
 import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointment";
 
-import { ChevronLeft as BackIcon } from "lucide-react";
+import { ChevronLeft as BackIcon, Palette, Search } from "lucide-react";
 import TextAvatar from "@/components/TextAvatar";
 import { CosmeticName } from "@/components/PointCosmetics";
 import PhotoAlbum from "@/components/PhotoAlbum";
@@ -22,6 +22,9 @@ import { addChatDocument as addDoc } from "@/lib/event-chat-document";
 import { recordReviewAction } from "@/lib/review-activity-client";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { apiFetch } from "@/lib/api-fetch";
+import ChatListTime from "@/components/ChatListTime";
+import { chatPreview, type ChatListPreview } from "@/lib/chat-preview";
+import { readHiddenChatMessages } from "@/lib/hidden-chat-messages";
 import { dmConstraint, messageTimestamp } from "@/lib/dm-query";
 
 import BubbleEntrance from "@/components/BubbleEntrance";
@@ -220,6 +223,7 @@ function SwipeUserItem({
   isMuted,
   isFavorite,
   lastMessage,
+  lastMessageTime,
   unreadCount,
   onClick,
   onBlock,
@@ -387,6 +391,7 @@ function SwipeUserItem({
               {unreadCount > 99 ? "99+" : unreadCount}
             </div>
           )}
+          <ChatListTime timestamp={lastMessageTime} />
         </div>
       </div>
     </div>
@@ -450,8 +455,10 @@ export default function Chat() {
   const [unreadMessages, setUnreadMessages] = useState<UnreadMessage[]>([]);
   const unreadCounts = existingSenderCounts(unreadMessages, nickname || "", people);
 
+  const [showUserSearch, setShowUserSearch] = useState(false);
+  const [userSearch, setUserSearch] = useState("");
   const [lastMessages, setLastMessages] = useState<
-    Record<string, string>
+    Record<string, ChatListPreview>
   >({});
 
   const [replyTo, setReplyTo] = useState<ReplyTo | null>(null);
@@ -686,14 +693,56 @@ export default function Chat() {
     return () => unsub();
   }, [uid, users]);
 
-  // 1:1 채팅 읽지 않은 메시지 수
+  const peerKey = JSON.stringify(users.map(({ id, nickname }) => ({ id, nickname })));
+
+  // 1:1 목록에 읽지 않은 메시지 수와 마지막 대화 표시
   useEffect(() => {
-    if (!nickname) return;
-    const q = query(collection(db, "messages"), where("to", "==", nickname));
-    return onSnapshot(q, (snap) => {
-      setUnreadMessages(snap.docs.map(d => d.data() as UnreadMessage));
-    });
-  }, [nickname]);
+    if (!nickname || !uid) return;
+    const peers: Pick<User, "id" | "nickname">[] = JSON.parse(peerKey);
+    const byUid = new Map(peers.map(peer => [peer.id, peer]));
+    const byName = new Map(peers.map(peer => [peer.nickname, peer]));
+    const identity = [["to", nickname], ["from", nickname], ["toUid", uid], ["fromUid", uid]] as const;
+    const snapshots = new Map<string, import("firebase/firestore").QueryDocumentSnapshot[]>();
+    const unsubscribe = identity.map(([field, value]) =>
+      onSnapshot(query(collection(db, "messages"), where(field, "==", value)), snapshot => {
+        snapshots.set(field, snapshot.docs);
+        if (field === "to") setUnreadMessages(snapshot.docs.map(doc => doc.data() as UnreadMessage));
+        updatePreviews();
+      }),
+    );
+    function updatePreviews() {
+      const pendingTime = Date.now();
+      const latest: Record<string, { time: number; id: string; preview: string }> = {};
+      const hiddenByPeer = new Map<string, Set<string>>();
+      for (const documents of Array.from(snapshots.values())) {
+        for (const doc of documents) {
+          const message = doc.data();
+          const sent = message.fromUid ? message.fromUid === uid : message.from === nickname;
+          const received = message.toUid ? message.toUid === uid : message.to === nickname;
+          if (!sent && !received) continue;
+          const peerUid = sent ? message.toUid : message.fromUid;
+          const peer = peerUid ? byUid.get(peerUid) : byName.get(sent ? message.to : message.from);
+          if (!peer) continue;
+          const hiddenIds = hiddenByPeer.get(peer.id) ?? readHiddenChatMessages("messages", JSON.stringify([uid, peer.nickname]));
+          hiddenByPeer.set(peer.id, hiddenIds);
+          if (hiddenIds.has(doc.id)) continue;
+          const time = messageTimestamp(message.createdAt, pendingTime);
+          const previous = latest[peer.id];
+          if (!previous || time > previous.time || (time === previous.time && doc.id > previous.id)) {
+            latest[peer.id] = { time, id: doc.id, preview: chatPreview(message) };
+          }
+        }
+      }
+      setLastMessages(latest);
+    }
+    window.addEventListener("wagie:hidden-chat-messages", updatePreviews);
+    window.addEventListener("storage", updatePreviews);
+    return () => {
+      unsubscribe.forEach(stop => stop());
+      window.removeEventListener("wagie:hidden-chat-messages", updatePreviews);
+      window.removeEventListener("storage", updatePreviews);
+    };
+  }, [nickname, uid, peerKey]);
 
   useEffect(() => {
     if (!currentChatUser || !nickname) {
@@ -767,7 +816,6 @@ export default function Chat() {
     const unsub = onSnapshot(q, async (snap) => {
       const msgs: Message[] = [];
 
-      let lastMsg = "";
 
       const pendingTime = Date.now();
       const ordered = [...snap.docs].sort((a, b) => messageTimestamp(a.data().createdAt, pendingTime) - messageTimestamp(b.data().createdAt, pendingTime));
@@ -809,10 +857,6 @@ export default function Chat() {
 
         if (!isMyChat) continue;
 
-        lastMsg =
-          m.spoiler ? "🔒 스포일러 메시지" : m.type === "image" ? "📷 사진" : m.type === "sticker" ? "✨ 이모티콘" :
-          m.content;
-
         if (
           m.from !== nickname &&
           !m.readBy?.includes(nickname)
@@ -830,10 +874,6 @@ export default function Chat() {
 
       setMessages(msgs);
 
-      setLastMessages((prev) => ({
-        ...prev,
-        [currentChatUser.id]: lastMsg,
-      }));
     });
 
     return () => unsub();
@@ -1574,9 +1614,11 @@ export default function Chat() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            <button onClick={(e) => { e.stopPropagation(); setShowThemePicker(p => !p); }}
-              className="w-7 h-7 rounded-full border-2 border-white shadow-md hover:scale-110 transition-transform"
-              style={{ background: `linear-gradient(135deg, ${accent.from}, ${accent.to})` }}/>
+            <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
+              onClick={(event) => { event.stopPropagation(); setShowThemePicker(open => !open); }}
+              className="grid size-9 shrink-0 place-items-center rounded-full text-slate-600 transition hover:bg-white active:scale-90">
+              <Palette size={20} aria-hidden="true" />
+            </button>
             <PhoneCallButton key={currentChatUser.id} userId={currentChatUser.id} nickname={currentChatUser.nickname} color={accent.from} cachedPhone={currentChatUser.phone} />
             <button type="button" aria-label="메시지 검색" title="메시지 검색" aria-expanded={showMsgSearch} aria-controls="chat-message-search"
               onClick={() => { setShowMsgSearch(p => !p); setMsgSearch(""); }}
@@ -2205,19 +2247,27 @@ export default function Chat() {
           </div>
         </div>
 
+        <button type="button" aria-label="사용자 검색" aria-expanded={showUserSearch} onClick={() => setShowUserSearch(open => !open)} className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-sm transition hover:bg-sky-50 disabled:opacity-40"><Search size={20} aria-hidden="true" /></button>
       </div>
 
-      <div className="px-3 py-3">
-        <input
-          className="w-full h-11 rounded-[16px] bg-white border border-sky-200 px-4 text-sm outline-none text-slate-800 placeholder:text-slate-400"
-          placeholder="사용자 검색..."
-          onChange={(e) => {}}
-        />
-      </div>
+      {showUserSearch && (
+        <div className="px-3 py-3">
+          <input
+            autoFocus
+            type="search"
+            aria-label="사용자 검색"
+            className="w-full h-11 rounded-[16px] bg-white border border-sky-200 px-4 text-sm outline-none text-slate-800 placeholder:text-slate-400"
+            placeholder="사용자 검색..."
+            value={userSearch}
+            onChange={event => setUserSearch(event.target.value)}
+          />
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto p-3">
        {users
-  .filter((u) => friendIds.has(u.nickname) && !hiddenDocs[u.id] && hidden.visible(u.id, u.nickname))
+  .filter((u) => friendIds.has(u.nickname) && !hiddenDocs[u.id] && hidden.visible(u.id, u.nickname)
+    && (!showUserSearch || u.nickname.toLocaleLowerCase().includes(userSearch.trim().toLocaleLowerCase())))
   .map((u) => (
           <SwipeUserItem
             key={u.id}
@@ -2226,7 +2276,8 @@ export default function Chat() {
               currentChatUser?.id === u.id
             }
             isBlocked={isBlocked(u.id)}
-            lastMessage={lastMessages[u.id]}
+            lastMessage={lastMessages[u.id]?.preview}
+            lastMessageTime={lastMessages[u.id]?.time}
             unreadCount={
               unreadCounts[u.nickname] || 0
             }
