@@ -265,7 +265,7 @@ export default function FriendsPage() {
       <div className="relative z-10">
         <div className="px-4 py-4">
           <div className="flex items-center gap-2">
-            <span className="text-xl font-black bg-yellow-200">FRIENDS</span>
+            <span className="bg-yellow-200 text-xl font-black text-black">FRIENDS</span>
             {visibleRequests.length > 0 && (
               <span className="w-5 h-5 rounded-full bg-sky-200 text-white text-[10px] font-black flex items-center justify-center shadow">{visibleRequests.length}</span>
             )}

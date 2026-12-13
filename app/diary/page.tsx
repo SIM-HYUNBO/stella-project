@@ -483,7 +483,7 @@ export default function DiaryPage() {
         {/* 헤더 */}
         <div className="px-4 py-4">
           <div className="flex items-center gap-2">
-            <span className="text-xl font-black bg-yellow-200">DIARY</span>
+            <span className="bg-yellow-200 text-xl font-black text-black">DIARY</span>
             <button
               onClick={() => router.push("/friendmenu")}
               className="jelly-control flex items-center gap-1 px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-200 transition active:scale-90"
