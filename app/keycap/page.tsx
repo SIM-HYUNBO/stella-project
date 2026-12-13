@@ -8,28 +8,13 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import PageContainer from "@/components/PageContainer";
 
-// ── 사운드 ───────────────────────────────────────────────────────────────────
-type SP = { clickFreq:number; clickQ:number; clickVol:number; thumpStart:number; thumpEnd:number; thumpDecay:number; thumpVol:number };
-function playClick(ctx:AudioContext, s:SP, mult=1.0) {
-  const now=ctx.currentTime, dur=0.004;
-  const buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*dur),ctx.sampleRate);
-  const d=buf.getChannelData(0);
-  for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*0.4));
-  const src=ctx.createBufferSource(); src.buffer=buf;
-  const bpf=ctx.createBiquadFilter(); bpf.type="bandpass"; bpf.frequency.value=s.clickFreq*mult; bpf.Q.value=s.clickQ;
-  const ng=ctx.createGain(); ng.gain.setValueAtTime(s.clickVol,now); ng.gain.exponentialRampToValueAtTime(0.0001,now+dur);
-  src.connect(bpf); bpf.connect(ng); ng.connect(ctx.destination); src.start(now);
-  const osc=ctx.createOscillator(); osc.type="sine";
-  osc.frequency.setValueAtTime(s.thumpStart*mult,now); osc.frequency.exponentialRampToValueAtTime(s.thumpEnd*mult,now+s.thumpDecay);
-  const og=ctx.createGain(); og.gain.setValueAtTime(s.thumpVol,now); og.gain.exponentialRampToValueAtTime(0.0001,now+s.thumpDecay+0.01);
-  osc.connect(og); og.connect(ctx.destination); osc.start(now); osc.stop(now+s.thumpDecay+0.02);
-}
+import { pebbleKeycapSound, playKeycapClick as playClick, type KeycapSound as SP } from "@/lib/keycap-audio";
 
 // ── 테마 ─────────────────────────────────────────────────────────────────────
 type ThemeDef = { id:string; name:string; dot:string; pageBg:string; keyBg:string; keyDownBg:string; keyShadow:string; keyDownShadow:string; border:string; topBorder:string; iconColor:string; btnColor:string; sound:SP };
 const THEMES:ThemeDef[] = [
   { id:"dark",name:"다크",dot:"#888",pageBg:"radial-gradient(ellipse at center,#1e1e2e 0%,#0d0d0d 100%)",keyBg:"linear-gradient(180deg,#525252 0%,#424242 100%)",keyDownBg:"linear-gradient(180deg,#363636 0%,#2e2e2e 100%)",keyShadow:"0 8px 0 #0a0a0a,inset 0 1px 0 rgba(255,255,255,0.1)",keyDownShadow:"0 2px 0 #080808,inset 0 2px 6px rgba(0,0,0,0.7)",border:"rgba(255,255,255,0.06)",topBorder:"rgba(255,255,255,0.1)",iconColor:"rgba(255,255,255,0.55)",btnColor:"rgba(255,255,255,0.6)",sound:{clickFreq:3500,clickQ:1.0,clickVol:0.28,thumpStart:240,thumpEnd:65,thumpDecay:0.055,thumpVol:0.20}},
-  { id:"light",name:"라이트",dot:"#b0aba0",pageBg:"linear-gradient(135deg,#f0ede8 0%,#ddd8d0 100%)",keyBg:"linear-gradient(180deg,#faf8f5 0%,#eae7e2 100%)",keyDownBg:"linear-gradient(180deg,#e0ddd8 0%,#d0cdc8 100%)",keyShadow:"0 8px 0 #999,inset 0 1px 0 rgba(255,255,255,0.8)",keyDownShadow:"0 2px 0 #aaa,inset 0 2px 6px rgba(0,0,0,0.2)",border:"rgba(0,0,0,0.08)",topBorder:"rgba(255,255,255,0.7)",iconColor:"rgba(60,50,40,0.4)",btnColor:"rgba(60,50,40,0.7)",sound:{clickFreq:2200,clickQ:0.6,clickVol:0.16,thumpStart:160,thumpEnd:50,thumpDecay:0.07,thumpVol:0.13}},
+  { id:"light",name:"라이트",dot:"#b0aba0",pageBg:"linear-gradient(135deg,#f0ede8 0%,#ddd8d0 100%)",keyBg:"linear-gradient(180deg,#faf8f5 0%,#eae7e2 100%)",keyDownBg:"linear-gradient(180deg,#e0ddd8 0%,#d0cdc8 100%)",keyShadow:"0 8px 0 #999,inset 0 1px 0 rgba(255,255,255,0.8)",keyDownShadow:"0 2px 0 #aaa,inset 0 2px 6px rgba(0,0,0,0.2)",border:"rgba(0,0,0,0.08)",topBorder:"rgba(255,255,255,0.7)",iconColor:"rgba(60,50,40,0.4)",btnColor:"rgba(60,50,40,0.7)",sound:pebbleKeycapSound},
   { id:"ocean",name:"오션",dot:"#0ea5e9",pageBg:"radial-gradient(ellipse at center,#0c1a2e 0%,#060e1a 100%)",keyBg:"linear-gradient(180deg,#163552 0%,#0e2540 100%)",keyDownBg:"linear-gradient(180deg,#0c2038 0%,#091828 100%)",keyShadow:"0 8px 0 #041020,inset 0 1px 0 rgba(14,165,233,0.2)",keyDownShadow:"0 2px 0 #030c18,inset 0 2px 6px rgba(0,0,0,0.8)",border:"rgba(14,165,233,0.12)",topBorder:"rgba(14,165,233,0.15)",iconColor:"rgba(100,200,255,0.6)",btnColor:"rgba(100,200,255,0.7)",sound:{clickFreq:1800,clickQ:0.5,clickVol:0.12,thumpStart:130,thumpEnd:40,thumpDecay:0.09,thumpVol:0.10}},
   { id:"retro",name:"레트로",dot:"#d4a853",pageBg:"linear-gradient(135deg,#2a1a08 0%,#1a1008 100%)",keyBg:"linear-gradient(180deg,#c8a870 0%,#b89060 100%)",keyDownBg:"linear-gradient(180deg,#a08050 0%,#907040 100%)",keyShadow:"0 8px 0 #3a2810,inset 0 1px 0 rgba(255,220,150,0.3)",keyDownShadow:"0 2px 0 #2a1808,inset 0 2px 6px rgba(0,0,0,0.5)",border:"rgba(212,168,83,0.15)",topBorder:"rgba(212,168,83,0.25)",iconColor:"rgba(42,26,8,0.4)",btnColor:"rgba(42,26,8,0.65)",sound:{clickFreq:5500,clickQ:2.0,clickVol:0.40,thumpStart:380,thumpEnd:90,thumpDecay:0.04,thumpVol:0.25}},
   { id:"neon",name:"네온",dot:"#ff00ff",pageBg:"radial-gradient(ellipse at center,#0d0020 0%,#050010 100%)",keyBg:"linear-gradient(180deg,#2a0055 0%,#1e003d 100%)",keyDownBg:"linear-gradient(180deg,#150030 0%,#0d0020 100%)",keyShadow:"0 8px 0 #060010,0 0 12px rgba(200,0,255,0.5),inset 0 1px 0 rgba(255,0,255,0.2)",keyDownShadow:"0 2px 0 #040008,0 0 20px rgba(255,0,255,0.8),inset 0 2px 6px rgba(0,0,0,0.9)",border:"rgba(200,0,255,0.15)",topBorder:"rgba(255,0,255,0.15)",iconColor:"rgba(255,100,255,0.65)",btnColor:"rgba(255,100,255,0.7)",sound:{clickFreq:6000,clickQ:3.0,clickVol:0.22,thumpStart:800,thumpEnd:200,thumpDecay:0.03,thumpVol:0.18}},
