@@ -4,7 +4,7 @@ import { ClipboardList as UiClipboardList, Image as UiImage, Lock as UiLock, Mus
 
 import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointment";
 
-import { ChevronLeft as BackIcon, Palette, Plus } from "lucide-react";
+import { ChevronLeft as BackIcon, Menu, Palette, Plus } from "lucide-react";
 import { CosmeticName } from "@/components/PointCosmetics";
 import TextAvatar from "@/components/TextAvatar";
 import { compareLatestChatTimes } from "@/lib/chat-preview";
@@ -23,7 +23,6 @@ import { useChatDraft } from "@/app/hooks/useChatDraft";
 import { addChatDocument as addDoc } from "@/lib/event-chat-document";
 import { recordReviewAction } from "@/lib/review-activity-client";
 import { useHiddenFriends } from "@/components/HiddenFriends";
-import SpyIcon from "@/components/SpyIcon";
 import { apiFetch } from "@/lib/api-fetch";
 
 import BubbleEntrance from "@/components/BubbleEntrance";
@@ -807,36 +806,25 @@ export default function MeetingRoomPage() {
   const renderRoom = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* 헤더 */}
-      <ChatRoomHeader background={theme.bg} sideWidth="5rem" left={
-        <button onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/meetingroom"); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white/70 active:scale-90"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
-      } right={
-        <div className="flex items-center gap-2">
-          <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
-            onClick={(event) => { event.stopPropagation(); setShowThemePicker(open => !open); }}
-            className="grid size-9 shrink-0 place-items-center rounded-full text-slate-600 transition hover:bg-white active:scale-90">
-            <Palette size={20} aria-hidden="true" />
-          </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); setShowHeaderMenu((p) => !p); }}
-            className="w-9 h-9 flex items-center justify-center rounded-xl bg-gray-100 hover:bg-gray-200 transition text-gray-500"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-          </button>
-        </div>
-      }>
-        <div className="flex min-w-0 justify-center">
-          <button
-            onClick={() => { setNewRoomNameEdit(currentRoom?.name || ""); setEditingRoomName(true); }}
-            className="flex min-w-0 max-w-full items-center gap-1.5 font-bold text-gray-800 transition hover:text-sky-600"
-          >
-            <span className="truncate">{currentRoom?.name}</span>
-            <span className="shrink-0 text-sm font-normal tabular-nums text-slate-500"><span className="sr-only">멤버 수 </span>{currentRoom?.members.length}</span>
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-gray-400">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
-          </button>
-        </div>
+      <ChatRoomHeader background={theme.bg} sideWidth="10.25rem" actions={<>
+        <button type="button" aria-label="채팅 목록으로" onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/meetingroom"); }}><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} /></button>
+        <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
+          onClick={(event) => { event.stopPropagation(); setShowThemePicker(open => !open); }}>
+          <Palette size={20} aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="방 이름 변경"
+          onClick={() => { setNewRoomNameEdit(currentRoom?.name || ""); setEditingRoomName(true); }}>
+          <UiPencil size={20} aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="채팅방 메뉴" aria-expanded={showHeaderMenu}
+          onClick={(e) => { e.stopPropagation(); setShowHeaderMenu((p) => !p); }}>
+          <Menu size={20} aria-hidden="true" />
+        </button>
+      </>}>
+        <h1 className="flex min-w-0 items-center justify-center gap-1.5 font-bold text-gray-800">
+          <span className="truncate">{currentRoom?.name}</span>
+          <span className="shrink-0 text-sm font-normal tabular-nums text-slate-500"><span className="sr-only">멤버 수 </span>{currentRoom?.members.length}</span>
+        </h1>
       </ChatRoomHeader>
       {editingRoomName && (
         <div className="flex items-center justify-center gap-1 px-3 pb-2">
@@ -1363,7 +1351,6 @@ export default function MeetingRoomPage() {
               </svg>
               <span className="text-xs font-bold text-red-500">회의</span>
             </button>
-            <button type="button" onClick={() => router.push("/spyroom")} className="inline-flex items-center gap-1 rounded-xl bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-700 transition hover:bg-violet-100 active:scale-90"><SpyIcon />스파이</button>
           </div>
           <div className="text-xs text-gray-400 mt-0.5">회의방</div>
         </div>

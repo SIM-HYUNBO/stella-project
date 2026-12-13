@@ -7,7 +7,7 @@ import { existingSenderCounts, type UnreadMessage } from "@/lib/unread-messages"
 
 import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointment";
 
-import { ChevronLeft as BackIcon, Palette, Search } from "lucide-react";
+import { ChevronLeft as BackIcon, Menu, Palette, Search } from "lucide-react";
 import TextAvatar from "@/components/TextAvatar";
 import { CosmeticName } from "@/components/PointCosmetics";
 import PhotoAlbum from "@/components/PhotoAlbum";
@@ -1584,37 +1584,25 @@ export default function Chat() {
   const renderChat = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {currentChatUser && (
-        <ChatRoomHeader background={theme.bg} sideWidth="7.25rem" left={
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => { setCurrentChatUser(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/avatar"); }}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white/70 active:scale-90"
-            >
-              <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" />
-            </button>
-            <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
-              onClick={(event) => { event.stopPropagation(); setShowThemePicker(open => !open); }}
-              className="grid size-9 shrink-0 place-items-center rounded-full text-slate-600 transition hover:bg-white active:scale-90">
-              <Palette size={20} color={accent.to} aria-hidden="true" />
-            </button>
-            <PhoneCallButton key={currentChatUser.id} userId={currentChatUser.id} nickname={currentChatUser.nickname} color={accent.from} cachedPhone={currentChatUser.phone} />
-          </div>
-        } right={
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button type="button" aria-label="메시지 검색" title="메시지 검색" aria-expanded={showMsgSearch} aria-controls="chat-message-search"
-              onClick={() => { setShowMsgSearch(p => !p); setMsgSearch(""); }}
-              className="-ml-1 w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-white/70 hover:bg-white active:scale-95 transition" style={{ color: accent.from }}>
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
-            </button>
-
-            <button
-              onClick={(e) => { e.stopPropagation(); setShowHeaderMenu((p) => !p); }}
-              className="w-9 h-9 flex items-center justify-center rounded-xl bg-gray-100 hover:bg-gray-200 transition text-gray-500"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-            </button>
-          </div>
-        }>
+        <ChatRoomHeader background={theme.bg} sideWidth="12.25rem" actions={<>
+          <button type="button" aria-label="채팅 목록으로"
+            onClick={() => { setCurrentChatUser(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/avatar"); }}>
+            <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} />
+          </button>
+          <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
+            onClick={(event) => { event.stopPropagation(); setShowThemePicker(open => !open); }}>
+            <Palette size={20} aria-hidden="true" />
+          </button>
+          <PhoneCallButton key={currentChatUser.id} userId={currentChatUser.id} nickname={currentChatUser.nickname} cachedPhone={currentChatUser.phone} />
+          <button type="button" aria-label="메시지 검색" title="메시지 검색" aria-expanded={showMsgSearch} aria-controls="chat-message-search"
+            onClick={() => { setShowMsgSearch(open => !open); setMsgSearch(""); }}>
+            <Search size={20} aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="채팅방 메뉴" aria-expanded={showHeaderMenu}
+            onClick={(event) => { event.stopPropagation(); setShowHeaderMenu(open => !open); }}>
+            <Menu size={20} aria-hidden="true" />
+          </button>
+        </>}>
           <h1 className="truncate font-bold text-gray-800">{currentChatUser.nickname}</h1>
         </ChatRoomHeader>
       )}

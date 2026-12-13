@@ -14,7 +14,7 @@ function PhoneIcon({ size = 20 }: { size?: number }) {
 }
 
 /** One header button: phone-app audio calls or in-app video calls. */
-export default function PhoneCallButton({ userId, nickname, color, cachedPhone }: { userId: string; nickname: string; color: string; cachedPhone?: string }) {
+export default function PhoneCallButton({ userId, nickname, cachedPhone }: { userId: string; nickname: string; cachedPhone?: string }) {
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
@@ -52,8 +52,7 @@ export default function PhoneCallButton({ userId, nickname, color, cachedPhone }
 
   const close = () => { dialog.current?.close(); setOpen(false); };
   return <>
-    <button type="button" title="통화하기" aria-label={`${nickname}에게 통화하기`} onClick={() => setOpen(true)}
-      className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 hover:bg-white active:scale-95 transition" style={{ color }}>
+    <button type="button" title="통화하기" aria-label={`${nickname}에게 통화하기`} onClick={() => setOpen(true)}>
       <PhoneIcon />
     </button>
     {open && createPortal(

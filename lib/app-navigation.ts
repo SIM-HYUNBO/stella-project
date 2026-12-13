@@ -5,7 +5,6 @@ export const APP_DESTINATIONS: readonly AppDestination[] = [
   {label:"1:1 채팅",href:"/avatar",aliases:["1:1채팅","1대1채팅","일대일채팅","개인채팅","디엠","dm","채팅목록"]},
   {label:"일반 단체채팅",href:"/groupchat",aliases:["일반단체채팅","단체채팅","그룹채팅","일반채팅","단톡방","단톡","단체방"]},
   {label:"회의방",href:"/meetingroom",aliases:["회의방","회의페이지","회의채팅"]},
-  {label:"스파이방",href:"/spyroom",aliases:["스파이채팅","스파이방","스파이"]},
   {label:"프로필",href:"/profile",aliases:["내프로필","프로필페이지","프로필"]},
   {label:"설정",href:"/tools",aliases:["설정페이지","설정화면","설정"]},
   {label:"P 상점",href:"/points",aliases:["p상점","포인트상점","p지갑","포인트지갑","피상점","상점"]},
