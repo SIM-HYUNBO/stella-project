@@ -2215,16 +2215,15 @@ export default function GroupChat() {
                   </svg>
                 )}
               </div>
-              <div className="text-xs truncate text-sky-600">
-                멤버{" "}
-                {room.members.length}{room.maxMembers ? `/${room.maxMembers}` : ""}명
-              </div>
             </div>
             {(unreadCounts[room.id] ?? 0) > 0 && (
               <div className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-red-500 text-white text-[11px] font-black flex items-center justify-center shadow shrink-0">
                 {unreadCounts[room.id] > 99 ? "99+" : unreadCounts[room.id]}
               </div>
             )}
+            <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-500">
+              <span className="sr-only">멤버 수 </span>{room.members.length}
+            </span>
           </button>
         ))}
 
