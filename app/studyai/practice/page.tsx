@@ -220,8 +220,8 @@ export default function StudyPracticePage() {
         <header className={styles.top}>
           <Link href="/studyai" className={styles.back}><ArrowLeft size={17} aria-hidden="true" /> 학습 채팅</Link>
           <div className="flex items-center gap-3">
-            {uid && <Link href="/studyai/mistakes" onClick={pauseWorksheet} className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl border border-emerald-200 bg-white px-3 text-sm font-bold text-emerald-900">오답 노트</Link>}
-            {uid && <Link href="/studyai/stats" onClick={pauseWorksheet} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-sm font-bold text-emerald-900">
+            {uid && <Link href="/studyai/mistakes" onClick={pauseWorksheet} className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl border border-emerald-200 bg-white px-3 text-sm font-bold text-emerald-900 dark:border-slate-700 dark:text-emerald-200">오답 노트</Link>}
+            {uid && <Link href="/studyai/stats" onClick={pauseWorksheet} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-sm font-bold text-emerald-900 dark:border-slate-700 dark:text-emerald-200">
               <BarChart3 size={15} aria-hidden="true" />통계
             </Link>}
             <BookOpen size={21} aria-hidden="true" className={styles.brand} />

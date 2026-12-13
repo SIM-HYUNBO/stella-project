@@ -138,3 +138,27 @@
   .hero { grid-template-columns: minmax(0, 1fr) clamp(96px, 32vw, 180px); padding-inline: 18px; border-radius: 23px; gap: 8px; }
   .hero h1 { font-size: clamp(29px, 8vw, 45px); }
 }
+
+:global(html.dark) .page { background: var(--wagie-shell-bg); color: var(--wagie-night-text); }
+:global(html.dark) :is(.back, .brand, .resultSummary, .empty a, .empty button, .penHeader button) { color: #9edbc9; }
+:global(html.dark) :is(.empty, .card, .switcher) { background: var(--wagie-night-panel); border-color: var(--wagie-night-line); box-shadow: none; }
+:global(html.dark) .question { background: #152235; border-color: var(--wagie-night-line); }
+:global(html.dark) .questionText { color: var(--wagie-night-text); }
+:global(html.dark) :is(.number, .dataTable th, .switcher button[aria-pressed="true"]) { background: #234439; color: #bcebdc; box-shadow: none; }
+:global(html.dark) :is(.tableFrame, .dataTable th, .dataTable td) { border-color: var(--wagie-night-line); }
+:global(html.dark) .dataTable tbody tr:nth-child(even) { background: #1d2d43; }
+:global(html.dark) :is(.answer label, .penHeader, .submit small) { color: var(--wagie-night-muted); }
+:global(html.dark) .answer textarea {
+  background: repeating-linear-gradient(to bottom, #101827 0 29px, #2c3e59 29px 30px);
+  border-color: var(--wagie-night-line);
+  color: var(--wagie-night-text);
+}
+:global(html.dark) .answer textarea::placeholder { color: var(--wagie-night-muted); }
+/* Invert only the on-screen handwriting canvas. Grading reads the original ink pixels. */
+:global(html.dark) .pad { filter: invert(1); }
+:global(html.dark) .feedback { background: #251f3b; border-color: var(--wagie-night-line); }
+:global(html.dark) .feedback[data-result="correct"] { background: #16352e; }
+:global(html.dark) :is(.feedback h2, .feedback button) { color: #d6ccff; }
+:global(html.dark) .feedback[data-result="correct"] h2 { color: #a6ebd0; }
+:global(html.dark) .submit button:disabled { background: #27354d; color: #afbdd7; }
+:global(html.dark) .submit p { color: #f9a9b6; }

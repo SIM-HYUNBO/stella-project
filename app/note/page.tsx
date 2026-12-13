@@ -360,7 +360,7 @@ ${content}
   ========================================================= */
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#fcfbff] text-gray-800">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#fcfbff] text-gray-800 dark:bg-slate-900">
       {/* =====================================================
           HEADER
       ===================================================== */}

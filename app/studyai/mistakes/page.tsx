@@ -38,7 +38,7 @@ export default function MistakesPage() {
     return () => { controller.abort(); request.current = null; };
   }, [uid, reload]);
 
-  return <main className="min-h-dvh bg-[#edf4f0] px-4 pb-16 pt-[max(1rem,env(safe-area-inset-top))] text-[#183633] sm:px-8">
+  return <main className="min-h-dvh bg-[#edf4f0] dark:bg-slate-900 px-4 pb-16 pt-[max(1rem,env(safe-area-inset-top))] text-[#183633] dark:text-slate-100 sm:px-8">
     <div className="mx-auto max-w-3xl">
       <Link href="/studyai/practice" className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-bold"><ArrowLeft size={17} aria-hidden="true" />풀어보기</Link>
       <header className="rounded-[28px] bg-[radial-gradient(ellipse_at_top_right,#326d60,#102f32_70%)] p-7 text-white shadow-lg sm:p-10">
@@ -91,12 +91,12 @@ function MistakeCard({ note, signal, onResolved }: { note: Note; signal?: AbortS
     finally { lock.current = false; setBusy(false); }
   }
 
-  return <article className="rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-7">
-    <div className="flex items-center justify-between gap-3 text-xs font-bold text-emerald-800"><span>{note.topic}</span>{note.resolved && <span className="rounded-full bg-emerald-100 px-3 py-1">복습 완료</span>}</div>
+  return <article className="rounded-3xl border border-emerald-100 dark:border-slate-700 bg-white p-5 shadow-sm sm:p-7">
+    <div className="flex items-center justify-between gap-3 text-xs font-bold text-emerald-800 dark:text-emerald-200"><span>{note.topic}</span>{note.resolved && <span className="rounded-full bg-emerald-100 px-3 py-1">복습 완료</span>}</div>
     <div className="mt-3 whitespace-pre-wrap text-lg font-semibold leading-relaxed"><StudyMathText text={note.question} /></div>
-    {note.table && <div className="mt-3 overflow-x-auto rounded-xl border border-emerald-100"><table className="w-full text-left text-sm">
-      <thead className="bg-emerald-50"><tr>{note.table.headers.map((cell, i) => <th scope="col" key={i} className="px-3 py-2"><StudyMathText text={cell} /></th>)}</tr></thead>
-      <tbody>{note.table.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j} className="border-t border-emerald-100 px-3 py-2"><StudyMathText text={cell} /></td>)}</tr>)}</tbody>
+    {note.table && <div className="mt-3 overflow-x-auto rounded-xl border border-emerald-100 dark:border-slate-700"><table className="w-full text-left text-sm">
+      <thead className="bg-emerald-50 dark:bg-emerald-950/60"><tr>{note.table.headers.map((cell, i) => <th scope="col" key={i} className="px-3 py-2"><StudyMathText text={cell} /></th>)}</tr></thead>
+      <tbody>{note.table.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j} className="border-t border-emerald-100 dark:border-slate-700 px-3 py-2"><StudyMathText text={cell} /></td>)}</tr>)}</tbody>
     </table></div>}
     {!note.resolved && <button type="button" aria-expanded={open} onClick={() => setOpen(value => !value)} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-800 px-4 text-sm font-bold text-white"><RotateCcw size={15} aria-hidden="true" />{open ? "닫기" : "다시 풀기"}</button>}
     {open && !note.resolved && <form className="mt-4 grid gap-3" onSubmit={event => { event.preventDefault(); void check(); }}>
@@ -104,7 +104,7 @@ function MistakeCard({ note, signal, onResolved }: { note: Note; signal?: AbortS
       <label className="grid gap-1 text-sm font-semibold">최종 답<input value={answer} maxLength={1000} required disabled={busy} onChange={event => setAnswer(event.target.value)} className="rounded-xl border border-emerald-200 p-3" /></label>
       <button disabled={busy || !answer.trim()} className="w-fit rounded-xl bg-emerald-800 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busy ? "채점 중…" : "채점하기"}</button>
     </form>}
-    {feedback && <div role="status" className="mt-4 whitespace-pre-wrap rounded-xl bg-emerald-50 p-3 text-sm"><StudyMathText text={feedback} /></div>}
+    {feedback && <div role="status" className="mt-4 whitespace-pre-wrap rounded-xl bg-emerald-50 dark:bg-emerald-950/60 p-3 text-sm"><StudyMathText text={feedback} /></div>}
     <details className="mt-4 rounded-xl bg-slate-50 p-3 text-sm">
       <summary className="cursor-pointer font-semibold">이전 답과 AI 피드백</summary>
       {note.answer && <p className="mt-2"><strong>내 답</strong> <StudyMathText text={note.answer} /></p>}

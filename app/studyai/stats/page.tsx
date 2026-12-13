@@ -49,9 +49,9 @@ export default function StudyStatsPage() {
   const weekly = days.reduce((sum, time) => sum + time, 0);
   const scale = Math.max(60000, ...days);
 
-  return <main className="min-h-dvh bg-[#eef4f1] px-4 pb-16 pt-[max(1rem,env(safe-area-inset-top))] text-[#183633] sm:px-8">
+  return <main className="min-h-dvh bg-[#eef4f1] dark:bg-slate-900 px-4 pb-16 pt-[max(1rem,env(safe-area-inset-top))] text-[#183633] dark:text-slate-100 sm:px-8">
     <div className="mx-auto max-w-4xl">
-      <Link href="/studyai/practice" className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-emerald-900"><ArrowLeft size={17} aria-hidden="true" />풀어보기</Link>
+      <Link href="/studyai/practice" className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-emerald-900 dark:text-emerald-200"><ArrowLeft size={17} aria-hidden="true" />풀어보기</Link>
       <header className="flex items-center justify-between gap-4 rounded-[28px] border border-emerald-800 bg-[radial-gradient(ellipse_at_top_right,#285e57,#102f32_69%)] p-6 text-white shadow-lg shadow-emerald-950/15 sm:p-10">
         <div><h1 className="text-3xl font-bold tracking-tight sm:text-5xl">내 학습 통계</h1><p className="mt-3 text-sm font-medium text-emerald-100">{dates[0].slice(5).replace("-", ".")} – {dates[6].slice(5).replace("-", ".")}</p></div>
         <div className="grid size-14 shrink-0 place-items-center rounded-2xl border border-white/20 bg-white/10 text-emerald-200 sm:size-20"><BarChart3 size={29} aria-hidden="true" /></div>
@@ -61,10 +61,10 @@ export default function StudyStatsPage() {
         : <>
           {error && <p className="mt-4 text-sm text-amber-900" role="status">마지막으로 동기화한 기록을 보여 주고 있어.</p>}
           <dl className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-emerald-100 bg-white p-4 sm:p-6"><dt className="flex items-center gap-2 text-sm font-semibold text-emerald-900"><Target size={17} aria-hidden="true" />내 정답률</dt><dd className="mt-2 text-2xl font-bold sm:text-4xl">{stats.graded ? `${Math.round(stats.correct / stats.graded * 100)}%` : "—"}</dd><dd className="mt-1 text-xs text-slate-600">{stats.graded ? `${stats.graded}번 중 ${stats.correct}번 정답` : "채점 기록 없음"}</dd></div>
-            <div className="rounded-2xl border border-emerald-100 bg-white p-4 sm:p-6"><dt className="flex items-center gap-2 text-sm font-semibold text-emerald-900"><Clock3 size={17} aria-hidden="true" />이번 주 학습 시간</dt><dd className="mt-2 text-2xl font-bold sm:text-4xl">{duration(weekly)}</dd></div>
+            <div className="rounded-2xl border border-emerald-100 dark:border-slate-700 bg-white p-4 sm:p-6"><dt className="flex items-center gap-2 text-sm font-semibold text-emerald-900 dark:text-emerald-200"><Target size={17} aria-hidden="true" />내 정답률</dt><dd className="mt-2 text-2xl font-bold sm:text-4xl">{stats.graded ? `${Math.round(stats.correct / stats.graded * 100)}%` : "—"}</dd><dd className="mt-1 text-xs text-slate-600">{stats.graded ? `${stats.graded}번 중 ${stats.correct}번 정답` : "채점 기록 없음"}</dd></div>
+            <div className="rounded-2xl border border-emerald-100 dark:border-slate-700 bg-white p-4 sm:p-6"><dt className="flex items-center gap-2 text-sm font-semibold text-emerald-900 dark:text-emerald-200"><Clock3 size={17} aria-hidden="true" />이번 주 학습 시간</dt><dd className="mt-2 text-2xl font-bold sm:text-4xl">{duration(weekly)}</dd></div>
           </dl>
-          <section className="mt-4 rounded-3xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-7">
+          <section className="mt-4 rounded-3xl border border-emerald-100 dark:border-slate-700 bg-white p-4 shadow-sm sm:p-7">
             <h2 className="mb-5 text-lg font-bold">요일별 학습 시간</h2>
             <ul className="grid grid-cols-7 gap-1.5 sm:gap-5">
               {days.map((time, index) => <li key={dates[index]} className="min-w-0 text-center">

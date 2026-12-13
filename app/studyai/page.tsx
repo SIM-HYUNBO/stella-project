@@ -239,8 +239,8 @@ function StudyTable({ lines }: { lines: string[] }) {
               style={{
                 background:
                   ri % 2 === 0
-                    ? "#fff"
-                    : "#fffbf030",
+                    ? "var(--wagie-night-panel, #fff)"
+                    : "var(--wagie-shell-bg, #fffbf030)",
               }}
             >
               {row.map((cell, ci) => (
@@ -902,11 +902,7 @@ export default function StudyAIPage() {
 
   return (
     <div
-      className="fixed inset-0 flex flex-col overflow-hidden"
-      style={{
-        background:
-          "#ffffff",
-      }}
+      className="fixed inset-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900"
     >
       {/* =====================================================
           HEADER
@@ -972,13 +968,13 @@ export default function StudyAIPage() {
             className="flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition active:scale-95"
             style={{
               background:
-                "#f5f3ff",
+                "var(--wagie-study-note-bg, #f5f3ff)",
 
               color:
-                "#7c3aed",
+                "var(--wagie-study-note-text, #7c3aed)",
 
               borderColor:
-                "#ddd6fe",
+                "var(--wagie-night-line, #ddd6fe)",
             }}
           >
             <svg
@@ -1042,7 +1038,7 @@ export default function StudyAIPage() {
           <section className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center px-2 py-6">
             <RobotWelcomeArt color="#38bdf8" compact />
             <p className="mt-4 text-center text-xs text-slate-400">너의 공부 메이트</p>
-            <h1 className="mt-3 text-center text-[28px] font-semibold leading-snug tracking-tight text-slate-800">어디서 막혔어?<br /><span className="relative isolate inline-block"><span aria-hidden="true" className="absolute -bottom-0.5 inset-x-0 -z-10 h-2 rounded-full bg-amber-100 blur-[3px] shadow-[0_0_14px_rgba(253,230,138,0.65)]" />하나씩 같이 풀어보자.</span></h1>
+            <h1 className="mt-3 text-center text-[28px] font-semibold leading-snug tracking-tight text-slate-800">어디서 막혔어?<br /><span className="relative isolate inline-block"><span aria-hidden="true" className="absolute -bottom-0.5 inset-x-0 -z-10 h-2 rounded-full bg-amber-100 dark:hidden blur-[3px] shadow-[0_0_14px_rgba(253,230,138,0.65)]" />하나씩 같이 풀어보자.</span></h1>
             <p className="mb-6 mt-3 text-center text-sm leading-relaxed text-slate-500">모르는 걸 잘 설명하지 못해도 괜찮아.<br />개념부터 차근차근 짚어 줄게.</p>
             <div className="space-y-2.5">{[
               { title: "이 개념, 쉽게 설명해 줘", sub: "어려운 말 대신 익숙한 예시로", prompt: "이해가 안 되는 개념이 있어. 어떤 개념인지 먼저 물어보고 쉬운 예시로 설명해 줘." },
@@ -1150,7 +1146,7 @@ export default function StudyAIPage() {
 
       <AIRateLimit retryAt={retryAt} />
       {errorMsg && (
-        <div className="z-10 mx-4 mb-2 flex shrink-0 items-center justify-between rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5">
+        <div className="z-10 mx-4 mb-2 flex shrink-0 items-center justify-between rounded-2xl border border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200 px-4 py-2.5">
           <span className="text-xs leading-snug text-red-600">
             <UiTriangleAlert aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> <InterfaceText text={errorMsg} />
           </span>
@@ -1181,7 +1177,7 @@ export default function StudyAIPage() {
           className="mx-auto max-w-2xl flex items-end gap-2.5 rounded-[28px] px-4 py-3 transition-all"
           style={{
             background:
-              "rgba(255,255,255,0.82)",
+              "var(--wagie-night-panel, rgba(255,255,255,0.82))",
 
             backdropFilter:
               "blur(24px)",
@@ -1190,10 +1186,10 @@ export default function StudyAIPage() {
               "blur(24px)",
 
             border:
-              "1.5px solid rgba(226,232,240,0.7)",
+              "1.5px solid var(--wagie-night-line, rgba(226,232,240,0.7))",
 
             boxShadow:
-              "0 8px 32px rgba(0,0,0,0.07), inset 0 1px 0 white",
+              "var(--wagie-study-composer-shadow, 0 8px 32px rgba(0,0,0,0.07), inset 0 1px 0 white)",
           }}
         >
           <AIMediaPicker disabled={isStreaming || mediaBusy || !historyReady} onChange={setPendingMedia} onBusy={setMediaBusy} onError={setErrorMsg} />
