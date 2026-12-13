@@ -13,48 +13,65 @@
 }
 
 /* Flatten elevation and glass while keeping selection and keyboard focus rings. */
-:where(body *):not(:where([data-wagie-hero], [data-wagie-hero] *)) {
+:where(body *) {
   box-shadow: var(--tw-ring-offset-shadow, 0 0 transparent), var(--tw-ring-shadow, 0 0 transparent) !important;
   text-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
-:where(body *):not(:where([data-wagie-hero], [data-wagie-hero] *))::before,
-:where(body *):not(:where([data-wagie-hero], [data-wagie-hero] *))::after {
+:where(body *)::before,
+:where(body *)::after {
   box-shadow: none !important;
 }
 
-:where([class*="drop-shadow"]):not(:where([data-wagie-hero], [data-wagie-hero] *)) {
+:where([class*="drop-shadow"]) {
   filter: none !important;
 }
 
 /* Large blurred shapes are decorative lighting. Hide them when they cannot intercept input. */
-:where([class~="absolute"][class*="blur-2xl"], [class~="absolute"][class*="blur-3xl"]):not(:where([data-wagie-hero], [data-wagie-hero] *))[aria-hidden="true"],
-:where([class*="pointer-events-none"] [class~="absolute"][class*="blur-2xl"], [class*="pointer-events-none"] [class~="absolute"][class*="blur-3xl"]):not(:where([data-wagie-hero], [data-wagie-hero] *)) {
+:where([class~="absolute"][class*="blur-2xl"], [class~="absolute"][class*="blur-3xl"])[aria-hidden="true"],
+:where([class*="pointer-events-none"] [class~="absolute"][class*="blur-2xl"], [class*="pointer-events-none"] [class~="absolute"][class*="blur-3xl"]) {
   visibility: hidden;
 }
 
-:where([class*="bg-gradient-to-"]):not(:where([data-wagie-hero], [data-wagie-hero] *, [class~="bg-clip-text"])) {
+:where([class*="bg-gradient-to-"]):not(:where([class~="bg-clip-text"])) {
   background-image: none !important;
   background-color: var(--tw-gradient-from, var(--wagie-surface));
 }
 
-:where(.jelly-panel):not(:where([data-wagie-hero], [data-wagie-hero] *)) {
+:where(.jelly-panel) {
   border: 1px solid var(--wagie-line);
   background: var(--wagie-surface);
   border-radius: 1rem;
 }
 
-:where(.jelly-input):not(:where([data-wagie-hero], [data-wagie-hero] *)) {
+:where(.jelly-input) {
   border: 1px solid var(--wagie-line);
 }
 
-:where(.jelly-control):not(:where([data-wagie-hero], [data-wagie-hero] *)) {
+:where(.jelly-control) {
   transition: background-color 150ms, color 150ms, border-color 150ms;
 }
 
-:where(button, a, input, textarea, select, summary, [role="button"]):not(:where([data-wagie-hero], [data-wagie-hero] *)):focus-visible {
+:where(button, a, input, textarea, select, summary, [role="button"]):focus-visible {
   outline: 2px solid var(--wagie-focus);
   outline-offset: 2px;
+}
+
+/* Solid sky-blue controls. Theme swatches use their own inline sample colors. */
+:is(button, a[class*="rounded"], input[type="button"], input[type="submit"]):is([class^="bg-"], [class*=" bg-"]):not(:where([class~="bg-transparent"], [role="switch"], [style*="background-color"], [style*="background:"])) {
+  background-color: #dff2fd;
+}
+
+:is(button, a[class*="rounded"], input[type="button"], input[type="submit"]):is([class^="bg-"], [class*=" bg-"]):is([class~="text-white"], [class~="text-white/90"]):not(:where([class~="bg-transparent"], [role="switch"], [style*="background-color"], [style*="background:"])) {
+  background-color: #0876a9;
+}
+
+:is(button, a[class*="rounded"], input[type="button"], input[type="submit"]):is([class^="bg-"], [class*=" bg-"]):not(:where([class~="bg-transparent"], [role="switch"], [style*="background-color"], [style*="background:"])):hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: #caeafb;
+}
+
+:is(button, a[class*="rounded"], input[type="button"], input[type="submit"]):is([class^="bg-"], [class*=" bg-"]):is([class~="text-white"], [class~="text-white/90"]):not(:where([class~="bg-transparent"], [role="switch"], [style*="background-color"], [style*="background:"])):hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: #07648f;
 }

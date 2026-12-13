@@ -2,7 +2,7 @@
 .header{max-width:680px;margin:auto;height:76px;display:flex;align-items:center;justify-content:space-between;padding-top:env(safe-area-inset-top);font-size:13px;font-weight:500;letter-spacing:.02em;}
 .iconButton{display:grid;place-items:center;width:40px;height:40px;border:1px solid #fff;border-radius:50%;background:#ffffffb3;color:#5c7188;box-shadow:0 3px 12px #31557206;}
 .content{max-width:620px;margin:0 auto;}
-.hero{position:relative;isolation:isolate;overflow:hidden;border:1.5px solid #fff;border-radius:36px;background:radial-gradient(ellipse at 6% 2%,#d8efff99,transparent 55%),radial-gradient(ellipse at 100% 88%,#ffeaa37a,transparent 52%),linear-gradient(150deg,#f2faff,#fffef9);padding:21px 24px 27px;box-shadow:0 18px 44px #658ca417,inset 0 2px 1px #fff;}
+.hero{position:relative;isolation:isolate;overflow:hidden;border:1.5px solid #fff;border-radius:36px;background:#e7f3fb;padding:21px 24px 27px;box-shadow:0 18px 44px #658ca417,inset 0 2px 1px #fff;}
 .hero::after{content:"";position:absolute;inset:6px;border:1px solid #ffffff85;border-radius:30px;pointer-events:none;z-index:-1;}
 .heroIntro{text-align:center;font-size:13px;letter-spacing:-.035em;color:#89a0b4;margin:10px 0 3px;}
 .heroIntro span{position:relative;color:#5b7991;font-weight:500;background:linear-gradient(transparent 57%,#ffe9a6a6 57%,#ffe9a6a6 88%,transparent 88%);padding:0 2px;}
@@ -16,7 +16,7 @@
 .avatarHalo{position:absolute;inset:13% 5% 3%;border-radius:50%;background:#fff9;box-shadow:0 9px 55px #c0dfef55,inset 0 1px 0 #fff;}
 .avatarImage{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 11px 8px #53769012);border-radius:38px;}
 .photoImage{position:relative;width:82%;height:82%;margin:8% auto;border:7px solid #fff;border-radius:50%;object-fit:cover;box-shadow:0 8px 26px #6a8baa19;}
-.avatarEdit{position:absolute;bottom:13px;right:0;width:36px;height:36px;display:grid;place-items:center;border:3px solid #f8fcff;background:linear-gradient(145deg,#fff,#edf7ff);color:#6798b7;border-radius:50%;box-shadow:0 5px 16px #517b9f1f;}
+.avatarEdit{position:absolute;bottom:13px;right:0;width:36px;height:36px;display:grid;place-items:center;border:3px solid #f8fcff;background:#dff2fd;color:#6798b7;border-radius:50%;box-shadow:0 5px 16px #517b9f1f;}
 .avatarSpark{position:absolute;top:17%;right:-9px;color:#e7bd59;font-size:26px;transform:rotate(12deg);}
 .identity{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:15px;}
 .nickname{display:flex;align-items:center;gap:9px;max-width:100%;}
@@ -25,7 +25,7 @@
 .statusMessage{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#8195a7;line-height:1.8;max-width:100%;overflow-wrap:anywhere;padding:3px 10px;}
 .statusMessage svg{flex-shrink:0;color:#b4c1cc;}
 .heroActions{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;}
-.customize{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 25px;font-size:12px;font-weight:500;color:#4b7d9f;border:1.5px solid #fff;border-radius:18px;background:linear-gradient(155deg,#ffffffed,#dfeffd);box-shadow:0 6px 19px #6fa5ca20,inset 0 2px 1px #fff,inset 0 -2px 3px #a2c6df12;transition:transform .2s,box-shadow .2s;}
+.customize{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 25px;font-size:12px;font-weight:500;color:#4b7d9f;border:1.5px solid #fff;border-radius:18px;background:#dff2fd;box-shadow:0 6px 19px #6fa5ca20,inset 0 2px 1px #fff,inset 0 -2px 3px #a2c6df12;transition:transform .2s,box-shadow .2s;}
 .customize:hover{transform:translateY(-2px);}
 .photoButton{display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:#fff9;border:1px solid #fff;color:#819cb2;}
 .inlineForm{display:flex;align-items:center;gap:7px;width:100%;max-width:360px;padding:5px;border:1px solid #d9ebf6;background:#ffffffc9;border-radius:14px;}

@@ -223,7 +223,7 @@ export default function CalendarPage() {
     <PageContainer>
       <div className="calendar-shell flex flex-col overflow-hidden rounded-[32px] border-2 border-white bg-white/60 shadow-[0_18px_55px_-25px_rgba(14,116,144,0.35)]" style={{ height: "calc(100dvh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom))", minHeight: 520 }}>
 
-        <div data-wagie-hero className="calendar-hero relative shrink-0 overflow-hidden px-5 py-5 sm:px-7">
+        <div className="calendar-hero relative shrink-0 overflow-hidden px-5 py-5 sm:px-7">
           <div className="pointer-events-none absolute -right-5 -top-12 h-40 w-40 rounded-full border-[18px] border-white/30" />
           <p className="relative text-[10px] font-bold tracking-[0.24em] text-sky-700/70">A LITTLE PLAN, A LOVELY DAY</p>
           <div className="relative mt-2 flex items-center justify-between gap-3">
@@ -562,7 +562,7 @@ export default function CalendarPage() {
 
       </div>
       <style jsx>{`
-        .calendar-hero { background: linear-gradient(120deg, #fff5b8 0%, #e5f5f5 48%, #a7dcfa 100%); }
+        .calendar-hero { background: #dceffb; }
         .calendar-shell { animation: calendarIn .45s ease-out; }
         @keyframes calendarIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         @media (prefers-reduced-motion: reduce) { .calendar-shell { animation: none; } }
