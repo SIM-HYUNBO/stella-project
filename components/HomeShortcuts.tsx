@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, BookOpen, Bot, CalendarDays, Coins, ListTodo, MessageCircle, NotebookPen, Pencil, Plus, Users, X } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Bot, CalendarDays, Coins, ListTodo, MessageCircle, Minus, NotebookPen, Pencil, Plus, Users } from "lucide-react";
 
 const choices = [
   { id: "ai", label: "와기 AI", href: "/robot", Icon: Bot },
@@ -69,32 +69,50 @@ export default function HomeShortcuts() {
 
   if (!saved) return null;
 
+  const visible = draft ?? saved;
+
   return (
-    <section aria-labelledby="home-shortcut-title" className="rounded-[26px] border border-sky-100 bg-white px-4 py-4 shadow-sm">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="home-shortcut-title" className="text-base font-bold text-slate-800">자주 쓰는 기능</h2>
-        <button type="button" aria-expanded={draft !== null}
+    <section aria-label="홈 바로가기">
+      <div className="mb-1 flex justify-end">
+        <button type="button" aria-label={draft ? "바로가기 편집 취소" : "바로가기 편집"}
+          aria-expanded={draft !== null}
           onClick={() => { setDraft(draft ? null : [...saved]); setError(false); }}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-sky-50 px-3 text-xs font-bold text-sky-700 focus-visible:ring-2 focus-visible:ring-sky-500">
-          {draft ? <X size={14} aria-hidden="true" /> : <Pencil size={14} aria-hidden="true" />}
-          {draft ? "취소" : "편집"}
+          className="grid size-9 place-items-center rounded-full text-sky-700 transition hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-700">
+          <Pencil size={17} aria-hidden="true" />
         </button>
       </div>
-      {draft ? (
-        <div className="mt-3 space-y-4">
+      {visible.length > 0 && (
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label={draft ? "고정 순서" : undefined}>
+          {visible.map((id, index) => {
+            const { href, label, Icon } = catalog.get(id)!;
+            const content = <><Icon size={18} className="shrink-0 text-sky-600" aria-hidden="true" /><span>{label}</span></>;
+            const tile = "flex min-h-12 items-center gap-2 rounded-xl border border-sky-100 bg-sky-50 px-3 py-2 text-sm font-semibold text-slate-800";
+            return (
+              <li key={id} className="relative min-w-0">
+                {draft ? (
+                  <>
+                    <div className={tile + " pr-9"}>{content}</div>
+                    <button type="button" aria-label={`${label} 고정 해제`}
+                      className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-red-100 text-red-700 hover:bg-red-200 focus-visible:ring-2 focus-visible:ring-red-500 dark:bg-red-950 dark:text-red-200 dark:hover:bg-red-900"
+                      onClick={() => setDraft(current => current ? current.filter(item => item !== id) : null)}>
+                      <Minus size={15} aria-hidden="true" />
+                    </button>
+                    <div className="flex justify-end">
+                      <button type="button" aria-label={`${label} 위로`} className={iconButton} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={16} aria-hidden="true" /></button>
+                      <button type="button" aria-label={`${label} 아래로`} className={iconButton} disabled={index === draft.length - 1} onClick={() => move(index, 1)}><ArrowDown size={16} aria-hidden="true" /></button>
+                    </div>
+                  </>
+                ) : (
+                  <Link href={href} className={tile + " transition hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-sky-500"}>{content}</Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {draft && (
+        <div className="mt-3 space-y-3">
           <p className="text-xs text-slate-500" role="status">{draft.length}/{maxShortcuts}개 고정</p>
-          {draft.length > 0 && <ol aria-label="고정 순서" className="space-y-2">
-            {draft.map((id, index) => {
-              const { label, Icon } = catalog.get(id)!;
-              return <li key={id} className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-1.5">
-                <Icon size={17} className="shrink-0 text-sky-600" aria-hidden="true" />
-                <span className="min-w-0 flex-1 text-sm font-semibold text-slate-800">{label}</span>
-                <button type="button" aria-label={`${label} 위로`} className={iconButton} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={16} aria-hidden="true" /></button>
-                <button type="button" aria-label={`${label} 아래로`} className={iconButton} disabled={index === draft.length - 1} onClick={() => move(index, 1)}><ArrowDown size={16} aria-hidden="true" /></button>
-                <button type="button" aria-label={`${label} 고정 해제`} className={iconButton} onClick={() => setDraft(current => current ? current.filter(item => item !== id) : null)}><X size={17} aria-hidden="true" /></button>
-              </li>;
-            })}
-          </ol>}
           <div className="flex flex-wrap gap-2">
             {choices.filter(({ id }) => !draft.includes(id)).map(({ id, label, Icon }) => (
               <button type="button" key={id} disabled={draft.length >= maxShortcuts}
@@ -105,17 +123,10 @@ export default function HomeShortcuts() {
             ))}
           </div>
           {error && <p role="alert" className="text-xs text-red-600 dark:text-red-300">이 기기에 저장하지 못했어. 다시 눌러 줘.</p>}
-          <button type="button" onClick={save} className="min-h-10 w-full rounded-xl bg-sky-700 px-4 text-sm font-bold text-white focus-visible:ring-2 focus-visible:ring-sky-400">저장</button>
+          <div className="flex justify-end">
+            <button type="button" onClick={save} className="min-h-10 rounded-xl bg-sky-700 px-4 text-sm font-bold text-white focus-visible:ring-2 focus-visible:ring-sky-400">저장</button>
+          </div>
         </div>
-      ) : saved.length ? (
-        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {saved.map(id => {
-            const { href, label, Icon } = catalog.get(id)!;
-            return <li key={id}><Link href={href} className="flex min-h-12 items-center gap-2 rounded-xl border border-sky-100 bg-sky-50 px-3 py-2 text-sm font-semibold text-slate-800 transition hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-sky-500"><Icon size={18} className="shrink-0 text-sky-600" aria-hidden="true" />{label}</Link></li>;
-          })}
-        </ul>
-      ) : (
-        <p className="mt-2 text-sm text-slate-500">편집을 눌러 자주 쓰는 기능을 고정해 봐.</p>
       )}
     </section>
   );
