@@ -7,7 +7,7 @@ import { existingSenderCounts, type UnreadMessage } from "@/lib/unread-messages"
 
 import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointment";
 
-import { ChevronLeft as BackIcon, Menu, Palette, Search } from "lucide-react";
+import { ChevronLeft as BackIcon, Menu, Search } from "lucide-react";
 import TextAvatar from "@/components/TextAvatar";
 import { CosmeticName } from "@/components/PointCosmetics";
 import PhotoAlbum from "@/components/PhotoAlbum";
@@ -438,7 +438,6 @@ export default function Chat() {
   const [isSending, setIsSending] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const [activeTheme, setActiveTheme] = useState("sky");
-  const [showThemePicker, setShowThemePicker] = useState(false);
   const [hlSel, setHlSel] = useState({ start: 0, end: 0 });
   const [hlColor, setHlColor] = useState("y");
   const [showHlPicker, setShowHlPicker] = useState(false);
@@ -1584,16 +1583,12 @@ export default function Chat() {
   const renderChat = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {currentChatUser && (
-        <ChatRoomHeader background={theme.bg} actionCount={4} back={
+        <ChatRoomHeader background={theme.bg} actionCount={3} back={
           <button type="button" aria-label="채팅 목록으로"
-            onClick={() => { setCurrentChatUser(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/avatar"); }}>
+            onClick={() => { setCurrentChatUser(null); setShowHeaderMenu(false); setShowPlusMenu(false); setCtxMenu(null); router.replace("/avatar"); }}>
             <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} />
           </button>
         } actions={<>
-          <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
-            onClick={(event) => { event.stopPropagation(); setShowThemePicker(open => !open); }}>
-            <Palette size={20} aria-hidden="true" />
-          </button>
           <PhoneCallButton key={currentChatUser.id} userId={currentChatUser.id} nickname={currentChatUser.nickname} cachedPhone={currentChatUser.phone} />
           <button type="button" aria-label="메시지 검색" title="메시지 검색" aria-expanded={showMsgSearch} aria-controls="chat-message-search"
             onClick={() => { setShowMsgSearch(open => !open); setMsgSearch(""); }}>
@@ -1637,21 +1632,6 @@ export default function Chat() {
           >
             나가기
           </button>
-        </div>
-      )}
-
-      {showThemePicker && (
-        <div className="fixed top-[56px] right-4 bg-white/90 backdrop-blur-2xl rounded-2xl shadow-2xl border border-white/80 p-2.5 flex gap-2 z-[9999]"
-          style={{ boxShadow: "0 8px 40px rgba(0,0,0,0.12)" }}
-          onClick={(e) => e.stopPropagation()}>
-          {THEMES.map(t => {
-            const a = ACCENT[t.id];
-            return (
-              <button key={t.id} title={t.id} onClick={() => { setActiveTheme(t.id); if (currentChatUser?.id) localStorage.setItem(`chatTheme_1on1_${currentChatUser.id}`, t.id); setShowThemePicker(false); }}
-                className={`w-7 h-7 rounded-full border-2 transition-all hover:scale-110 ${activeTheme === t.id ? "scale-110" : "border-white/40"}`}
-                style={{ background: `linear-gradient(135deg, ${a.from}, ${a.to})`, borderColor: activeTheme === t.id ? a.from : undefined, boxShadow: activeTheme === t.id ? `0 0 0 2px ${a.ring}` : undefined }}/>
-            );
-          })}
         </div>
       )}
 
@@ -1728,7 +1708,7 @@ export default function Chat() {
       <div
         ref={chatScroll.viewportRef} onScroll={chatScroll.onScroll}
         className="flex-1 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-4 py-5 flex flex-col gap-3 relative" style={chatCharacterBackground(activeTheme, theme.bg)}
-        onClick={() => { setCtxMenu(null); setShowThemePicker(false); }}
+        onClick={() => { setCtxMenu(null); }}
       >
         <div ref={chatScroll.contentRef} className="relative flex flex-col gap-3">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
