@@ -2198,7 +2198,7 @@ export default function Chat() {
     <div className="flex flex-col h-full bg-gray-50">
       <div className="px-4 py-4 flex items-center justify-between">
         <div>
-          <div className="text-xl font-black bg-yellow-200">
+          <div className="bg-yellow-200 text-xl font-black text-black">
             WAGIE
           </div>
 

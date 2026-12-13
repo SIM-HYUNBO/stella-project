@@ -527,10 +527,10 @@ export default function HomePage() {
           <div className={`${panels.panel} ${panels.hero} relative rounded-[32px] overflow-hidden`}>
             <HomeHeaderEdge value={homeCosmetics.homeHeader} />
             <div className="p-6 relative">
-              <div className="absolute top-0 right-0 w-52 h-52 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2" />
-              <div className="absolute bottom-0 left-0 w-36 h-36 rounded-full bg-white/10 translate-y-1/2 -translate-x-1/2" />
-              <div className="absolute top-4 left-1/2 w-20 h-20 rounded-full bg-white/5 -translate-x-1/2" />
-              <div className="absolute inset-0 bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,0.15)_50%,transparent_60%)] animate-[shimmer_4s_infinite]" />
+              <div className="dark:hidden absolute top-0 right-0 w-52 h-52 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2" />
+              <div className="dark:hidden absolute bottom-0 left-0 w-36 h-36 rounded-full bg-white/10 translate-y-1/2 -translate-x-1/2" />
+              <div className="dark:hidden absolute top-4 left-1/2 w-20 h-20 rounded-full bg-white/5 -translate-x-1/2" />
+              <div className="dark:hidden absolute inset-0 bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,0.15)_50%,transparent_60%)] animate-[shimmer_4s_infinite]" />
 
               <div className="relative flex items-center justify-between">
                 <div>
@@ -540,7 +540,7 @@ export default function HomePage() {
                     <span className="text-[#243B53] dark:text-slate-100"><CosmeticName nickname={nickname || ""} /></span>
                   </h1>
                   {title && TITLE_MAP[title] && (
-                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 backdrop-blur-sm">
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 backdrop-blur-sm dark:bg-[#23364c] dark:backdrop-blur-none">
                       <span className="text-sm"><InterfaceText text={TITLE_MAP[title].icon} /></span>
                       <span className="text-sky-800 text-xs font-black">{TITLE_MAP[title].name}</span>
                     </div>
@@ -548,8 +548,8 @@ export default function HomePage() {
                 </div>
                 <button onClick={() => router.push("/profile")} className="shrink-0">
                   <div className="relative w-[80px] h-[80px] flex items-center justify-center">
-                    <div className="absolute inset-0 rounded-full border-2 border-white/40 animate-[spinSlow_6s_linear_infinite]" />
-                    <div className="absolute w-[68px] h-[68px] rounded-full border-2 border-white/25 animate-[spinSlow_4s_linear_infinite_reverse]" />
+                    <div className="dark:hidden absolute inset-0 rounded-full border-2 border-white/40 animate-[spinSlow_6s_linear_infinite]" />
+                    <div className="dark:hidden absolute w-[68px] h-[68px] rounded-full border-2 border-white/25 animate-[spinSlow_4s_linear_infinite_reverse]" />
                     <div className="w-[64px] h-[64px] rounded-full  relative z-10">
                       <TextAvatar nickname={nickname} size={64} profileImage={profileImage} />
                     </div>
@@ -572,7 +572,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="border-t border-white/80 bg-white/40 px-5 py-3 flex items-center gap-2">
+            <div className="border-t border-white/80 bg-white/40 dark:bg-[#152131] px-5 py-3 flex items-center gap-2">
               <span className="text-base"><UiLightbulb aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
               <p className="text-sky-800 text-xs font-semibold"><InterfaceText text={getTodayQuote()} /></p>
             </div>

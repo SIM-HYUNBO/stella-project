@@ -1977,7 +1977,7 @@ export default function GroupChat() {
       <div className="relative px-4 py-4 pr-16">
         <div className="absolute right-4 top-3"><button type="button" aria-label="단체방 만들기" aria-expanded={showCreate} onClick={() => setShowCreate(open => !open)} className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-sm transition hover:bg-sky-50 disabled:opacity-40"><Plus size={20} aria-hidden="true" /></button></div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xl font-black bg-yellow-200">
+          <span className="bg-yellow-200 text-xl font-black text-black">
             WAGIE GROUP
           </span>
           <button

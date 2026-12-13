@@ -77,8 +77,8 @@
   background: linear-gradient(145deg, #253751, #19263a);
 }
 :global(html.dark) .panel::before { background: none; }
-:global(html.dark) .hero { background: linear-gradient(135deg, #25496b, #17263e); }
+:global(html.dark) .hero { background: #182538; box-shadow: none; }
 :global(html.dark) .stat,
-:global(html.dark) .stat:hover { background: #172841; border-color: #456486; box-shadow: none; }
+:global(html.dark) .stat:hover { background: #202f44; border-color: #344762; box-shadow: none; }
 :global(html.dark) .menuIcon { background: #29415d; border-color: #456486; box-shadow: none; }
 :global(html.dark) .shareButton { background: #193d59; border-color: #456486; box-shadow: none; }
