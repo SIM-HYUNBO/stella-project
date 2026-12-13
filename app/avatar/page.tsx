@@ -1584,7 +1584,7 @@ export default function Chat() {
   const renderChat = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {currentChatUser && (
-        <ChatRoomHeader background={theme.bg} sideWidth="12.25rem" back={
+        <ChatRoomHeader background={theme.bg} actionCount={4} back={
           <button type="button" aria-label="채팅 목록으로"
             onClick={() => { setCurrentChatUser(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/avatar"); }}>
             <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} />

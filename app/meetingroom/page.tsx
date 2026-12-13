@@ -806,7 +806,7 @@ export default function MeetingRoomPage() {
   const renderRoom = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* 헤더 */}
-      <ChatRoomHeader background={theme.bg} sideWidth="10.25rem" back={
+      <ChatRoomHeader background={theme.bg} actionCount={3} back={
         <button type="button" aria-label="채팅 목록으로" onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/meetingroom"); }}><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} /></button>
       } actions={<>
         <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
