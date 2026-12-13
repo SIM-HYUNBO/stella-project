@@ -8,6 +8,7 @@ import { ChevronLeft as BackIcon, Menu, Plus } from "lucide-react";
 import { CosmeticName } from "@/components/PointCosmetics";
 import TextAvatar from "@/components/TextAvatar";
 import { compareLatestChatTimes } from "@/lib/chat-preview";
+import chatJelly from "@/components/chat-jelly.module.css";
 import ChatRoomHeader from "@/components/ChatRoomHeader";
 import ChatListTime from "@/components/ChatListTime";
 import { useRoomListMessages } from "@/app/hooks/useRoomListMessages";
@@ -1133,7 +1134,7 @@ export default function MeetingRoomPage() {
           }}
         />
 
-        <div className="relative flex items-center gap-2 overflow-visible rounded-full bg-transparent px-4 py-3 sm:px-5">
+        <div className={`flex items-center gap-2 rounded-full px-4 py-3 transition-shadow relative overflow-visible sm:px-5 ${chatJelly.composer}`}>
         {/* + 버튼 */}
         <div className="relative shrink-0">
           {showPlusMenu && (

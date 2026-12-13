@@ -22,6 +22,7 @@ import { addChatDocument as addDoc } from "@/lib/event-chat-document";
 import { recordReviewAction } from "@/lib/review-activity-client";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { apiFetch } from "@/lib/api-fetch";
+import chatJelly from "@/components/chat-jelly.module.css";
 import ChatRoomHeader from "@/components/ChatRoomHeader";
 import ChatListTime from "@/components/ChatListTime";
 import { chatPreview, compareLatestChatTimes, type ChatListPreview } from "@/lib/chat-preview";
@@ -1958,7 +1959,7 @@ export default function Chat() {
           }}
         />
 
-        <div className="relative flex items-center gap-2 overflow-visible rounded-full bg-transparent px-4 py-3 sm:px-5">
+        <div className={`flex items-center gap-2 rounded-full px-4 py-3 transition-shadow relative overflow-visible sm:px-5 ${chatJelly.composer}`}>
         {/* + 버튼 (이미지/Aa/마이크 묶음) */}
         <div className="relative shrink-0">
           {showPlusMenu && (
