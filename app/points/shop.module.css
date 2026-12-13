@@ -4,13 +4,40 @@
 
 .walletActions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px}.walletActions button{display:flex;align-items:center;gap:8px;padding:11px 19px;border:1px solid white;border-radius:24px;background:#ffffffb8;box-shadow:inset 0 1px white,0 4px 12px #759ab519;color:#7e98af;font-size:12px}.palette{margin-top:18px;padding:23px;border:1.5px solid white;background:#ffffffab;border-radius:25px;box-shadow:0 6px 22px #7299b314}.palette h2{font-size:14px;color:#67849e;font-weight:550}.palette small{font-size:10px;color:#9eafbd}.swatches{display:flex;flex-wrap:wrap;gap:13px;margin:19px 0}.swatches button{width:37px;height:37px;border:3px solid white;border-radius:50%;display:grid;place-items:center;box-shadow:0 3px 8px #36587822;transition:transform .2s}.swatches button[aria-checked=true]{outline:2px solid #a9c3d7;outline-offset:3px;transform:scale(1.06)}.palette footer{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:#99acbc}.palette footer button{border:1px solid white;border-radius:22px;padding:10px 15px;background:#e0f0fc;color:#7293ad;font-size:11px}
 
-:global(html.dark) .page { background: var(--wagie-shell-bg); color: var(--wagie-night-text); }
-:global(html.dark) .wallet,
-:global(html.dark) .item,
-:global(html.dark) .preview,
-:global(html.dark) .ai,
-:global(html.dark) .history { background: var(--wagie-night-panel); border-color: var(--wagie-night-line); box-shadow: none; }
-:global(html.dark) .sample { background: #213550; }
+:global(html.dark) .page {
+  --shop-bg: #101216;
+  --shop-panel: #181c23;
+  --shop-control: #222a35;
+  --shop-line: #373f4c;
+  background: var(--shop-bg);
+  color: var(--wagie-night-text);
+}
+:global(html.dark) :is(.wallet, .item, .preview, .ai, .history, .palette, .confirm) {
+  background: var(--shop-panel);
+  border-color: var(--shop-line);
+  box-shadow: none;
+}
+:global(html.dark) :is(.header > a, .header > button, .walletActions button, .palette footer button, .tabs button, .itemFoot button, .aiFoot button, .art button, .confirm > div button, .aiIcon) {
+  background: var(--shop-control);
+  border-color: var(--shop-line);
+  color: #d7eaff;
+  box-shadow: none;
+}
+:global(html.dark) :is(.tabs button[aria-pressed="true"], .confirm > div button:last-child) {
+  background: #254769;
+  border-color: #597b9d;
+  color: #e8f6ff;
+}
+:global(html.dark) .sample { background: #242c37; }
 :global(html.dark) .balance strong { color: var(--wagie-night-text); }
-:global(html.dark) .tabs button { background: #213550; border-color: #344762; color: #c9daef; }
-:global(html.dark) .tabs button[aria-pressed="true"] { background: #244969; border-color: #55799a; color: #e8f6ff; }
+:global(html.dark) .ai textarea { background: var(--shop-bg); border-color: var(--shop-line); color: #edf2fa; }
+:global(html.dark) .history > div { border-color: var(--shop-line); }
+:global(html.dark) :is(.eyebrow, .wallet p, .balance > span, .allowance, .allowance b, .allowance > a, .fine, .item p, .sectionHeading, .sectionHeading button, .ai > p, .aiFoot > span, .art a, .gallery h3, .history small, .confirm p, .confirm > small, .palette h2, .palette small, .palette footer) { color: #b2bfd1; }
+:global(html.dark) .preview:has(:global(.points-backdrop[data-background])) > :is(.eyebrow, small, strong) {
+  color: #182438;
+  background: #ffffffe0;
+  border-radius: 7px;
+  padding: 2px 7px;
+}
+:global(html.dark) .error { background: #38232b; color: #ffc0c7; }
+:global(html.dark) .notice { background: #203329; color: #afe7c1; }

@@ -274,7 +274,7 @@ export default function ProfilePage() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 px-5" onClick={() => setShowQR(false)}>
           <div className="w-full max-w-xs rounded-[28px] bg-white p-7 flex flex-col items-center gap-5" onClick={(e) => e.stopPropagation()}>
             <p className="font-black text-slate-800 text-lg">내 QR코드</p>
-            <div className="p-3 rounded-2xl bg-white border border-gray-100 shadow-sm">
+            <div className="p-3 rounded-2xl bg-[#fff] border border-gray-100 shadow-sm">
               <QRCodeSVG
                 value={`${typeof window !== "undefined" ? window.location.origin : ""}/add/${encodeURIComponent(nickname)}`}
                 size={200}

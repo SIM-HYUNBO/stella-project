@@ -32,20 +32,8 @@ const Header = () => {
             <span className="absolute -top-1 -right-1 bg-red-400 text-white text-[8px] font-bold px-1 py-0.5 rounded-full leading-none">NEW</span>
             <RobotWelcomeArt color="#38bdf8" icon />
           </Link>
-      <Link
-  href="/tools"
-  style={{
-    display: "grid",
-    placeItems: "center",
-    width: "38px",
-    height: "38px",
-    border: "1px solid #fff",
-    borderRadius: "50%",
-    background: "#e0f2fe",
-    color: "#50caff",
-    boxShadow: "0 3px 12px #31557206",
-  }}
->
+          <Link href="/tools" aria-label="설정" title="설정"
+            className="grid h-[38px] w-[38px] place-items-center rounded-full border border-white bg-sky-100 text-[#50caff] shadow-sm transition-transform active:scale-90 dark:border-slate-600 dark:bg-[#19263a] dark:shadow-none">
   <svg
     xmlns="http://www.w3.org/2000/svg"
     width="20"

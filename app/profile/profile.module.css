@@ -118,3 +118,18 @@
   border-color: var(--wagie-night-line);
 }
 :global(html.dark) .weekTotal { background: var(--wagie-night-hover); border-color: var(--wagie-night-line); }
+
+:global(html.dark) .menuCard {
+  background: #181c23;
+  border-color: #373f4c;
+  box-shadow: none;
+}
+:global(html.dark) .menuCard > button { border-color: #373f4c; color: #afc5dc; }
+:global(html.dark) .menuCard > button:hover { background: #222a35; }
+:global(html.dark) .menuIcon { background: #252e3b; color: #a8d8ff; }
+:global(html.dark) .menuCard b { color: #eff4fa; }
+:global(html.dark) .menuCard small,
+:global(html.dark) .notifications { color: #b2bfd1; }
+:global(html.dark) .notifications button { background: #222a35; }
+:global(html.dark) .notifications strong { color: #a8d8ff; }
+:global(html.dark) .iconButton { background: #222a35; border-color: #373f4c; color: #d7eaff; box-shadow: none; }
