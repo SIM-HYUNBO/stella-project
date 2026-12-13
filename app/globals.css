@@ -26,8 +26,7 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
 
-  background: linear-gradient(to right, #fefce8, #e0f2fe);
-  background-attachment: fixed;
+  background: var(--wagie-canvas, #f7fafc);
   color: #0f172a;
 
   /* 🇰🇷 한국어 우선 + fallback 구조 */
@@ -58,30 +57,25 @@ button {
   transition: all 0.2s ease;
 }
 
-.vip button:hover {
-  background: linear-gradient(135deg, #ffd700, #ffb800) !important;
-  box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
-  transform: scale(1.02);
-}
 @keyframes mp-spin { to { transform: rotate(360deg); } }
 
-/* Opt-in surfaces only: chat bubbles and existing colored home cards are untouched. */
+/* Preserve the existing calendar hero controls. */
 @layer components {
-  .jelly-panel.jelly-panel {
+  [data-wagie-hero] .jelly-panel.jelly-panel {
     border: 1.5px solid rgba(255,255,255,.96);
     background-image: linear-gradient(145deg,rgba(255,255,255,.98),rgba(237,247,255,.78) 62%,rgba(255,252,237,.82));
     box-shadow: 0 7px 16px -10px rgba(76,125,155,.2),0 18px 32px -24px rgba(76,125,155,.3),inset 0 3px 3px rgba(255,255,255,.98),inset 0 -4px 8px rgba(124,177,208,.1);
   }
-  .jelly-control.jelly-control {
+  [data-wagie-hero] .jelly-control.jelly-control {
     box-shadow: var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),0 6px 14px -9px rgba(65,123,158,.35),inset 0 2px 3px rgba(255,255,255,.74),inset 0 -3px 5px rgba(89,145,178,.12);
     transition: translate .2s ease,box-shadow .2s ease,background-color .2s ease;
   }
-  .jelly-input.jelly-input {
+  [data-wagie-hero] .jelly-input.jelly-input {
     box-shadow: var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),inset 1px 3px 5px rgba(102,150,179,.09),inset 0 -1px 1px rgba(255,255,255,.96);
     border-color: rgba(255,255,255,.95);
   }
-  @media (hover:hover) and (pointer:fine) { .jelly-control:not(:disabled):hover { translate:0 -2px; } }
-  @media (prefers-reduced-motion:reduce) { .jelly-control { transition:none; } .jelly-control:hover { translate:none; } }
+  @media (hover:hover) and (pointer:fine) { [data-wagie-hero] .jelly-control:not(:disabled):hover { translate:0 -2px; } }
+  @media (prefers-reduced-motion:reduce) { [data-wagie-hero] .jelly-control { transition:none; } [data-wagie-hero] .jelly-control:hover { translate:none; } }
 }
 .wagie-ai-consent {
   margin: auto;

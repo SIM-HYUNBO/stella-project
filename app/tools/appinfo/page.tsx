@@ -74,7 +74,7 @@ export default function AppInfoPage() {
         <div className="px-5 pt-8 pb-16 space-y-5">
 
           {/* 히어로 */}
-          <div className="rounded-[28px] bg-sky-200 px-6 py-7 relative overflow-hidden text-center">
+          <div data-wagie-hero className="rounded-[28px] bg-sky-200 px-6 py-7 relative overflow-hidden text-center">
             <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2" />
             <div className="absolute inset-0 bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,0.12)_50%,transparent_60%)] animate-[shimmer_4s_infinite]" />
             <div className="relative">

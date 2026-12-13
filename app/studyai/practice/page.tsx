@@ -227,7 +227,7 @@ export default function StudyPracticePage() {
             <BookOpen size={21} aria-hidden="true" className={styles.brand} />
           </div>
         </header>
-        <section className={styles.hero}>
+        <section data-wagie-hero className={styles.hero}>
           <div className={styles.heroCopy}>
             <h1>풀어보기</h1>
             <p>{worksheet ? worksheet.topic : "최근 대화로 만드는 연습 문제"}</p>

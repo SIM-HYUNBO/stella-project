@@ -242,7 +242,7 @@ export default function ProfilePage() {
     <header className={styles.header}><button type="button" aria-label="뒤로가기" onClick={() => router.replace("/home")} className={styles.iconButton}><ChevronLeft size={21} strokeWidth={1.7} /></button><span>내 프로필</span><button type="button" aria-label="설정" onClick={() => router.push("/tools")} className={styles.iconButton}><Settings size={20} strokeWidth={1.6} /></button></header>
     <main className={styles.content}>
       {loadError && <p role="alert" className={styles.error}>{loadError}<button type="button" aria-label="안내 닫기" onClick={() => setLoadError("")}><X size={15} /></button></p>}
-      <section className={styles.hero} style={{ background: coverGradient || undefined }}>
+      <section data-wagie-hero className={styles.hero} style={{ background: coverGradient || undefined }}>
         <ProfileBackdrop value={cosmetics.background} />
         {coverImage && <img src={coverImage} alt="내 프로필 배경" className={styles.coverImage} />}
         <div className={styles.heroTop}><span className={styles.heroTag}><span />MY PROFILE</span><button type="button" onClick={() => coverRef.current?.click()} aria-label="프로필 배경 바꾸기" className={styles.coverButton}><ImagePlus size={17} /></button></div>
