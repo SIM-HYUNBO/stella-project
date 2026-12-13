@@ -1,5 +1,5 @@
 "use client";
-import { CircleAlert as UiCircleAlert, CircleCheck as UiCircleCheck, ClipboardList as UiClipboardList, Construction as UiConstruction, HandHeart as UiHandHeart, Headphones as UiHeadphones, Lightbulb as UiLightbulb, Megaphone as UiMegaphone, NotebookPen as UiNotebookPen, Sparkles as UiSparkles, TrendingUp as UiTrendingUp } from "lucide-react";
+import { CircleAlert as UiCircleAlert, CircleCheck as UiCircleCheck, Construction as UiConstruction, HandHeart as UiHandHeart, Lightbulb as UiLightbulb, Megaphone as UiMegaphone, TrendingUp as UiTrendingUp } from "lucide-react";
 import InterfaceText from "@/components/InterfaceText";
 
 import { useActiveChatUsers } from "@/components/ActiveChatUsers";
@@ -8,7 +8,7 @@ import AdminReportsPanel from "@/components/AdminReportsPanel";
 import AdminActivityPanel from "@/components/AdminActivityPanel";
 import AdminConsole, { type AdminSection } from "@/components/AdminConsole";
 import AppNavigator from "@/components/AppNavigator";
-import HomeShortcuts from "@/components/HomeShortcuts";
+import HomeMenu from "@/components/HomeMenu";
 import panels from "./home-panels.module.css";
 
 import { useHiddenFriends } from "@/components/HiddenFriends";
@@ -579,7 +579,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          <HomeShortcuts />
           <AppNavigator />
 
           {/* ── 공유 배너 ── */}
@@ -609,63 +608,7 @@ export default function HomePage() {
 
           {uid && <AppRating key={uid} uid={uid} className={`${panels.panel} rounded-[24px] px-4 py-4`} />}
 
-          {/* ── 메뉴 ── */}
-          <div>
-            <p className="font-black text-slate-800 text-base mb-3 px-1">메뉴 <UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
-            <div className="space-y-3">
-
-              <button onClick={() => router.push("/events")}
-                className={`${panels.panel} ${panels.menu}`}>
-                <div className="px-6 py-4 flex items-center gap-4">
-                  <div className={`${panels.menuIcon} w-12 h-12 rounded-2xl flex items-center justify-center text-sky-600`}>
-                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m3 6 4 4 5-7 5 7 4-4-2 12H5L3 6Z" /><path d="M5 21h14" /></svg>
-                  </div>
-                  <div className="text-left flex-1 min-w-0">
-                    <p className="text-slate-800 font-black text-base">와기 이벤트</p>
-                    <p className="text-sky-600 text-sm">채팅의 왕 · 12/1 ~ 12/10</p>
-                  </div>
-                  <span aria-hidden="true" className="text-sky-400 text-2xl">›</span>
-                </div>
-              </button>
-
-              <button onClick={() => router.push("/diary")}
-                className={`${panels.panel} ${panels.menu}`}>
-                <div className="px-6 py-4 flex items-center gap-4">
-                  <div className={`${panels.menuIcon} w-12 h-12 rounded-2xl flex items-center justify-center text-2xl`}><UiNotebookPen aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
-                  <div className="text-left flex-1">
-                    <p className="text-slate-800 font-black text-base">다이어리</p>
-                    <p className="text-sky-600 text-sm">오늘을 기록해요</p>
-                  </div>
-                  <span aria-hidden="true" className="text-sky-400 text-2xl">›</span>
-                </div>
-              </button>
-
-              <button onClick={() => router.push("/meetingroom")}
-                className={`${panels.panel} ${panels.menu}`}>
-                <div className="px-6 py-4 flex items-center gap-4">
-                  <div className={`${panels.menuIcon} w-12 h-12 rounded-2xl flex items-center justify-center text-2xl`}><UiClipboardList aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
-                  <div className="text-left flex-1">
-                    <p className="text-slate-800 font-black text-base">회의방</p>
-                    <p className="text-sky-600 text-sm">주제 고정 · 긴급회의 알림</p>
-                  </div>
-                  <span className="text-red-300 text-2xl">›</span>
-                </div>
-              </button>
-
-              <button onClick={() => router.push("/tools/contact")}
-                className={`${panels.panel} ${panels.menu}`}>
-                <div className="px-6 py-4 flex items-center gap-4">
-                  <div className={`${panels.menuIcon} w-12 h-12 rounded-2xl flex items-center justify-center text-2xl`}><UiHeadphones aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
-                  <div className="text-left flex-1">
-                    <p className="text-slate-800 font-black text-base">Q&A방</p>
-                    <p className="text-sky-600 text-sm">궁금한 점을 남겨보세요</p>
-                  </div>
-                  <span className="text-sky-400 text-2xl">›</span>
-                </div>
-              </button>
-
-            </div>
-          </div>
+          <HomeMenu />
 
           <div className="text-center py-4">
             <p className="text-[#d4a57a] text-sm font-medium">✦ 따뜻한 대화가 시작되는 곳 ✦</p>
