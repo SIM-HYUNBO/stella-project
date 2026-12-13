@@ -220,7 +220,8 @@ export default function MeetingRoomPage() {
     const globalTheme = localStorage.getItem("globalChatTheme") || "sky";
     if (!currentRoom?.id) { setActiveTheme(globalTheme); return; }
     const saved = localStorage.getItem(`chatTheme_meeting_${currentRoom.id}`);
-    setActiveTheme(THEMES.find(t => t.id === saved) ? saved! : globalTheme);
+    const validSavedTheme = saved && (findWallpaper(saved) || THEMES.some(theme => theme.id === saved));
+    setActiveTheme(validSavedTheme ? saved : globalTheme);
   }, [currentRoom?.id]);
 
   useEffect(() => {

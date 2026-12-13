@@ -359,7 +359,8 @@ export default function GroupChat() {
     const globalTheme = localStorage.getItem("globalChatTheme") || "sky";
     if (!currentRoom?.id) { setActiveTheme(globalTheme); return; }
     const saved = localStorage.getItem(`chatTheme_group_${currentRoom.id}`);
-    setActiveTheme(THEMES.find(t => t.id === saved) ? saved! : globalTheme);
+    const validSavedTheme = saved && (findWallpaper(saved) || THEMES.some(theme => theme.id === saved));
+    setActiveTheme(validSavedTheme ? saved : globalTheme);
   }, [currentRoom?.id]);
 
   useEffect(() => {
