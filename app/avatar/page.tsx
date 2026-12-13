@@ -22,6 +22,7 @@ import { addChatDocument as addDoc } from "@/lib/event-chat-document";
 import { recordReviewAction } from "@/lib/review-activity-client";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { apiFetch } from "@/lib/api-fetch";
+import ChatRoomHeader from "@/components/ChatRoomHeader";
 import ChatListTime from "@/components/ChatListTime";
 import { chatPreview, compareLatestChatTimes, type ChatListPreview } from "@/lib/chat-preview";
 import { readHiddenChatMessages } from "@/lib/hidden-chat-messages";
@@ -1583,43 +1584,23 @@ export default function Chat() {
   const renderChat = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {currentChatUser && (
-        <div className="flex items-center justify-between shrink-0 px-4 py-3 bg-white/70 backdrop-blur-xl border-b border-white/80" style={{ boxShadow: "0 1px 12px rgba(0,0,0,0.06)", paddingTop: "calc(0.75rem + env(safe-area-inset-top))" }}>
-          <div className="flex min-w-0 items-center gap-2 mr-2">
+        <ChatRoomHeader background={theme.bg} sideWidth="7.25rem" left={
+          <div className="flex items-center gap-1">
             <button
               onClick={() => { setCurrentChatUser(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/avatar"); }}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white/70 active:scale-90"
             >
               <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" />
             </button>
-
-            <div className="relative shrink-0">
-              {currentChatUser.profileImage ? (
-                <img
-                  src={currentChatUser.profileImage}
-                  alt={currentChatUser.nickname}
-                  className="w-11 h-11 rounded-full object-cover shadow"
-                />
-              ) : (
-                <div className="w-11 h-11 rounded-full bg- text-white font-bold flex items-center justify-center shadow">
-                  {currentChatUser.nickname[0]}
-                </div>
-              )}
-            </div>
-
-            <div className="min-w-0">
-              <div className="truncate font-bold text-gray-800">
-                {currentChatUser.nickname}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5">
             <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
               onClick={(event) => { event.stopPropagation(); setShowThemePicker(open => !open); }}
               className="grid size-9 shrink-0 place-items-center rounded-full text-slate-600 transition hover:bg-white active:scale-90">
               <Palette size={20} color={accent.to} aria-hidden="true" />
             </button>
             <PhoneCallButton key={currentChatUser.id} userId={currentChatUser.id} nickname={currentChatUser.nickname} color={accent.from} cachedPhone={currentChatUser.phone} />
+          </div>
+        } right={
+          <div className="flex shrink-0 items-center gap-1.5">
             <button type="button" aria-label="메시지 검색" title="메시지 검색" aria-expanded={showMsgSearch} aria-controls="chat-message-search"
               onClick={() => { setShowMsgSearch(p => !p); setMsgSearch(""); }}
               className="-ml-1 w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-white/70 hover:bg-white active:scale-95 transition" style={{ color: accent.from }}>
@@ -1633,7 +1614,9 @@ export default function Chat() {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
             </button>
           </div>
-        </div>
+        }>
+          <h1 className="truncate font-bold text-gray-800">{currentChatUser.nickname}</h1>
+        </ChatRoomHeader>
       )}
 
       {showHeaderMenu && currentChatUser && (

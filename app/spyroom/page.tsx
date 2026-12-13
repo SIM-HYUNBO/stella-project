@@ -6,6 +6,7 @@ import listCards from "@/app/avatar/friend-list.module.css";
 import { useChatDraft } from "@/app/hooks/useChatDraft";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { compareLatestChatTimes } from "@/lib/chat-preview";
+import ChatRoomHeader from "@/components/ChatRoomHeader";
 import ChatListTime from "@/components/ChatListTime";
 import SpyIcon from "@/components/SpyIcon";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -167,10 +168,14 @@ export default function SpyRoomPage() {
         </header>
         {entry ? (
           <div className="space-y-3 px-3">
-            <div className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2">
-              <button type="button" className={secondary} onClick={() => { activeEntry.current = null; setEntry(null); setRoom(null); setReveal(false); setError(""); setConnectionError(""); void refresh(); }}><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /> 목록으로</button>
-              <h1 className="min-w-0 truncate font-black text-slate-800">{room?.name || "입장 중…"}</h1>
-            </div>
+            <ChatRoomHeader background="#f9fafb" left={
+              <button type="button" aria-label="스파이방 목록으로" className="grid size-9 place-items-center rounded-full text-slate-600 hover:bg-white/70" onClick={() => { activeEntry.current = null; setEntry(null); setRoom(null); setReveal(false); setError(""); setConnectionError(""); void refresh(); }}><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
+            }>
+              <h1 className="flex min-w-0 items-center justify-center gap-1.5 font-bold text-slate-800">
+                <span className="truncate">{room?.name || "입장 중…"}</span>
+                {room && <span className="shrink-0 text-sm tabular-nums text-slate-500"><span className="sr-only">멤버 수 </span>{room.members.length}</span>}
+              </h1>
+            </ChatRoomHeader>
             {room && <>
               <section className="space-y-2 rounded-2xl border border-sky-100 bg-white p-4">
                 <p className="text-sm font-bold text-slate-700">{room.startedAt ? "게임 진행 중" : `입장 대기 · ${room.online.length}/${room.members.length}명`}</p>

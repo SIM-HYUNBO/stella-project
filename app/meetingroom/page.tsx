@@ -8,6 +8,7 @@ import { ChevronLeft as BackIcon, Palette, Plus } from "lucide-react";
 import { CosmeticName } from "@/components/PointCosmetics";
 import TextAvatar from "@/components/TextAvatar";
 import { compareLatestChatTimes } from "@/lib/chat-preview";
+import ChatRoomHeader from "@/components/ChatRoomHeader";
 import ChatListTime from "@/components/ChatListTime";
 import { useRoomListMessages } from "@/app/hooks/useRoomListMessages";
 import { useRoomMemberPhotos } from "@/app/hooks/useRoomMemberPhotos";
@@ -806,68 +807,9 @@ export default function MeetingRoomPage() {
   const renderRoom = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* 헤더 */}
-      <div className="flex items-center justify-between shrink-0 px-4 py-3 bg-white/70 backdrop-blur-xl border-b border-white/80" style={{ boxShadow: "0 1px 12px rgba(0,0,0,0.06)", paddingTop: "calc(0.75rem + env(safe-area-inset-top))" }}>
-        <div className="flex items-center gap-3">
-          <button onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/meetingroom"); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white/70 active:scale-90"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
-
-          <div className="relative shrink-0 group">
-            {currentRoom?.profileImage ? (
-              <img src={currentRoom.profileImage} alt="프로필" className="w-11 h-11 rounded-full object-cover shadow" />
-            ) : (
-              <div className="w-11 h-11 rounded-full bg-yellow-200 text-white font-bold flex items-center justify-center shadow">
-                {currentRoom?.name[0]}
-              </div>
-            )}
-            <button
-              disabled={profileUploading}
-              aria-label="회의방 사진 변경"
-              onClick={() => profileInputRef.current?.click()}
-              className={`absolute inset-0 rounded-full bg-black/40 flex items-center justify-center transition ${profileUploading ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
-            >
-              <UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />
-            </button>
-            <input
-              ref={profileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) changeProfileImage(f);
-                e.target.value = "";
-              }}
-            />
-          </div>
-
-          <div>
-            {editingRoomName ? (
-              <div className="flex items-center gap-1">
-                <input
-                  autoFocus
-                  value={newRoomNameEdit}
-                  onChange={(e) => setNewRoomNameEdit(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") saveRoomName(); if (e.key === "Escape") setEditingRoomName(false); }}
-                  className="h-7 px-2 rounded-lg text-sm outline-none text-gray-800 w-32"
-                />
-                <button onClick={saveRoomName} className="text-xs text-sky-600 font-bold px-2 py-1 bg-sky-50 rounded-lg">저장</button>
-                <button onClick={() => setEditingRoomName(false)} className="text-xs text-gray-400 px-1">✕</button>
-              </div>
-            ) : (
-              <button
-                onClick={() => { setNewRoomNameEdit(currentRoom?.name || ""); setEditingRoomName(true); }}
-                className="font-bold text-gray-800 hover:text-sky-600 transition text-left flex items-center gap-1"
-              >
-                <span className="truncate">{currentRoom?.name}</span>
-                <span className="shrink-0 text-sm font-normal tabular-nums text-slate-500"><span className="sr-only">멤버 수 </span>{currentRoom?.members.length}</span>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                </svg>
-              </button>
-            )}
-          </div>
-        </div>
-
+      <ChatRoomHeader background={theme.bg} sideWidth="5rem" left={
+        <button onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/meetingroom"); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white/70 active:scale-90"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
+      } right={
         <div className="flex items-center gap-2">
           <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
             onClick={(event) => { event.stopPropagation(); setShowThemePicker(open => !open); }}
@@ -881,11 +823,54 @@ export default function MeetingRoomPage() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
           </button>
         </div>
-      </div>
+      }>
+        <div className="flex min-w-0 justify-center">
+          <button
+            onClick={() => { setNewRoomNameEdit(currentRoom?.name || ""); setEditingRoomName(true); }}
+            className="flex min-w-0 max-w-full items-center gap-1.5 font-bold text-gray-800 transition hover:text-sky-600"
+          >
+            <span className="truncate">{currentRoom?.name}</span>
+            <span className="shrink-0 text-sm font-normal tabular-nums text-slate-500"><span className="sr-only">멤버 수 </span>{currentRoom?.members.length}</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-gray-400">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+        </div>
+      </ChatRoomHeader>
+      {editingRoomName && (
+        <div className="flex items-center justify-center gap-1 px-3 pb-2">
+          <input
+            autoFocus
+            value={newRoomNameEdit}
+            onChange={(e) => setNewRoomNameEdit(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") saveRoomName(); if (e.key === "Escape") setEditingRoomName(false); }}
+            className="h-7 px-2 rounded-lg text-sm outline-none text-gray-800 w-32 min-w-0"
+          />
+          <button onClick={saveRoomName} className="text-xs text-sky-600 font-bold px-2 py-1 bg-sky-50 rounded-lg">저장</button>
+          <button onClick={() => setEditingRoomName(false)} className="text-xs text-gray-400 px-1">✕</button>
+        </div>
+      )}
+      <input
+        ref={profileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) changeProfileImage(f);
+          e.target.value = "";
+        }}
+      />
 
       {showHeaderMenu && (
         <div className="fixed top-[56px] right-3 z-[9999] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden w-36"
           onClick={(e) => e.stopPropagation()}>
+          <button type="button" disabled={profileUploading}
+            onClick={() => { profileInputRef.current?.click(); setShowHeaderMenu(false); }}
+            className="w-full px-4 py-3 text-left text-sm text-gray-700 transition hover:bg-gray-50 disabled:opacity-50">
+            방 사진 변경
+          </button>
           <button
             onClick={() => { setShowHeaderMenu(false); sendUrgent(); }}
             className="w-full px-4 py-3 text-left text-sm text-red-600 font-bold hover:bg-red-50 transition"
