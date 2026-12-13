@@ -1635,7 +1635,7 @@ export default function GroupChat() {
           if (!hidden.visible(null, m.from)) return null;
           if (m.type === "system") return (
             <div key={m.id} className={`relative flex justify-center my-1 ${deletion.active ? "pl-10" : ""}`}>
-              <MessageDeleteCheckbox message={m} selection={deletion} accent={accent} />
+              <MessageDeleteCheckbox message={m} selection={deletion} />
               <div className="bg-sky-50 border border-sky-100 text-sky-600 text-xs font-bold px-4 py-2 rounded-full">
                 {m.content}
               </div>
@@ -1689,7 +1689,7 @@ export default function GroupChat() {
                     : "justify-start"
                 }`}
               >
-                <MessageDeleteCheckbox message={m} selection={deletion} accent={accent} />
+                <MessageDeleteCheckbox message={m} selection={deletion} />
                 <div className="min-w-0 max-w-[80%] [overflow-wrap:anywhere]">
                   {!isMine &&
                     showUser && (

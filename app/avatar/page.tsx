@@ -1724,7 +1724,7 @@ export default function Chat() {
         </div>
         {searchTerm && displayedMessages.length === 0 && <p role="status" className="relative text-center text-sm text-gray-500 py-8">검색한 메시지가 없어.</p>}
         {displayedMessages.map((m, i) => {
-          if (m.type === "system") return <div key={m.id} className={`relative ${deletion.active ? "pl-10" : ""}`}><MessageDeleteCheckbox message={m} selection={deletion} accent={accent} />{renderSystemMsg(m)}</div>;
+          if (m.type === "system") return <div key={m.id} className={`relative ${deletion.active ? "pl-10" : ""}`}><MessageDeleteCheckbox message={m} selection={deletion} />{renderSystemMsg(m)}</div>;
 
           const isMine = m.from === nickname;
           const emojiOnly = !m.spoiler && (m.type === "text" || !m.type) && isEmojiOnly(m.content);
@@ -1750,7 +1750,7 @@ export default function Chat() {
                   : "justify-start"
               }`}
             >
-                <MessageDeleteCheckbox message={m} selection={deletion} accent={accent} />
+                <MessageDeleteCheckbox message={m} selection={deletion} />
               {!isMine && (
                 <div className="shrink-0 self-end mb-1">
                   {currentChatUser?.profileImage ? (
