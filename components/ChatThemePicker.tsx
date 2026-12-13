@@ -38,11 +38,11 @@ export default function ChatThemePicker({
               ))}
             </div>
             <p className="mb-2 text-[11px] font-black uppercase tracking-wider text-gray-400">배경 테마</p>
-            <div className="flex gap-2.5">
+            <div className="grid grid-cols-4 gap-2">
               {WALLPAPERS.map(w => (
                 <button key={w.id} type="button" title={w.label}
                   onClick={() => { onChange(w.id); setOpen(false); }}
-                  className={`relative h-14 w-14 overflow-hidden rounded-xl transition-transform ${value === w.id ? "scale-110 ring-2 ring-sky-400 ring-offset-2" : "hover:scale-105"}`}>
+                  className={`relative h-14 w-full min-w-0 overflow-hidden rounded-xl transition-transform ${value === w.id ? "scale-110 ring-2 ring-sky-400 ring-offset-2" : "hover:scale-105"}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- 작은 썸네일이라 next/image 최적화가 불필요함 */}
                   <img src={w.image} alt={w.label} className="h-full w-full object-cover" />
                 </button>

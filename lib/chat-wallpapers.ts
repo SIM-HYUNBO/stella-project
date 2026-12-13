@@ -4,6 +4,7 @@ export const WALLPAPERS = [
   { id: "wallpaper-daytrip", label: "하늘 비행", image: "/chat-themes/wallpaper-daytrip.webp" },
   { id: "wallpaper-dreamland", label: "꿈나라", image: "/chat-themes/wallpaper-dreamland.webp" },
   { id: "wallpaper-starrynight", label: "별빛 밤", image: "/chat-themes/wallpaper-starrynight.webp" },
+  { id: "wallpaper-snowyday", label: "눈 오는 날", image: "/chat-themes/wallpaper-snowyday.png" },
 ] as const;
 
 export function findWallpaper(themeId: string) {
