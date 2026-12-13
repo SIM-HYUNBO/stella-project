@@ -221,23 +221,23 @@ export default function CalendarPage() {
 
   return (
     <PageContainer>
-      <div className="calendar-shell flex flex-col overflow-hidden rounded-[32px] border-2 border-white bg-white/60 shadow-[0_18px_55px_-25px_rgba(14,116,144,0.35)]" style={{ height: "calc(100dvh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom))", minHeight: 520 }}>
+      <div className="calendar-shell flex flex-col overflow-hidden rounded-[32px] border-2 border-white bg-white/60 dark:border-slate-700 dark:bg-slate-900 shadow-[0_18px_55px_-25px_rgba(14,116,144,0.35)]" style={{ height: "calc(100dvh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom))", minHeight: 520 }}>
 
         <div className="calendar-hero relative shrink-0 overflow-hidden px-5 py-5 sm:px-7">
-          <div className="pointer-events-none absolute -right-5 -top-12 h-40 w-40 rounded-full border-[18px] border-white/30" />
-          <p className="relative text-[10px] font-bold tracking-[0.24em] text-sky-700/70">A LITTLE PLAN, A LOVELY DAY</p>
+          <div className="pointer-events-none absolute -right-5 -top-12 h-40 w-40 rounded-full border-[18px] border-white/30 dark:border-sky-300/15" />
+          <p className="relative text-[10px] font-bold tracking-[0.24em] text-sky-700/70 dark:text-sky-300">A LITTLE PLAN, A LOVELY DAY</p>
           <div className="relative mt-2 flex items-center justify-between gap-3">
-            <div><h1 className="text-2xl font-bold tracking-tight text-sky-950">와기 캘린더</h1><p className="mt-1 text-xs text-sky-800/70">소중한 약속부터 작은 일상까지.</p></div>
+            <div><h1 className="text-2xl font-bold tracking-tight text-sky-950 dark:text-slate-100">와기 캘린더</h1><p className="mt-1 text-xs text-sky-800/70 dark:text-slate-300">소중한 약속부터 작은 일상까지.</p></div>
             <button aria-label="일정 추가" onClick={() => { setError(""); setShowAdd(true); }} className="jelly-control flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-sky-700"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
         </div>
-        {error && !showAdd && <p role="alert" className="shrink-0 bg-red-50 px-5 py-3 text-xs text-red-600">{error}</p>}
+        {error && !showAdd && <p role="alert" className="shrink-0 bg-red-50 dark:bg-red-950/40 px-5 py-3 text-xs text-red-600 dark:text-red-300">{error}</p>}
 
         {/* ── 상단 헤더 ── */}
         <div className="shrink-0 px-4 pt-4 pb-2 bg-white/70">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-[#1c1c1e]">{month + 1}월</span>
+              <span className="text-2xl font-black text-[#1c1c1e] dark:text-slate-100">{month + 1}월</span>
               <span className="text-sm text-gray-400 font-semibold">{year}</span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -286,10 +286,10 @@ export default function CalendarPage() {
                     className="flex flex-col items-center pb-1.5 pt-1 active:scale-95 transition">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition
                       ${isToday ? "bg-sky-600 text-white font-black" :
-                        isSelected ? "bg-sky-200 text-sky-700" :
+                        isSelected ? "bg-sky-200 text-sky-700 dark:bg-sky-900 dark:text-sky-200" :
                         isHoliday ? "text-red-400" :
                         isSun ? "text-red-400" : isSat ? "text-blue-400" :
-                        cell.cur ? "text-[#1c1c1e]" : "text-gray-300"}`}>
+                        cell.cur ? "text-[#1c1c1e] dark:text-slate-100" : "text-gray-300"}`}>
                       {cell.day}
                     </div>
                     <div className="flex gap-0.5 mt-0.5 h-2 items-center">
@@ -304,10 +304,10 @@ export default function CalendarPage() {
             </div>
 
             {/* 선택된 날 목록 */}
-            <div className="min-h-0 flex-1 bg-gradient-to-br from-sky-50/80 to-amber-50/50 overflow-y-auto">
+            <div className="min-h-0 flex-1 bg-gradient-to-br from-sky-50/80 to-amber-50/50 overflow-y-auto dark:bg-slate-900 dark:bg-none">
               <div className="flex items-center justify-between px-5 py-3">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="font-black text-[#1c1c1e]">{selM}월 {selD}일</span>
+                  <span className="font-black text-[#1c1c1e] dark:text-slate-100">{selM}월 {selD}일</span>
                   <span className={`text-sm font-bold ${isSelSun ? "text-red-400" : isSelSat ? "text-blue-400" : "text-gray-400"}`}>{selDayLabel}</span>
                   {isSelToday && <span className="text-[10px] bg-sky-600 text-white px-1.5 py-0.5 rounded-full font-black">오늘</span>}
                 </div>
@@ -323,8 +323,8 @@ export default function CalendarPage() {
                 </div>
               </div>
               {selectedHoliday && (
-                <div className="mx-5 mb-2 flex items-center gap-2 px-4 py-2.5 bg-red-50 rounded-2xl border border-red-100">
-                  <span className="text-red-500 font-black text-sm"><UiFlag aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {selectedHoliday}</span>
+                <div className="mx-5 mb-2 flex items-center gap-2 px-4 py-2.5 bg-red-50 dark:bg-red-950/40 rounded-2xl border border-red-100 dark:border-red-900">
+                  <span className="text-red-500 dark:text-red-300 font-black text-sm"><UiFlag aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {selectedHoliday}</span>
                 </div>
               )}
               <div className="px-5 space-y-2 pb-6">
@@ -341,7 +341,7 @@ export default function CalendarPage() {
                   <div key={e.id} className="jelly-panel flex items-center gap-3 bg-white rounded-2xl px-4 py-3">
                     <div className="w-3 h-3 rounded-full shrink-0" style={{ background: e.color }} />
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-bold text-[#1c1c1e] truncate">{e.title}</div>
+                      <div className="text-sm font-bold text-[#1c1c1e] dark:text-slate-100 truncate">{e.title}</div>
                       {e.appointmentId && <p className="mt-0.5 text-[10px] font-semibold text-sky-600">채팅 약속{e.location ? ` · ${e.location}` : ""}</p>}
                       <div className="text-xs text-gray-400 flex items-center gap-1">
                         <span>{e.allDay || !e.startTime ? "종일" : `${e.startTime}${e.endTime ? ` ~ ${e.endTime}` : ""}`}</span>
@@ -374,7 +374,7 @@ export default function CalendarPage() {
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
               </button>
               <div className="flex items-baseline gap-2">
-                <span className={`text-lg font-black ${isSelSun ? "text-red-400" : isSelSat ? "text-blue-400" : "text-[#1c1c1e]"}`}>{selM}월 {selD}일</span>
+                <span className={`text-lg font-black ${isSelSun ? "text-red-400" : isSelSat ? "text-blue-400" : "text-[#1c1c1e] dark:text-slate-100"}`}>{selM}월 {selD}일</span>
                 <span className={`text-sm font-bold ${isSelSun ? "text-red-400" : isSelSat ? "text-blue-400" : "text-gray-400"}`}>{selDayLabel}요일</span>
                 {isSelToday && <span className="text-[10px] bg-sky-600 text-white px-1.5 py-0.5 rounded-full font-black">오늘</span>}
               </div>
@@ -387,14 +387,14 @@ export default function CalendarPage() {
             {(selectedHoliday || allDayEvents.length > 0) && (
               <div className="shrink-0 px-4 py-2 bg-white space-y-1.5">
                 {selectedHoliday && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 bg-red-50 rounded-xl">
-                    <span className="text-xs font-black text-red-500"><UiFlag aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {selectedHoliday}</span>
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-red-50 dark:bg-red-950/40 rounded-xl">
+                    <span className="text-xs font-black text-red-500 dark:text-red-300"><UiFlag aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {selectedHoliday}</span>
                   </div>
                 )}
                 {allDayEvents.map((e) => (
                   <div key={e.id} className="flex items-center gap-2 px-3 py-1.5 rounded-xl" style={{ background: e.color + "22" }}>
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ background: e.color }} />
-                    <span className="text-xs font-bold flex-1" style={{ color: e.color }}>{e.title}</span>
+                    <span className="text-xs font-bold flex-1" style={{ color: `var(--wagie-calendar-event-text, ${e.color})` }}>{e.title}</span>
                     <button onClick={() => deleteEvent(e.id)} className="jelly-control w-4 h-4 rounded-full bg-white/60 flex items-center justify-center">
                       <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -406,7 +406,7 @@ export default function CalendarPage() {
             )}
 
             {/* 시간 타임라인 */}
-            <div ref={timelineRef} className="flex-1 overflow-y-auto relative">
+            <div ref={timelineRef} className="flex-1 overflow-y-auto relative dark:bg-slate-900">
               <div className="relative" style={{ height: 24 * HOUR_HEIGHT }}>
                 {/* 시간 눈금 */}
                 {HOURS.map((h) => (
@@ -481,7 +481,7 @@ export default function CalendarPage() {
           <OverlayPortal><div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-sky-950/25 backdrop-blur-sm p-3" onClick={() => { if (!adding) setShowAdd(false); }}>
             <div role="dialog" aria-modal="true" aria-label="일정 추가" className="jelly-panel w-full max-w-md max-h-[85dvh] overflow-y-auto bg-white rounded-[28px] p-6 space-y-4" style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom))" }} onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between">
-                <span className="text-lg font-black text-[#1c1c1e]">일정 추가</span>
+                <span className="text-lg font-black text-[#1c1c1e] dark:text-slate-100">일정 추가</span>
                 <span className={`text-sm font-bold ${isSelSun ? "text-red-400" : isSelSat ? "text-blue-400" : "text-gray-400"}`}>
                   {selY}.{selM}.{selD} ({selDayLabel})
                   {selectedHoliday && <span className="ml-1 text-red-400">· {selectedHoliday}</span>}
@@ -491,14 +491,14 @@ export default function CalendarPage() {
               <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addEvent()}
                 placeholder="어떤 하루를 계획하고 있어?" aria-label="일정 제목" maxLength={120} autoFocus
-                className="jelly-input w-full h-12 rounded-2xl bg-white border border-gray-200 px-4 text-sm outline-none text-[#1c1c1e] placeholder:text-gray-300 focus:ring-2 focus:ring-orange-200"/>
+                className="jelly-input w-full h-12 rounded-2xl bg-white border border-gray-200 px-4 text-sm outline-none text-[#1c1c1e] dark:text-slate-100 placeholder:text-gray-300 focus:ring-2 focus:ring-orange-200"/>
 
               {/* 종일 토글 */}
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-gray-600">종일</span>
                 <button onClick={() => setNewAllDay(!newAllDay)}
-                  className={`relative w-12 h-6 rounded-full transition-colors ${newAllDay ? "bg-sky-500" : "bg-gray-200"}`}>
-                  <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${newAllDay ? "translate-x-[24px]" : "translate-x-0"}`}/>
+                  className={`relative w-12 h-6 rounded-full transition-colors ${newAllDay ? "bg-sky-500" : "bg-gray-200 dark:bg-slate-600"}`}>
+                  <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white dark:bg-slate-200 rounded-full shadow transition-transform ${newAllDay ? "translate-x-[24px]" : "translate-x-0"}`}/>
                 </button>
               </div>
 
@@ -544,13 +544,13 @@ export default function CalendarPage() {
                 <div className="flex gap-2 flex-wrap">
                   {EVENT_COLORS.map((c) => (
                     <button key={c} onClick={() => setNewColor(c)}
-                      className={`w-8 h-8 rounded-full transition active:scale-90 ${newColor === c ? "ring-2 ring-offset-2 ring-gray-400 scale-110" : ""}`}
+                      className={`w-8 h-8 rounded-full transition active:scale-90 ${newColor === c ? "ring-2 ring-offset-2 ring-gray-400 dark:ring-offset-slate-900 scale-110" : ""}`}
                       style={{ background: c }}/>
                   ))}
                 </div>
               </div>
 
-              {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+              {error && <p role="alert" className="text-xs text-red-600 dark:text-red-300">{error}</p>}
               <button onClick={addEvent} disabled={adding || !newTitle.trim()}
                 className="jelly-control w-full h-12 rounded-2xl bg-sky-500 text-white font-bold active:scale-95 transition disabled:opacity-50">
                 {adding ? "저장하는 중…" : "일정 저장하기"}
@@ -562,7 +562,7 @@ export default function CalendarPage() {
 
       </div>
       <style jsx>{`
-        .calendar-hero { background: linear-gradient(120deg, #fff5b8 0%, #e5f5f5 48%, #a7dcfa 100%); }
+        .calendar-hero { background: var(--wagie-calendar-hero, linear-gradient(120deg, #fff5b8 0%, #e5f5f5 48%, #a7dcfa 100%)); }
         .calendar-shell { animation: calendarIn .45s ease-out; }
         @keyframes calendarIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         @media (prefers-reduced-motion: reduce) { .calendar-shell { animation: none; } }

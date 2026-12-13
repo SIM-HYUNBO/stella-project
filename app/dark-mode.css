@@ -8,6 +8,8 @@ html.dark {
   --wagie-night-text: #e8effa;
   --wagie-night-muted: #a9bbd3;
   --wagie-night-accent: #8bd4ff;
+  --wagie-calendar-hero: linear-gradient(120deg, #1d344e, #17263a);
+  --wagie-calendar-event-text: var(--wagie-night-text);
 }
 
 html.dark body {
