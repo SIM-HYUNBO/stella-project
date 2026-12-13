@@ -989,10 +989,10 @@ export default function GroupChat() {
   const handleTouchEnd = () => {
     if (longPressTimer.current) { clearTimeout(longPressTimer.current); longPressTimer.current = null; }
   };
-  const deletion = useChatDeleteSelection(currentRoom ? JSON.stringify([nickname, currentRoom.id]) : undefined, ["group_rooms", currentRoom?.id ?? "", "messages"], messages, nickname);
-  const startDeleteSelection = (id: string) => {
+  const deletion = useChatDeleteSelection(uid && currentRoom ? JSON.stringify([uid, currentRoom.id]) : undefined, ["group_rooms", currentRoom?.id ?? "", "messages"], messages, nickname);
+  const startDeleteSelection = () => {
     setCtxMenu(null);
-    deletion.begin(id);
+    deletion.begin();
   };
 
   const editGroupMsg = (msgId: string) => {
@@ -1630,10 +1630,11 @@ export default function GroupChat() {
           <div className="absolute top-1/3 -right-10 w-40 h-40 rounded-full blur-3xl opacity-40" style={{ background: theme.blob2 }}/>
           <div className="absolute -bottom-6 left-1/3 w-36 h-36 rounded-full blur-3xl opacity-40" style={{ background: theme.blob3 }}/>
         </div>
-        {messages.map((m, i) => {
+        {deletion.visibleMessages.map((m, i) => {
           if (!hidden.visible(null, m.from)) return null;
           if (m.type === "system") return (
-            <div key={m.id} className="flex justify-center my-1">
+            <div key={m.id} className={`relative flex justify-center my-1 ${deletion.active ? "pl-10" : ""}`}>
+              <MessageDeleteCheckbox message={m} selection={deletion} />
               <div className="bg-sky-50 border border-sky-100 text-sky-600 text-xs font-bold px-4 py-2 rounded-full">
                 {m.content}
               </div>
@@ -1645,7 +1646,7 @@ export default function GroupChat() {
           const emojiOnly = !m.spoiler && (m.type === "text" || !m.type) && isEmojiOnly(m.content);
           const bareMessage = editingMsgId !== m.id && (m.type === "image" || m.type === "sticker" || m.type === "appointment" || emojiOnly);
 
-          const prev = messages[i - 1];
+          const prev = deletion.visibleMessages[i - 1];
 
           const showUser =
             !prev || prev.from !== m.from;
@@ -1658,7 +1659,7 @@ export default function GroupChat() {
           const prevDate =
             i > 0
               ? formatDateLabel(
-                  messages[i - 1]
+                  deletion.visibleMessages[i - 1]
                     .createdAt
                 )
               : null;
@@ -2312,9 +2313,9 @@ export default function GroupChat() {
               {ctxMenu.isMine && (
                 <>
                   <button hidden={ctxMenu.msg.type === "sticker" || ctxMenu.msg.type === "bundle" || ctxMenu.msg.type === "appointment"} className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => editGroupMsg(ctxMenu.msgId)}><UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 수정</button>
-                  <button hidden={ctxMenu.msg.type === "appointment"} className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm" onClick={() => startDeleteSelection(ctxMenu.msgId)}><UiTrash2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 삭제</button>
                 </>
               )}
+              <button className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm" onClick={startDeleteSelection}><UiTrash2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 삭제</button>
             </div>
           </div>
         )}

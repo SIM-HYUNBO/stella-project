@@ -549,10 +549,10 @@ export default function MeetingRoomPage() {
     setEditingText("");
   };
 
-  const deletion = useChatDeleteSelection(currentRoom ? JSON.stringify([nickname, currentRoom.id]) : undefined, ["meeting_rooms", currentRoom?.id ?? "", "messages"], messages, nickname);
-  const startDeleteSelection = (id: string) => {
+  const deletion = useChatDeleteSelection(uid && currentRoom ? JSON.stringify([uid, currentRoom.id]) : undefined, ["meeting_rooms", currentRoom?.id ?? "", "messages"], messages, nickname);
+  const startDeleteSelection = () => {
     setCtxMenu(null);
-    deletion.begin(id);
+    deletion.begin();
   };
 
   const sendMessage = async (textOverride?: string) => {
@@ -969,15 +969,15 @@ export default function MeetingRoomPage() {
           <div className="absolute top-1/3 -right-10 w-40 h-40 rounded-full blur-3xl opacity-40" style={{ background: theme.blob2 }}/>
           <div className="absolute -bottom-6 left-1/3 w-36 h-36 rounded-full blur-3xl opacity-40" style={{ background: theme.blob3 }}/>
         </div>
-        {messages.map((m, i) => {
+        {deletion.visibleMessages.map((m, i) => {
           if (!hidden.visible(null, m.from)) return null;
           const isMine = m.from === nickname;
           const emojiOnly = !m.spoiler && (m.type === "text" || !m.type) && isEmojiOnly(m.content);
           const bareMessage = editingMsgId !== m.id && (m.type === "image" || m.type === "sticker" || m.type === "appointment" || emojiOnly);
-          const prev = messages[i - 1];
+          const prev = deletion.visibleMessages[i - 1];
           const showUser = !prev || prev.from !== m.from;
           const currentDate = formatDateLabel(m.createdAt);
-          const prevDate = i > 0 ? formatDateLabel(messages[i - 1].createdAt) : null;
+          const prevDate = i > 0 ? formatDateLabel(deletion.visibleMessages[i - 1].createdAt) : null;
           const showDate = currentDate !== prevDate;
 
           if (m.type === "urgent") return (
@@ -989,7 +989,8 @@ export default function MeetingRoomPage() {
                   <div className="flex-1 border-t" />
                 </div>
               )}
-              <div className="flex justify-center my-2">
+              <div className={`relative flex justify-center my-2 ${deletion.active ? "pl-10" : ""}`}>
+                <MessageDeleteCheckbox message={m} selection={deletion} />
                 <div className="bg-red-500 text-white text-xs font-black px-4 py-2.5 rounded-2xl max-w-[85%] text-center animate-[pulse_2s_infinite]">
                   {m.content}
                 </div>
@@ -1006,7 +1007,8 @@ export default function MeetingRoomPage() {
                   <div className="flex-1 border-t" />
                 </div>
               )}
-              <div className="flex justify-center">
+              <div className={`relative flex justify-center ${deletion.active ? "pl-10" : ""}`}>
+                <MessageDeleteCheckbox message={m} selection={deletion} />
                 <span className="text-[10px] text-gray-400 bg-gray-100 px-3 py-1 rounded-full">{m.content}</span>
               </div>
             </div>
@@ -1491,9 +1493,9 @@ export default function MeetingRoomPage() {
               {ctxMenu.isMine && (
                 <>
                   <button hidden={ctxMenu.msg.type === "sticker" || ctxMenu.msg.type === "bundle" || ctxMenu.msg.type === "appointment"} className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => editMeetingMsg(ctxMenu.msgId)}><UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 수정</button>
-                  <button hidden={ctxMenu.msg.type === "appointment"} className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm" onClick={() => startDeleteSelection(ctxMenu.msgId)}><UiTrash2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 삭제</button>
                 </>
               )}
+              <button className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm" onClick={startDeleteSelection}><UiTrash2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 삭제</button>
             </div>
           </div>
         )}

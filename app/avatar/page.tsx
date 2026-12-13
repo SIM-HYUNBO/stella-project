@@ -1304,10 +1304,10 @@ export default function Chat() {
     await deleteDoc(doc(db, "friend_requests", req.id));
   };
 
-  const deletion = useChatDeleteSelection(currentChatUser ? JSON.stringify([nickname, currentChatUser.nickname]) : undefined, ["messages"], messages, nickname);
-  const startDeleteSelection = (id: string) => {
+  const deletion = useChatDeleteSelection(uid && currentChatUser ? JSON.stringify([uid, currentChatUser.nickname]) : undefined, ["messages"], messages, nickname);
+  const startDeleteSelection = () => {
     setCtxMenu(null);
-    deletion.begin(id);
+    deletion.begin();
   };
 
   const editMessage = (id: string) => {
@@ -1440,9 +1440,9 @@ export default function Chat() {
   const chatScroll = useChatScroll(currentChatUser?.id, messages, nickname, showMsgSearch);
 
   const searchTerm = msgSearch.trim().normalize("NFKC").toLocaleLowerCase();
-  const displayedMessages = searchTerm
-    ? messages.filter(m => !m.spoiler && m.type !== "image" && m.type !== "audio" && m.type !== "sticker" && m.content.normalize("NFKC").toLocaleLowerCase().includes(searchTerm))
-    : messages;
+  const displayedMessages = searchTerm && !deletion.active
+    ? deletion.visibleMessages.filter(m => !m.spoiler && m.type !== "image" && m.type !== "audio" && m.type !== "sticker" && m.content.normalize("NFKC").toLocaleLowerCase().includes(searchTerm))
+    : deletion.visibleMessages;
 
   if (!nickname) {
     return (
@@ -1723,7 +1723,7 @@ export default function Chat() {
         </div>
         {searchTerm && displayedMessages.length === 0 && <p role="status" className="relative text-center text-sm text-gray-500 py-8">검색한 메시지가 없어.</p>}
         {displayedMessages.map((m, i) => {
-          if (m.type === "system") return renderSystemMsg(m);
+          if (m.type === "system") return <div key={m.id} className={`relative ${deletion.active ? "pl-10" : ""}`}><MessageDeleteCheckbox message={m} selection={deletion} />{renderSystemMsg(m)}</div>;
 
           const isMine = m.from === nickname;
           const emojiOnly = !m.spoiler && (m.type === "text" || !m.type) && isEmojiOnly(m.content);
@@ -2178,18 +2178,14 @@ export default function Chat() {
                   <UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 수정
                 </button>
 
-                <button hidden={ctxMenu.msg.type === "appointment"}
+              </>
+            )}
+              <button
                   className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm"
-                  onClick={() =>
-                    startDeleteSelection(
-                      ctxMenu.msgId
-                    )
-                  }
+                  onClick={startDeleteSelection}
                 >
                   <UiTrash2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 삭제
                 </button>
-              </>
-            )}
           </div>
         </div>
       )}
