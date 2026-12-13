@@ -1,5 +1,5 @@
 "use client";
-import { CircleAlert as UiCircleAlert, CircleCheck as UiCircleCheck, ClipboardList as UiClipboardList, Construction as UiConstruction, HandHeart as UiHandHeart, Headphones as UiHeadphones, Lightbulb as UiLightbulb, Megaphone as UiMegaphone, NotebookPen as UiNotebookPen, Sparkles as UiSparkles, TrendingUp as UiTrendingUp, UsersRound as UiUsersRound } from "lucide-react";
+import { CircleAlert as UiCircleAlert, CircleCheck as UiCircleCheck, ClipboardList as UiClipboardList, Construction as UiConstruction, HandHeart as UiHandHeart, Headphones as UiHeadphones, Lightbulb as UiLightbulb, Megaphone as UiMegaphone, NotebookPen as UiNotebookPen, Sparkles as UiSparkles, TrendingUp as UiTrendingUp } from "lucide-react";
 import InterfaceText from "@/components/InterfaceText";
 
 import { useActiveChatUsers } from "@/components/ActiveChatUsers";
@@ -608,37 +608,6 @@ export default function HomePage() {
           </div>
 
           {uid && <AppRating key={uid} uid={uid} className={`${panels.panel} rounded-[24px] px-4 py-4`} />}
-
-          {/* ── 친구 버블 ── */}
-          {visibleFriends.length > 0 && (
-            <div className={`${panels.panel} rounded-[24px] p-5`}>
-              <div className="flex items-center justify-between mb-3 px-1">
-                <p className="font-black text-slate-800 text-base">친구들 <UiUsersRound aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></p>
-              </div>
-              <div className="flex gap-4 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
-                {visibleFriends.map((f) => {
-                  const unread = dmUnread[f.nickname] || 0;
-                  return (
-                    <button key={f.uid} onClick={() => router.push(`/avatar?open=${encodeURIComponent(f.nickname)}`)}
-                      className="flex-shrink-0 text-center bg-transparent border-none p-0 cursor-pointer">
-                      <div className="relative mx-auto w-14 h-14">
-                        <div className="absolute inset-0 rounded-full bg- blur-[6px] opacity-50" />
-                        <div className="relative w-14 h-14 rounded-full  ring-[3px] ring-orange-200">
-                          <TextAvatar nickname={f.nickname} profileImage={f.profileImage} fill />
-                        </div>
-                        {unread > 0 && (
-                          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center px-1 shadow">
-                            {unread > 99 ? "99+" : unread}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[10px] text-[#a07060] mt-1.5 w-14 truncate font-semibold"><CosmeticName nickname={f.nickname} /></p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
 
           {/* ── 메뉴 ── */}
           <div>
