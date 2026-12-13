@@ -28,10 +28,13 @@ export default function ChatThemePicker({
             <p className="mb-2 text-[11px] font-black uppercase tracking-wider text-gray-400">색상 테마</p>
             <div className="mb-4 flex gap-2.5">
               {colors.map(c => (
-                <button key={c.id} type="button" title={c.id} aria-label={c.id} aria-pressed={value === c.id}
+                <button key={c.id} type="button" title={c.id}
                   onClick={() => { onChange(c.id); setOpen(false); }}
-                  className="size-8 rounded-full border border-slate-200 aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-sky-700"
-                  style={{ backgroundColor: c.from }} />
+                  className={`h-8 w-8 rounded-full transition-transform ${value === c.id ? "scale-110" : "hover:scale-105"}`}
+                  style={{
+                    background: `linear-gradient(135deg, ${c.from}, ${c.to})`,
+                    boxShadow: value === c.id ? `0 0 0 2px white, 0 0 0 4px ${c.from}` : "0 2px 6px rgba(0,0,0,0.15)",
+                  }} />
               ))}
             </div>
             <p className="mb-2 text-[11px] font-black uppercase tracking-wider text-gray-400">배경 테마</p>

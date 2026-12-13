@@ -76,6 +76,7 @@ const NAV_ITEMS = [
 ];
 
 const PageContainer = ({ children }) => {
+  const [ripples, setRipples] = useState([]);
   const [locked, setLocked] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -86,11 +87,52 @@ const PageContainer = ({ children }) => {
     if (enabled && !unlocked) setLocked(true);
   }, []);
 
+  const createRipple = (clientX, clientY) => {
+    const id = Date.now() + Math.random();
+
+    setRipples((prev) => [
+      ...prev,
+      {
+        id,
+        x: clientX,
+        y: clientY,
+      },
+    ]);
+
+    setTimeout(() => {
+      setRipples((prev) =>
+        prev.filter((r) => r.id !== id)
+      );
+    }, 900);
+  };
+
   if (locked) return <AppLock onUnlock={() => setLocked(false)} />;
 
   return (
-    <div className="relative flex min-h-screen w-full justify-center bg-[var(--wagie-canvas)] [overflow-x:clip]">
+    <div
+      className="relative flex w-full min-h-screen justify-center [overflow-x:clip]"
+      style={{ background: "#f0f9ff" }}
+      onClick={(e) =>
+        createRipple(e.clientX, e.clientY)
+      }
+      onTouchStart={(e) => {
+        const touch = e.touches[0];
+
+        if (!touch) return;
+
+        createRipple(
+          touch.clientX,
+          touch.clientY
+        );
+      }}
+    >
       <ChatKingSync />
+      {/* 배경 블롭 */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="absolute -top-16 -left-16 w-72 h-72 rounded-full blur-3xl opacity-40" style={{ background: "#bae6fd" }}/>
+        <div className="absolute top-1/3 -right-16 w-56 h-56 rounded-full blur-3xl opacity-30" style={{ background: "#e0f2fe" }}/>
+        <div className="absolute -bottom-12 left-1/3 w-48 h-48 rounded-full blur-3xl opacity-30" style={{ background: "#dbeafe" }}/>
+      </div>
 
       <div className="flex flex-col w-full max-w-4xl relative z-10" style={{ paddingTop: "calc(60px + env(safe-area-inset-top))", paddingBottom: "calc(58px + env(safe-area-inset-bottom))" }}>
         <Header />
@@ -101,7 +143,7 @@ const PageContainer = ({ children }) => {
       </div>
 
       {/* 하단 네비게이션 */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--wagie-line)] bg-[var(--wagie-surface)] min-h-[58px] flex justify-center" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-100 min-h-[58px] shadow-[0_-2px_20px_rgba(14,165,233,0.08)] flex justify-center" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="flex items-center justify-around w-full max-w-4xl px-1">
           {NAV_ITEMS.map(({ label, path, icon }) => {
             const active = pathname === path || pathname?.startsWith(path + "/");
@@ -112,7 +154,7 @@ const PageContainer = ({ children }) => {
                 title={label}
                 aria-current={active ? "page" : undefined}
                 onClick={() => router.push(path)}
-                className={`flex h-[58px] flex-1 items-center justify-center border-t-2 transition-colors ${active ? "border-sky-600 text-sky-700 dark:text-sky-300" : "border-transparent text-slate-500 hover:text-sky-700 dark:text-slate-300"}`}
+                className={`flex items-center justify-center flex-1 h-[58px] transition-all duration-150 ${active ? "text-sky-500" : "text-gray-400 hover:text-gray-500"}`}
               >
                 {icon(active)}
               </button>
@@ -121,6 +163,70 @@ const PageContainer = ({ children }) => {
         </div>
       </nav>
 
+      {/* 파동 레이어 */}
+      <div className="pointer-events-none fixed inset-0 z-[9999]">
+        {ripples.map((r) => (
+          <span
+            key={r.id}
+            className="screen-ripple"
+            style={{
+              left: r.x,
+              top: r.y,
+            }}
+          />
+        ))}
+      </div>
+
+      <style jsx>{`
+        .screen-ripple {
+          position: fixed;
+
+          width: 20px;
+          height: 20px;
+
+          border-radius: 9999px;
+
+          border: 2px solid
+            rgba(255, 255, 255, 0.75);
+
+          transform: translate(-50%, -50%);
+
+          animation: ripple 0.9s ease-out
+            forwards;
+
+          box-shadow:
+            0 0 18px
+              rgba(
+                255,
+                255,
+                255,
+                0.45
+              ),
+            0 0 40px
+              rgba(
+                255,
+                255,
+                255,
+                0.2
+              );
+        }
+
+        @keyframes ripple {
+          0% {
+            width: 10px;
+            height: 10px;
+
+            opacity: 0.95;
+          }
+
+          100% {
+            width: 180px;
+            height: 180px;
+
+            opacity: 0;
+          }
+        }
+      `}</style>
     </div>
   );
 };

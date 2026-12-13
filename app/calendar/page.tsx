@@ -562,7 +562,7 @@ export default function CalendarPage() {
 
       </div>
       <style jsx>{`
-        .calendar-hero { background: #dceffb; }
+        .calendar-hero { background: linear-gradient(120deg, #fff5b8 0%, #e5f5f5 48%, #a7dcfa 100%); }
         .calendar-shell { animation: calendarIn .45s ease-out; }
         @keyframes calendarIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         @media (prefers-reduced-motion: reduce) { .calendar-shell { animation: none; } }

@@ -44,7 +44,7 @@ function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) =>
       onClick={() => onChange(!value)}
       className={`relative w-12 h-6 rounded-full transition-colors duration-200 shrink-0 ${value ? "bg-sky-500" : "bg-gray-200"}`}
     >
-      <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform duration-200 ${value ? "translate-x-[24px]" : "translate-x-0"}`} />
+      <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200 ${value ? "translate-x-[24px]" : "translate-x-0"}`} />
     </button>
   );
 }
@@ -210,22 +210,30 @@ export default function SettingsPage() {
   const pinCurrent = pinStep === "enter" ? newPin : confirmPin;
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <div className="flex items-center min-h-14 px-4 border-b border-slate-200 bg-white sticky top-0 z-20" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-        <button aria-label="뒤로가기" onClick={() => navigateBack(router)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-sky-50 text-sky-700 font-bold text-lg mr-3"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
+    <main className="relative min-h-screen" style={{ background: "#f0f9ff" }}>
+      {/* 배경 블롭 */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="absolute -top-16 -left-16 w-72 h-72 rounded-full blur-3xl opacity-40" style={{ background: "#bae6fd" }}/>
+        <div className="absolute top-1/3 -right-16 w-56 h-56 rounded-full blur-3xl opacity-30" style={{ background: "#e0f2fe" }}/>
+        <div className="absolute -bottom-12 left-1/3 w-48 h-48 rounded-full blur-3xl opacity-30" style={{ background: "#dbeafe" }}/>
+      </div>
+
+      {/* 헤더 */}
+      <div className="flex items-center min-h-14 px-4 bg-white/70 backdrop-blur-xl border-b border-white/80 sticky top-0 z-20" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+        <button aria-label="뒤로가기" onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-white/80 text-sky-600 font-bold text-lg mr-3 shadow-sm"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
         <span className="font-black text-slate-800 text-base"><UiSettings aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 설정</span>
       </div>
 
-      <div className="mx-auto max-w-2xl space-y-4 px-4 pb-20 pt-5 sm:px-6">
+      <div className="px-5 pt-5 pb-20 space-y-4 relative z-10">
 
         {/* 내 정보 */}
-        <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">
+        <div className="jelly-panel bg-white/80 backdrop-blur-sm rounded-[20px] px-5 py-4">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-black text-gray-400 uppercase tracking-wider">내 정보</span>
             <button
               onClick={() => editMode ? saveNickname() : setEditMode(true)}
               disabled={saving}
-              className="px-3 py-1 rounded-xl bg-sky-50 hover:bg-sky-200 text-sky-600 text-xs font-black transition"
+              className="jelly-control px-3 py-1 rounded-xl bg-sky-50 hover:bg-sky-200 text-sky-600 text-xs font-black transition"
             >
               {saving ? "저장 중..." : editMode ? "저장" : "수정"}
             </button>
@@ -240,7 +248,7 @@ export default function SettingsPage() {
                 <input
                   value={editNickname}
                   onChange={(e) => setEditNickname(e.target.value)}
-                  className="border border-slate-200 w-full font-black text-slate-800 text-base bg-sky-50 rounded-xl px-3 py-1.5 outline-none focus:ring-2 focus:ring-orange-200"
+                  className="jelly-input w-full font-black text-slate-800 text-base bg-sky-50 rounded-xl px-3 py-1.5 outline-none focus:ring-2 focus:ring-orange-200"
                   autoFocus
                   onKeyDown={(e) => e.key === "Enter" && saveNickname()}
                 />
@@ -252,7 +260,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {uid && <section className="space-y-3 rounded-xl border border-slate-200 bg-white px-5 py-4" aria-label="계정 및 개인정보">
+        {uid && <section className="jelly-panel space-y-3 rounded-[20px] bg-white/80 px-5 py-4" aria-label="계정 및 개인정보">
           <h2 className="text-sm font-bold text-slate-800">계정 및 개인정보</h2>
           <button type="button" onClick={() => router.push("/profile#delete-account")}
             className="block w-full rounded-xl bg-red-50 px-3 py-2.5 text-left text-sm font-bold text-red-700">
@@ -262,7 +270,7 @@ export default function SettingsPage() {
         </section>}
 
         {/* 채팅 테마 */}
-        <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">
+        <div className="jelly-panel bg-white/80 backdrop-blur-sm rounded-[20px] px-5 py-4">
           <span className="text-xs font-black text-gray-400 uppercase tracking-wider">채팅 테마</span>
           <div className="flex gap-3 mt-3">
             {THEMES.map(t => {
@@ -270,12 +278,15 @@ export default function SettingsPage() {
               return (
                 <button
                   key={t.id}
-                  aria-label={t.label}
                   title={t.label}
-                  aria-pressed={chatTheme === t.id}
                   onClick={() => saveTheme(t.id)}
-                  className="size-10 rounded-full border border-slate-200 aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-sky-700"
-                  style={{ backgroundColor: a.from }}
+                  className={`w-10 h-10 rounded-full transition-all ${chatTheme === t.id ? "scale-110" : "hover:scale-105"}`}
+                  style={{
+                    background: `linear-gradient(135deg, ${a.from}, ${a.to})`,
+                    boxShadow: chatTheme === t.id
+                      ? `0 0 0 3px white, 0 0 0 5px ${a.from}`
+                      : "0 2px 8px rgba(0,0,0,0.15)",
+                  }}
                 />
               );
             })}
@@ -283,7 +294,7 @@ export default function SettingsPage() {
         </div>
 
         {/* 앱 설정 토글 */}
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <div className="jelly-panel bg-white/80 backdrop-blur-sm rounded-[20px] overflow-hidden">
           <div className="px-5 py-3 border-b border-gray-50">
             <span className="text-xs font-black text-gray-400 uppercase tracking-wider">앱 설정</span>
           </div>
@@ -310,7 +321,7 @@ export default function SettingsPage() {
 
         {/* 관리자 모드 (Stella 전용) */}
         {user?.nickname === "Stella" && (
-          <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <div className="jelly-panel bg-white/80 backdrop-blur-sm rounded-[20px] overflow-hidden">
             <div className="px-5 py-3 border-b border-gray-50">
               <span className="text-xs font-black text-gray-400 uppercase tracking-wider">관리자</span>
             </div>
@@ -352,7 +363,7 @@ export default function SettingsPage() {
         )}
 
         {/* 기능 버튼들 */}
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <div className="jelly-panel bg-white/80 backdrop-blur-sm rounded-[20px] overflow-hidden">
           <div className="px-5 py-3 border-b border-gray-50">
             <span className="text-xs font-black text-gray-400 uppercase tracking-wider">기능</span>
           </div>
@@ -372,7 +383,7 @@ export default function SettingsPage() {
         </div>
 
         {/* 최근 알림 */}
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <div className="jelly-panel bg-white/80 backdrop-blur-sm rounded-[20px] overflow-hidden">
           <button
             onClick={() => setShowNotifCenter(v => !v)}
             className="w-full flex items-center justify-between px-5 py-4"
@@ -409,7 +420,7 @@ export default function SettingsPage() {
                 return (
                   <button key={n.id}
                     onClick={() => { if (n.url) router.push(n.url); }}
-                    className="w-full rounded-[14px] bg-sky-50 border border-sky-100 px-4 py-3 text-left active:scale-[0.98] transition-transform">
+                    className="jelly-control w-full rounded-[14px] bg-sky-50 border border-sky-100 px-4 py-3 text-left active:scale-[0.98] transition-transform">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1">
                         <p className="text-[11px] font-black text-sky-500 mb-0.5">{n.from}</p>

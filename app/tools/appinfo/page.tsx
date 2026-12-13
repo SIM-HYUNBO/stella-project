@@ -74,8 +74,9 @@ export default function AppInfoPage() {
         <div className="px-5 pt-8 pb-16 space-y-5">
 
           {/* 히어로 */}
-          <div className="rounded-[28px] bg-sky-700 px-6 py-7 relative overflow-hidden text-center">
+          <div className="rounded-[28px] bg-sky-200 px-6 py-7 relative overflow-hidden text-center">
             <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2" />
+            <div className="absolute inset-0 bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,0.12)_50%,transparent_60%)] animate-[shimmer_4s_infinite]" />
             <div className="relative">
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-[20px] bg-white/25 text-4xl mb-4"><UiMessageCircle aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></div>
               <h1 className="text-white font-black text-3xl tracking-widest">WAGIE</h1>

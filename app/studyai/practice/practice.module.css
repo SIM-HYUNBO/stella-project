@@ -22,16 +22,30 @@
   padding: clamp(20px, 4vw, 43px) clamp(24px, 5vw, 60px);
   border: 1px solid #315657;
   border-radius: 32px;
-  background: #163a50;
+  background:
+    radial-gradient(ellipse at 91% -24%, #348679 0%, transparent 62%),
+    radial-gradient(ellipse at 78% 106%, #1e4e53 0%, transparent 73%),
+    #10292f;
+  box-shadow: 0 20px 48px #142e341e, inset 0 1px #a9ffdf30;
   color: #f2fffa;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    repeating-radial-gradient(ellipse at 93% -3%, transparent 0 24px, #b5f9db22 25px 26px, transparent 27px 43px);
+  mask-image: linear-gradient(100deg, transparent 32%, #0008 65%, #000);
+  pointer-events: none;
 }
 .hero h1 { margin: 0; font-size: clamp(36px, 6vw, 66px); font-weight: 780; line-height: 1.1; letter-spacing: -.065em; }
 .hero p { margin: 12px 0 0; max-width: 48ch; color: #c9e8dd; font-size: clamp(13px, 2vw, 16px); line-height: 1.5; overflow-wrap: anywhere; }
 .heroCopy { min-width: 0; }
-.heroMascot { display: block; width: 100%; height: auto; }
+.heroMascot { display: block; width: 100%; height: auto; filter: drop-shadow(0 9px 16px #0c212d80); }
 .heroActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
-.stressLink { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; border: 1px solid #a7f3d080; border-radius: 12px; padding: 7px 10px; background: #dff2fd; color: #153c58; font-size: 13px; font-weight: 750; white-space: nowrap; }
-.stressLink:hover { background: #caeafb; }
+.stressLink { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; border: 1px solid #a7f3d080; border-radius: 12px; padding: 7px 10px; background: #b5f5d9; color: #173f37; font-size: 13px; font-weight: 750; white-space: nowrap; }
+.stressLink:hover { background: #d0ffe9; }
 .stressLink:focus-visible { outline: 2px solid #c9ffe9; outline-offset: 3px; }
 .progress {
   display: flex;

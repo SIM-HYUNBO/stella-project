@@ -517,7 +517,7 @@ export default function HomePage() {
       <div className="relative min-h-screen overflow-hidden -m-4">
 
         {/* ── 배경 ── */}
-        <div className="fixed inset-0 -z-10" style={{ background: "var(--wagie-canvas)" }} />
+        <div className="fixed inset-0 -z-10" style={{ background: "linear-gradient(to right, #fefce8, #e0f2fe)" }} />
 
         <div className="px-5 pt-4 pb-24 space-y-6">
 
@@ -530,6 +530,7 @@ export default function HomePage() {
               <div className="absolute top-0 right-0 w-52 h-52 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2" />
               <div className="absolute bottom-0 left-0 w-36 h-36 rounded-full bg-white/10 translate-y-1/2 -translate-x-1/2" />
               <div className="absolute top-4 left-1/2 w-20 h-20 rounded-full bg-white/5 -translate-x-1/2" />
+              <div className="absolute inset-0 bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,0.15)_50%,transparent_60%)] animate-[shimmer_4s_infinite]" />
 
               <div className="relative flex items-center justify-between">
                 <div>
@@ -539,7 +540,7 @@ export default function HomePage() {
                     <span className="text-[#243B53]"><CosmeticName nickname={nickname || ""} /></span>
                   </h1>
                   {title && TITLE_MAP[title] && (
-                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80">
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 backdrop-blur-sm">
                       <span className="text-sm"><InterfaceText text={TITLE_MAP[title].icon} /></span>
                       <span className="text-sky-800 text-xs font-black">{TITLE_MAP[title].name}</span>
                     </div>
@@ -547,6 +548,8 @@ export default function HomePage() {
                 </div>
                 <button onClick={() => router.push("/profile")} className="shrink-0">
                   <div className="relative w-[80px] h-[80px] flex items-center justify-center">
+                    <div className="absolute inset-0 rounded-full border-2 border-white/40 animate-[spinSlow_6s_linear_infinite]" />
+                    <div className="absolute w-[68px] h-[68px] rounded-full border-2 border-white/25 animate-[spinSlow_4s_linear_infinite_reverse]" />
                     <div className="w-[64px] h-[64px] rounded-full  relative z-10">
                       <TextAvatar nickname={nickname} size={64} profileImage={profileImage} />
                     </div>
