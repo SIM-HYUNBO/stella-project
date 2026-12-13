@@ -48,6 +48,8 @@ import { MessageDeleteCheckbox, MessageDeleteToolbar, useChatDeleteSelection } f
 import { isEmojiOnly } from "@/lib/chat-emoji";
 
 import chatCharacterBackground from "@/components/ChatCharacterBackground";
+import ChatThemePicker from "@/components/ChatThemePicker";
+import { findWallpaper, wallpaperBackground } from "@/lib/chat-wallpapers";
 import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -800,14 +802,17 @@ export default function MeetingRoomPage() {
 
   const theme = THEMES.find(t => t.id === activeTheme) || THEMES[0];
   const accent = ACCENT[activeTheme] || ACCENT.sky;
+  const activeWallpaper = findWallpaper(activeTheme);
 
   // 채팅
   const renderRoom = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* 헤더 */}
-      <ChatRoomHeader background={theme.bg} actionCount={2} back={
+      <ChatRoomHeader background={theme.bg} actionCount={3} back={
         <button type="button" aria-label="채팅 목록으로" onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setCtxMenu(null); router.replace("/meetingroom"); }}><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} /></button>
       } actions={<>
+        <ChatThemePicker value={activeTheme} colors={THEMES.map(t => ({ id: t.id, from: ACCENT[t.id].from, to: ACCENT[t.id].to }))}
+          onChange={(id) => { setActiveTheme(id); if (currentRoom?.id) localStorage.setItem(`chatTheme_meeting_${currentRoom.id}`, id); }} />
         <button type="button" aria-label="방 이름 변경"
           onClick={() => { setNewRoomNameEdit(currentRoom?.name || ""); setEditingRoomName(true); }}>
           <UiPencil size={20} aria-hidden="true" />
@@ -891,13 +896,13 @@ export default function MeetingRoomPage() {
       {/* 메시지 */}
       <div className="relative flex-1 min-h-0 flex flex-col">
       <div ref={chatScroll.viewportRef} onScroll={chatScroll.onScroll}
-        className="flex-1 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-4 py-5 flex flex-col gap-3 relative" style={chatCharacterBackground(activeTheme, theme.bg)}>
+        className="flex-1 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-4 py-5 flex flex-col gap-3 relative" style={activeWallpaper ? wallpaperBackground(activeWallpaper.image) : chatCharacterBackground(activeTheme, theme.bg)}>
         <div ref={chatScroll.contentRef} className="relative flex flex-col gap-3">
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {!activeWallpaper && <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute -top-8 -left-8 w-48 h-48 rounded-full blur-3xl opacity-50" style={{ background: theme.blob1 }}/>
           <div className="absolute top-1/3 -right-10 w-40 h-40 rounded-full blur-3xl opacity-40" style={{ background: theme.blob2 }}/>
           <div className="absolute -bottom-6 left-1/3 w-36 h-36 rounded-full blur-3xl opacity-40" style={{ background: theme.blob3 }}/>
-        </div>
+        </div>}
         {deletion.visibleMessages.map((m, i) => {
           if (!hidden.visible(null, m.from)) return null;
           const isMine = m.from === nickname;

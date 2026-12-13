@@ -51,6 +51,8 @@ import { MessageDeleteCheckbox, MessageDeleteToolbar, useChatDeleteSelection } f
 import { isEmojiOnly } from "@/lib/chat-emoji";
 
 import chatCharacterBackground from "@/components/ChatCharacterBackground";
+import ChatThemePicker from "@/components/ChatThemePicker";
+import { findWallpaper, wallpaperBackground } from "@/lib/chat-wallpapers";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -1579,16 +1581,19 @@ export default function Chat() {
 
   const theme = THEMES.find(t => t.id === activeTheme) || THEMES[0];
   const accent = ACCENT[activeTheme] || ACCENT.sky;
+  const activeWallpaper = findWallpaper(activeTheme);
 
   const renderChat = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {currentChatUser && (
-        <ChatRoomHeader background={theme.bg} actionCount={3} back={
+        <ChatRoomHeader background={theme.bg} actionCount={4} back={
           <button type="button" aria-label="채팅 목록으로"
             onClick={() => { setCurrentChatUser(null); setShowHeaderMenu(false); setShowPlusMenu(false); setCtxMenu(null); router.replace("/avatar"); }}>
             <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} />
           </button>
         } actions={<>
+          <ChatThemePicker value={activeTheme} colors={THEMES.map(t => ({ id: t.id, from: ACCENT[t.id].from, to: ACCENT[t.id].to }))}
+            onChange={(id) => { setActiveTheme(id); if (currentChatUser) localStorage.setItem(`chatTheme_1on1_${currentChatUser.id}`, id); }} />
           <PhoneCallButton key={currentChatUser.id} userId={currentChatUser.id} nickname={currentChatUser.nickname} cachedPhone={currentChatUser.phone} />
           <button type="button" aria-label="메시지 검색" title="메시지 검색" aria-expanded={showMsgSearch} aria-controls="chat-message-search"
             onClick={() => { setShowMsgSearch(open => !open); setMsgSearch(""); }}>
@@ -1707,15 +1712,15 @@ export default function Chat() {
       <div className="relative flex-1 min-h-0 flex flex-col">
       <div
         ref={chatScroll.viewportRef} onScroll={chatScroll.onScroll}
-        className="flex-1 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-4 py-5 flex flex-col gap-3 relative" style={chatCharacterBackground(activeTheme, theme.bg)}
+        className="flex-1 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-4 py-5 flex flex-col gap-3 relative" style={activeWallpaper ? wallpaperBackground(activeWallpaper.image) : chatCharacterBackground(activeTheme, theme.bg)}
         onClick={() => { setCtxMenu(null); }}
       >
         <div ref={chatScroll.contentRef} className="relative flex flex-col gap-3">
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {!activeWallpaper && <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute -top-8 -left-8 w-48 h-48 rounded-full blur-3xl opacity-50" style={{ background: theme.blob1 }}/>
           <div className="absolute top-1/3 -right-10 w-40 h-40 rounded-full blur-3xl opacity-40" style={{ background: theme.blob2 }}/>
           <div className="absolute -bottom-6 left-1/3 w-36 h-36 rounded-full blur-3xl opacity-40" style={{ background: theme.blob3 }}/>
-        </div>
+        </div>}
         {searchTerm && displayedMessages.length === 0 && <p role="status" className="relative text-center text-sm text-gray-500 py-8">검색한 메시지가 없어.</p>}
         {displayedMessages.map((m, i) => {
           if (m.type === "system") return <div key={m.id} className={`relative ${deletion.active ? "pl-10" : ""}`}><MessageDeleteCheckbox message={m} selection={deletion} />{renderSystemMsg(m)}</div>;
