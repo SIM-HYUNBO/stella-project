@@ -1,5 +1,5 @@
 .composer {
-  background: transparent;
+  background: #fff;
   border: 1px solid #ffffffb3;
   box-shadow: inset 0 2px 2px #ffffff80, 0 7px 20px #00000014;
   backdrop-filter: blur(20px);
@@ -13,19 +13,20 @@
   width: 24px;
   height: 24px;
   place-items: center;
-  border: 1.5px solid #aab7c3;
+  border: 1.5px solid #8dc7e2;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 5px #0002;
-  color: #263445;
+  background: linear-gradient(#fff, #eaf6fc);
+  box-shadow: inset 0 1px #fff, 0 2px 5px #1d668f22;
+  color: white;
 }
 .dot svg { opacity: 0; }
 .checkbox:checked + .dot {
-  border-color: #536575;
+  background: linear-gradient(145deg, #49a6d6, #1776aa);
+  border-color: #227fb4;
   animation: check-pop .24s ease-out both;
 }
 .checkbox:checked + .dot svg { opacity: 1; }
-.checkbox:focus-visible + .dot { outline: 2px solid #536575; outline-offset: 3px; }
+.checkbox:focus-visible + .dot { outline: 2px solid #1574a7; outline-offset: 3px; }
 .checkbox:disabled + .dot { opacity: .5; }
 
 .sheet {
