@@ -13,20 +13,21 @@
   width: 24px;
   height: 24px;
   place-items: center;
-  border: 1.5px solid #8dc7e2;
+  border: 1.5px solid var(--chat-check-from);
   border-radius: 50%;
-  background: linear-gradient(#fff, #eaf6fc);
-  box-shadow: inset 0 1px #fff, 0 2px 5px #1d668f22;
+  background: linear-gradient(#fff, var(--chat-check-ring));
+  box-shadow: inset 0 1px #fff, 0 2px 5px #0002;
   color: white;
 }
 .dot svg { opacity: 0; }
 .checkbox:checked + .dot {
-  background: linear-gradient(145deg, #49a6d6, #1776aa);
-  border-color: #227fb4;
+  background: linear-gradient(145deg, var(--chat-check-from), var(--chat-check-to));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--chat-check-from), #000 27%), color-mix(in srgb, var(--chat-check-to), #000 27%));
+  border-color: var(--chat-check-to);
   animation: check-pop .24s ease-out both;
 }
 .checkbox:checked + .dot svg { opacity: 1; }
-.checkbox:focus-visible + .dot { outline: 2px solid #1574a7; outline-offset: 3px; }
+.checkbox:focus-visible + .dot { outline: 2px solid var(--chat-check-to); outline-offset: 3px; }
 .checkbox:disabled + .dot { opacity: .5; }
 
 .sheet {

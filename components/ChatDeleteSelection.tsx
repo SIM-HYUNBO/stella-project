@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { doc, writeBatch } from "firebase/firestore";
 import { db } from "@/app/firebase";
 import { Check, Trash2 } from "lucide-react";
@@ -89,10 +89,13 @@ export function useChatDeleteSelection<T extends Message>(scope: string | undefi
 
 type Selection = ReturnType<typeof useChatDeleteSelection>;
 
-export function MessageDeleteCheckbox({ message, selection }: { message: Message; selection: Selection }) {
+export function MessageDeleteCheckbox({ message, selection, accent }: {
+  message: Message; selection: Selection; accent: { from: string; to: string; ring: string };
+}) {
   if (!selection.active) return null;
   return (
-    <label className="absolute inset-y-0 left-0 flex w-10 cursor-pointer items-center justify-center">
+    <label className="absolute inset-y-0 left-0 flex w-10 cursor-pointer items-center justify-center"
+      style={{ "--chat-check-from": accent.from, "--chat-check-to": accent.to, "--chat-check-ring": accent.ring } as CSSProperties}>
       <input type="checkbox" aria-label={selection.deleteForEveryone(message) ? "보낸 메시지 삭제 대상으로 선택" : "메시지를 내 화면에서 숨기도록 선택"} checked={selection.ids.includes(message.id)}
         disabled={selection.busy || (selection.ids.length >= maxSelection && !selection.ids.includes(message.id))}
         onChange={() => selection.toggle(message.id)} className={`sr-only ${styles.checkbox}`} />

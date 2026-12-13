@@ -991,7 +991,7 @@ export default function MeetingRoomPage() {
                 </div>
               )}
               <div className={`relative flex justify-center my-2 ${deletion.active ? "pl-10" : ""}`}>
-                <MessageDeleteCheckbox message={m} selection={deletion} />
+                <MessageDeleteCheckbox message={m} selection={deletion} accent={accent} />
                 <div className="bg-red-500 text-white text-xs font-black px-4 py-2.5 rounded-2xl max-w-[85%] text-center animate-[pulse_2s_infinite]">
                   {m.content}
                 </div>
@@ -1009,7 +1009,7 @@ export default function MeetingRoomPage() {
                 </div>
               )}
               <div className={`relative flex justify-center ${deletion.active ? "pl-10" : ""}`}>
-                <MessageDeleteCheckbox message={m} selection={deletion} />
+                <MessageDeleteCheckbox message={m} selection={deletion} accent={accent} />
                 <span className="text-[10px] text-gray-400 bg-gray-100 px-3 py-1 rounded-full">{m.content}</span>
               </div>
             </div>
@@ -1025,7 +1025,7 @@ export default function MeetingRoomPage() {
                 </div>
               )}
               <div className={`relative flex ${deletion.active ? "pl-10" : ""} ${isMine ? "justify-end" : "justify-start"}`}>
-                <MessageDeleteCheckbox message={m} selection={deletion} />
+                <MessageDeleteCheckbox message={m} selection={deletion} accent={accent} />
                 <div className="min-w-0 max-w-[80%] [overflow-wrap:anywhere]">
                   {!isMine && showUser && (
                     <div className="flex items-center gap-1.5 mb-1 ml-1">
