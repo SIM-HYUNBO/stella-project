@@ -162,6 +162,7 @@ function RobotPage() {
   const [editingName, setEditingName] = useState(false);
   const [editInput, setEditInput] = useState("");
   const [isListening, setIsListening] = useState(false);
+  const [textRequest, setTextRequest] = useState<AbortController | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -251,8 +252,9 @@ function RobotPage() {
     setRobotName(editInput.trim()); setEditingName(false);
   };
 
-  const streamAI = async (msgs: any[], onChunk: (t: string) => void, voice = false): Promise<string> => {
+  const streamAI = async (msgs: any[], onChunk: (t: string) => void, voice = false, signal?: AbortSignal): Promise<string> => {
     const res = await apiFetch("/api/ai", {
+      signal,
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: msgs, robotName, ...(voice ? { mode: "voice" } : { aei: true }) }),
     });
@@ -336,6 +338,8 @@ function RobotPage() {
       if (navigation.kind === "ambiguous") { const text = "한 번에 한 페이지씩 열어 줘. 어느 페이지로 갈까?"; setErrorMsg(text); return text; }
     }
     sendingRef.current = true;
+    const request = voiceText ? null : new AbortController();
+    if (request) setTextRequest(request);
     pauseAutoScroll.current = false;
     const targetSession = sessionId || crypto.randomUUID();
     setSessionId(targetSession);
@@ -348,18 +352,22 @@ function RobotPage() {
     try {
       await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: targetSession, role: "user", content: userText, ...(attached ? { media: attached } : {}), createdAt: serverTimestamp() });
       userSaved = true; if (!voiceText) setPendingMedia(null);
+      if (request?.signal.aborted) return;
       stage = "답변 요청";
-      const full = await streamAI(history, (t) => setStreamingText(t), !!voiceText);
+      const full = await streamAI(history, (t) => setStreamingText(t), !!voiceText, request?.signal);
+      if (request?.signal.aborted) return;
+      if (request) setTextRequest(null);
       stage = "답변 저장";
       await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: targetSession, role: "assistant", content: full, weather: responseWeather.current, ...(voiceText ? {} : { emotion: responseEmotion.current }), createdAt: serverTimestamp() });
       return full;
     } catch (err: any) {
       if (!userSaved && !voiceText) setInput(userText);
+      if (request?.signal.aborted) return;
       const code = typeof err?.code === "string" ? err.code.replace(/[^a-zA-Z0-9/_-]/g, "").slice(0, 64) : "unknown";
       const message = `${friendlyError(err?.message || "")} (${stage} · ${code})`;
       setErrorMsg(message);
       if (voiceText) throw new Error(message);
-    } finally { sendingRef.current = false; setIsStreaming(false); setStreamingText(""); if (!voiceText) inputRef.current?.focus(); }
+    } finally { if (request) setTextRequest(null); sendingRef.current = false; setIsStreaming(false); setStreamingText(""); if (!voiceText) inputRef.current?.focus(); }
   };
 
   const clearHistory = async () => {
@@ -569,7 +577,13 @@ function RobotPage() {
               placeholder={isStreaming ? "응답 중이야..." : `${robotName}에게 말해봐...`}
               disabled={isStreaming || mediaBusy || !historyReady}
               className="relative min-w-0 flex-1 bg-transparent text-[13.5px] text-gray-700 placeholder:text-gray-400 outline-none disabled:opacity-50 font-medium z-10"/>
-            {input.trim() || pendingMedia ? (
+            {textRequest ? (
+              <button type="button" aria-label="답변 중지" title="답변 중지"
+                onClick={() => { textRequest.abort(); setTextRequest(null); }}
+                className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-slate-800 text-white transition active:scale-90">
+                <span aria-hidden="true" className="size-3 rounded-sm bg-current" />
+              </button>
+            ) : input.trim() || pendingMedia ? (
               <button onClick={() => send()} disabled={isStreaming || mediaBusy || !historyReady}
                 className="relative z-10 w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90"
                 style={{
