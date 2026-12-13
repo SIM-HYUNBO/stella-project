@@ -977,7 +977,7 @@ export default function MeetingRoomPage() {
                         ? "text-white rounded-[1.4rem] rounded-br-md"
                         : "bg-white/80 backdrop-blur-sm text-gray-800 rounded-[1.4rem] rounded-bl-md shadow-sm"
                     }`}
-                      style={!bareMessage && isMine ? { background: accent.to } : {}}
+                      style={!bareMessage && isMine ? { background: `linear-gradient(135deg, ${accent.from}, ${accent.to})`, boxShadow: `0 4px 20px ${accent.shadow}` } : {}}
                       onContextMenu={(e) => openCtxMenu(e, m, isMine)}
                       onTouchStart={(e) => handleTouchStart(e, m, isMine)}
                       onTouchEnd={handleTouchEnd}
@@ -1261,7 +1261,7 @@ export default function MeetingRoomPage() {
           <button
             onClick={() => sendMessage()}
             className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90"
-            style={input.trim() ? { background: accent.to } : { background:`${accent.ring}55`, color:accent.from }}
+            style={input.trim() ? { background:`linear-gradient(135deg,${accent.from},${accent.to})`, boxShadow:`0 4px 16px ${accent.shadow}` } : { background:`${accent.ring}55`, color:accent.from }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="22" y1="2" x2="11" y2="13"/>

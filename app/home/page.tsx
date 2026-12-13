@@ -517,14 +517,14 @@ export default function HomePage() {
       <div className="relative min-h-screen overflow-hidden -m-4">
 
         {/* ── 배경 ── */}
-        <div className="fixed inset-0 -z-10" style={{ background: "var(--wagie-canvas)" }} />
+        <div className="fixed inset-0 -z-10" style={{ background: "linear-gradient(to right, #fefce8, #e0f2fe)" }} />
 
         <div className="px-5 pt-4 pb-24 space-y-6">
 
           <AppInstallButton />
 
           {/* ── 히어로 ── */}
-          <div data-wagie-hero className={`${panels.panel} ${panels.hero} relative rounded-[32px] overflow-hidden`}>
+          <div className={`${panels.panel} ${panels.hero} relative rounded-[32px] overflow-hidden`}>
             <HomeHeaderEdge value={homeCosmetics.homeHeader} />
             <div className="p-6 relative">
               <div className="absolute top-0 right-0 w-52 h-52 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2" />

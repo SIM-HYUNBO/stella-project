@@ -6,7 +6,9 @@ const jua = localFont({ src: "../app/fonts/google/Jua-Regular.ttf", weight: "400
 
 const Header = () => {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 w-full border-b border-[var(--wagie-line)] bg-[var(--wagie-surface)]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <header className="fixed top-0 left-0 right-0 z-50 w-full bg-white border-b border-gray-100" style={{ boxShadow: "0 1px 12px rgba(0,0,0,0.06)", paddingTop: "env(safe-area-inset-top)" }}>
+      <div className="absolute inset-0 bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,0.15)_50%,transparent_60%)] animate-[shimmer_4s_infinite]" />
+
       <div className="relative flex justify-between items-center px-5 py-3">
         <Link href="/home" className="flex items-center gap-2">
           <img src="/wag.png" alt="와기 로고" className="h-9 w-9 shrink-0 object-contain" />
@@ -41,6 +43,7 @@ const Header = () => {
     borderRadius: "50%",
     background: "#e0f2fe",
     color: "#50caff",
+    boxShadow: "0 3px 12px #31557206",
   }}
 >
   <svg
@@ -80,6 +83,10 @@ const Header = () => {
       </div>
 
       <style jsx>{`
+        @keyframes shimmer {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(200%); }
+        }
         @keyframes fadeInSlow {
           0% { opacity: 0; transform: translateY(3px); }
           100% { opacity: 1; transform: translateY(0); }
