@@ -9,7 +9,6 @@ import { ChevronLeft as BackIcon, Menu, Plus } from "lucide-react";
 import { CosmeticName } from "@/components/PointCosmetics";
 import TextAvatar from "@/components/TextAvatar";
 import { compareLatestChatTimes } from "@/lib/chat-preview";
-import { playChatTypingSound } from "@/lib/keycap-audio";
 import ChatRoomHeader from "@/components/ChatRoomHeader";
 import ChatListTime from "@/components/ChatListTime";
 import { useRoomListMessages } from "@/app/hooks/useRoomListMessages";
@@ -1898,7 +1897,6 @@ export default function GroupChat() {
           placeholder={wordGame?.active && wordGame.lastChar ? `'${wordGame.lastChar}'(으)로 시작하는 단어` : "메시지 입력"}
           value={input}
           onChange={(e) => {
-            playChatTypingSound(e.nativeEvent);
             setInput(e.target.value);
             if (e.target.value.trim()) setShowSpecialMenu(false);
             sendTyping(true);

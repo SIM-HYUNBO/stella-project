@@ -67,23 +67,3 @@ export async function playPebbleKeycap(): Promise<void> {
     // PIN entry remains available when audio is unavailable.
   }
 }
-
-const typingInputTypes = new Set([
-  "insertText",
-  "insertCompositionText",
-  "deleteContentBackward",
-  "deleteContentForward",
-  "deleteWordBackward",
-  "deleteWordForward",
-]);
-
-export function playChatTypingSound(event: Event) {
-  if (!typingInputTypes.has((event as InputEvent).inputType)) return;
-  try {
-    if (localStorage.getItem("soundEnabled") === "false") return;
-  } catch {
-    // The input can still accept text when storage is unavailable.
-    return;
-  }
-  void playPebbleKeycap();
-}
