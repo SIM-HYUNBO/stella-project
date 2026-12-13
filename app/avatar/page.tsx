@@ -1584,11 +1584,12 @@ export default function Chat() {
   const renderChat = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {currentChatUser && (
-        <ChatRoomHeader background={theme.bg} sideWidth="12.25rem" actions={<>
+        <ChatRoomHeader background={theme.bg} sideWidth="12.25rem" back={
           <button type="button" aria-label="채팅 목록으로"
             onClick={() => { setCurrentChatUser(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/avatar"); }}>
             <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} />
           </button>
+        } actions={<>
           <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
             onClick={(event) => { event.stopPropagation(); setShowThemePicker(open => !open); }}>
             <Palette size={20} aria-hidden="true" />
