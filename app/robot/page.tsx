@@ -546,31 +546,9 @@ function RobotPage() {
         )}
 
         <div className="mx-auto w-full max-w-2xl px-4">{pendingMedia && <AIMediaPreview media={pendingMedia} onRemove={isStreaming ? undefined : () => setPendingMedia(null)} />}{mediaBusy && <p role="status" className="pb-2 text-xs text-slate-400">첨부를 준비하고 있어…</p>}</div>
-        {/* 젤리 입력창 */}
-        <div className="px-4 pb-5 pt-2.5 shrink-0">
+        <div className="shrink-0 px-4 pb-5 pt-2.5">
           <AILocationStatus />
-          <div className="relative flex items-center gap-2.5 rounded-full px-5 py-3 transition-all overflow-visible"
-            style={{
-              background: "linear-gradient(120deg, rgba(255,252,235,0.94), rgba(255,255,255,0.92) 45%, rgba(239,249,255,0.94))",
-              backdropFilter: "blur(32px)",
-              WebkitBackdropFilter: "blur(32px)",
-              border: `1.5px solid rgba(255,255,255,0.95)`,
-              boxShadow: `
-                0 12px 36px rgba(0,0,0,0.10),
-                0 4px 12px rgba(0,0,0,0.06),
-                0 0 0 1px ${accent.ring}44,
-                inset 0 1.5px 0 rgba(255,255,255,0.95),
-                inset 0 -1px 0 rgba(0,0,0,0.04),
-                0 0 32px ${accent.ring}22
-              `.replace(/\s+/g, " "),
-            }}>
-            {/* 상단 광택 */}
-            <div style={{
-              position: "absolute", top: 0, left: 0, right: 0, height: "52%",
-              background: "linear-gradient(to bottom, rgba(255,255,255,0.60), rgba(255,255,255,0))",
-              borderRadius: "999px 999px 0 0",
-              pointerEvents: "none",
-            }} />
+          <div className="relative flex items-center gap-2.5 overflow-visible rounded-full border border-slate-200 bg-white px-5 py-3">
             <AIMediaPicker disabled={isStreaming || mediaBusy || !historyReady} onChange={setPendingMedia} onBusy={setMediaBusy} onError={setErrorMsg} />
             <input ref={inputRef} type="text" value={input} onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
@@ -580,12 +558,7 @@ function RobotPage() {
             <button type="button" aria-label="음성 입력" title="음성 입력" onClick={startVoice} disabled={isStreaming || isListening}
               className="relative z-10 w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90"
               style={{
-                background: isListening
-                  ? `linear-gradient(145deg, ${accent.from}, ${accent.to})`
-                  : "linear-gradient(145deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6))",
-                boxShadow: isListening
-                  ? `0 6px 20px ${accent.shadow}, inset 0 1px 0 rgba(255,255,255,0.4)`
-                  : "0 3px 10px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9)",
+                background: isListening ? accent.to : "#edf5fb",
               }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
                 stroke={isListening ? "white" : accent.from} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -607,8 +580,7 @@ function RobotPage() {
               disabled={!textRequest && (isStreaming || mediaBusy || !historyReady || (!input.trim() && !pendingMedia))}
               className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full text-white transition active:scale-90 disabled:opacity-40"
               style={{
-                background: textRequest ? "#4b94b5" : `linear-gradient(145deg, ${accent.from}, ${accent.to})`,
-                boxShadow: textRequest ? undefined : `0 6px 20px ${accent.shadow}, inset 0 1px 0 rgba(255,255,255,0.4)`,
+                background: textRequest ? "#4b94b5" : accent.to,
               }}>
               {textRequest ? (
                 <span aria-hidden="true" className="size-3 rounded-sm bg-[#edfaff]" />

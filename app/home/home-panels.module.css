@@ -48,9 +48,8 @@
 }
 
 .shareButton {
-  border: 1px solid rgba(255,255,255,0.9);
-  background: linear-gradient(135deg, #85d8ff, #47b8ee);
-  box-shadow: 0 8px 16px -8px rgba(14,165,233,0.5), inset 0 3px 3px rgba(255,255,255,0.8), inset 0 -3px 6px rgba(29,123,177,0.16);
+  border: 1px solid #bedcef;
+  background: #e2f2fc;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -68,4 +67,23 @@
 @media (prefers-reduced-motion: reduce) {
   .menu, .stat { transition: none; }
   .menu:hover, .menu:active, .stat:hover, .stat:active { transform: none; }
+}
+
+/* Keep flat surfaces distinct even when they share a color. */
+.panel:not(.hero) {
+  border: 1px solid var(--wagie-line);
+  background: var(--wagie-surface);
+  border-radius: 1rem;
+}
+
+.panel:not(.hero)::before { content: none; }
+
+.menu:not(.hero):hover {
+  transform: none;
+  border-color: #91bdd5;
+}
+
+.menu:not(.hero) .menuIcon {
+  border-color: #f2e2a3;
+  background: #fdf5d7;
 }

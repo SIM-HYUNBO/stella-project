@@ -35,6 +35,7 @@ import FloatingCharacter from "@/components/CharacterCompanion";
 
 import "./globals.css";
 import "./point-cosmetics.css";
+import "./flat-ui.css";
 import { PointCosmeticsProvider } from "@/components/PointCosmetics";
 import RecordAppVisit from "@/components/RecordAppVisit";
 
