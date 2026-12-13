@@ -1700,9 +1700,11 @@ export default function GroupChat() {
                 }`}
               >
                 <MessageDeleteCheckbox message={m} selection={deletion} />
-                <span aria-hidden="true" className={`mt-0.5 size-8 shrink-0 ${isMine ? "order-last" : ""}`}>
-                  <TextAvatar nickname={m.from} profileImage={memberPhotos[m.from]} fill />
-                </span>
+                {!isMine && (
+                  <span aria-hidden="true" className="mt-0.5 size-8 shrink-0">
+                    <TextAvatar nickname={m.from} profileImage={memberPhotos[m.from]} fill />
+                  </span>
+                )}
                 <div className="min-w-0 max-w-[80%] [overflow-wrap:anywhere]">
                   {!isMine &&
                     showUser && (
