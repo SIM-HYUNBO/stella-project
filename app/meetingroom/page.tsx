@@ -37,6 +37,7 @@ import type { CustomSticker, StickerVoice, StickerFace } from "@/lib/custom-stic
 
 import useChatScroll from "@/app/hooks/useChatScroll";
 import ChatScrollButton from "@/components/ChatScrollButton";
+import chatJelly from "@/components/chat-jelly.module.css";
 import { MessageDeleteCheckbox, MessageDeleteToolbar, useChatDeleteSelection } from "@/components/ChatDeleteSelection";
 
 import { isEmojiOnly } from "@/lib/chat-emoji";
@@ -1194,8 +1195,7 @@ export default function MeetingRoomPage() {
           }}
         />
 
-        <div className="flex items-center gap-2 rounded-full px-3 py-2 transition-all relative overflow-visible"
-          style={{ background:"rgba(255,255,255,0.72)", backdropFilter:"blur(24px)", WebkitBackdropFilter:"blur(24px)", border:"1.5px solid rgba(255,255,255,0.9)", boxShadow:"0 4px 24px rgba(0,0,0,0.08),0 0 0 1px rgba(186,230,253,0.4)" }}>
+        <div className={`flex items-center gap-2 rounded-full px-3 py-2 transition-shadow relative overflow-visible ${chatJelly.composer}`}>
         {/* + 버튼 */}
         <div className="relative shrink-0">
           {showPlusMenu && (

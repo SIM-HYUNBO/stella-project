@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { doc, writeBatch } from "firebase/firestore";
 import { db } from "@/app/firebase";
+import { Check, Trash2 } from "lucide-react";
+import styles from "./chat-jelly.module.css";
 
 type Message = { id: string; from: string; type?: string };
 const maxSelection = 500;
@@ -93,7 +95,8 @@ export function MessageDeleteCheckbox({ message, selection }: { message: Message
     <label className="absolute inset-y-0 left-0 flex w-10 cursor-pointer items-center justify-center">
       <input type="checkbox" aria-label={selection.deleteForEveryone(message) ? "보낸 메시지 삭제 대상으로 선택" : "메시지를 내 화면에서 숨기도록 선택"} checked={selection.ids.includes(message.id)}
         disabled={selection.busy || (selection.ids.length >= maxSelection && !selection.ids.includes(message.id))}
-        onChange={() => selection.toggle(message.id)} className="h-5 w-5 cursor-pointer accent-sky-700" />
+        onChange={() => selection.toggle(message.id)} className={`sr-only ${styles.checkbox}`} />
+      <span aria-hidden="true" className={styles.dot}><Check size={15} strokeWidth={3} /></span>
     </label>
   );
 }
@@ -101,15 +104,18 @@ export function MessageDeleteCheckbox({ message, selection }: { message: Message
 export function MessageDeleteToolbar({ selection }: { selection: Selection }) {
   if (!selection.active) return null;
   return (
-    <div className="shrink-0 border-t border-sky-100 bg-white px-4 py-2 text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+    <div className={`${styles.sheet} mx-3 mb-2 shrink-0 px-4 pb-3 pt-2 text-slate-800`}>
+      <div aria-hidden="true" className={`${styles.handle} mx-auto mb-2 h-1 w-8 rounded-full`} />
       {selection.error && <p role="alert" className="pb-1 text-xs text-red-600">{selection.error}</p>}
-      <p className="pb-1 text-xs text-slate-600 dark:text-slate-300">받은 메시지는 내 화면에서만 지워져요.</p>
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={selection.cancel} disabled={selection.busy} className="min-h-10 px-2 text-sm font-medium">취소</button>
-        <span role="status" className="flex-1 text-sm">{selection.ids.length}개 선택</span>
+      <div className="flex items-center gap-2 sm:gap-3">
+        <button type="button" onClick={selection.cancel} disabled={selection.busy} className="min-h-10 rounded-full bg-sky-50 px-3 text-sm font-semibold text-slate-700 hover:bg-sky-100">취소</button>
+        <div className="min-w-0 flex-1">
+          <span role="status" className="text-sm font-bold">{selection.ids.length}개 선택</span>
+          <p className="text-[11px] leading-4 text-slate-600">받은 메시지는 내 화면에서만 지워져요.</p>
+        </div>
         <button type="button" onClick={() => void selection.remove()} disabled={selection.busy || !selection.ids.length}
-          className="min-h-10 rounded-xl bg-red-700 px-4 text-sm font-bold text-white disabled:opacity-50">
-          {selection.busy ? "삭제 중…" : "선택 삭제"}
+          className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-rose-700 px-3 text-sm font-bold text-white shadow-sm hover:bg-rose-800 disabled:bg-rose-100 disabled:text-rose-800">
+          <Trash2 size={14} aria-hidden="true" />{selection.busy ? "삭제 중…" : "선택 삭제"}
         </button>
       </div>
     </div>
