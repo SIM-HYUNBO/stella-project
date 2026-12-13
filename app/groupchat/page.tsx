@@ -8,6 +8,7 @@ import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointme
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { CosmeticName } from "@/components/PointCosmetics";
 import TextAvatar from "@/components/TextAvatar";
+import { useRoomMemberPhotos } from "@/app/hooks/useRoomMemberPhotos";
 import PhotoAlbum from "@/components/PhotoAlbum";
 import PendingPhotos, { PendingPhoto } from "@/components/PendingPhotos";
 import { preparePhotoAlbum } from "@/lib/photo-album";
@@ -225,7 +226,6 @@ export default function GroupChat() {
   const hidden = useHiddenFriends();
   const [uid, setUid] = useState<string | null>(null);
   const [nickname, setNickname] = useState<string | null>(null);
-  const [memberPhotos, setMemberPhotos] = useState<Record<string, string>>({});
 
   const [rooms, setRooms] = useState<GroupRoom[]>([]);
 
@@ -716,27 +716,7 @@ export default function GroupChat() {
     });
   };
 
-  const memberKey = JSON.stringify(currentRoom?.members || []);
-  useEffect(() => {
-    const names: string[] = JSON.parse(memberKey);
-    setMemberPhotos({});
-    const stops: (() => void)[] = [];
-    for (let i = 0; i < names.length; i += 30) {
-      const members = names.slice(i, i + 30);
-      stops.push(onSnapshot(query(collection(db, "users"), where("nickname", "in", members)), snapshot => {
-        setMemberPhotos(current => {
-          const next = { ...current };
-          members.forEach(name => { delete next[name]; });
-          snapshot.forEach(doc => {
-            const { nickname, profileImage } = doc.data();
-            if (typeof profileImage === "string" && profileImage) next[nickname] = profileImage;
-          });
-          return next;
-        });
-      }, () => {}));
-    }
-    return () => stops.forEach(stop => stop());
-  }, [memberKey]);
+  const memberPhotos = useRoomMemberPhotos(currentRoom?.members);
 
   // 사용자 목록
   useEffect(() => {
@@ -2202,6 +2182,9 @@ export default function GroupChat() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-black text-sm truncate text-slate-800">{room.name}</span>
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-500">
+                  <span className="sr-only">멤버 수 </span>{room.members.length}
+                </span>
                 {room.isSecret && (
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f97316" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
@@ -2223,9 +2206,6 @@ export default function GroupChat() {
                 {unreadCounts[room.id] > 99 ? "99+" : unreadCounts[room.id]}
               </div>
             )}
-            <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-500">
-              <span className="sr-only">멤버 수 </span>{room.members.length}
-            </span>
           </button>
         ))}
 

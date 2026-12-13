@@ -6,6 +6,8 @@ import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointme
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { CosmeticName } from "@/components/PointCosmetics";
+import TextAvatar from "@/components/TextAvatar";
+import { useRoomMemberPhotos } from "@/app/hooks/useRoomMemberPhotos";
 import PhotoAlbum from "@/components/PhotoAlbum";
 import PendingPhotos, { PendingPhoto } from "@/components/PendingPhotos";
 import { preparePhotoAlbum } from "@/lib/photo-album";
@@ -141,7 +143,6 @@ export default function MeetingRoomPage() {
   const hidden = useHiddenFriends();
   const [uid, setUid] = useState<string | null>(null);
   const [nickname, setNickname] = useState<string | null>(null);
-  const [memberTitles, setMemberTitles] = useState<Record<string, string>>({});
   const [rooms, setRooms] = useState<MeetingRoom[]>([]);
   const [currentRoom, setCurrentRoom] = useState<MeetingRoom | null>(null);
   const openRoomId = currentRoom?.id;
@@ -390,17 +391,7 @@ export default function MeetingRoomPage() {
     } catch { /* 타이핑 표시 실패는 무시 */ }
   };
 
-  // 멤버 칭호 로드
-  useEffect(() => {
-    if (!currentRoom) return;
-    const fetchTitles = async () => {
-      const snap = await getDocs(query(collection(db, "users"), where("nickname", "in", currentRoom.members)));
-      const map: Record<string, string> = {};
-      snap.forEach((d) => { if (d.data().title) map[d.data().nickname] = d.data().title; });
-      setMemberTitles(map);
-    };
-    fetchTitles();
-  }, [currentRoom?.id]);
+  const memberPhotos = useRoomMemberPhotos(currentRoom?.members);
 
   // 사용자 목록
   useEffect(() => {
@@ -878,14 +869,14 @@ export default function MeetingRoomPage() {
                 onClick={() => { setNewRoomNameEdit(currentRoom?.name || ""); setEditingRoomName(true); }}
                 className="font-bold text-gray-800 hover:text-sky-600 transition text-left flex items-center gap-1"
               >
-                {currentRoom?.name}
+                <span className="truncate">{currentRoom?.name}</span>
+                <span className="shrink-0 text-sm font-normal tabular-nums text-slate-500"><span className="sr-only">멤버 수 </span>{currentRoom?.members.length}</span>
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                   <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                 </svg>
               </button>
             )}
-            <div className="text-xs text-gray-400">멤버 {currentRoom?.members.length}명</div>
           </div>
         </div>
 
@@ -1026,6 +1017,11 @@ export default function MeetingRoomPage() {
               )}
               <div className={`relative flex ${deletion.active ? "pl-10" : ""} ${isMine ? "justify-end" : "justify-start"}`}>
                 <MessageDeleteCheckbox message={m} selection={deletion} />
+                {!isMine && (
+                  <span aria-hidden="true" className="mt-0.5 size-8 shrink-0">
+                    <TextAvatar nickname={m.from} profileImage={memberPhotos[m.from]} fill />
+                  </span>
+                )}
                 <div className="min-w-0 max-w-[80%] [overflow-wrap:anywhere]">
                   {!isMine && showUser && (
                     <div className="flex items-center gap-1.5 mb-1 ml-1">
@@ -1455,11 +1451,14 @@ export default function MeetingRoomPage() {
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <div className="font-black text-sm truncate text-slate-800">{room.name}</div>
-              {room.topic ? (
+              <div className="flex items-center gap-1.5">
+                <span className="font-black text-sm truncate text-slate-800">{room.name}</span>
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-500">
+                  <span className="sr-only">멤버 수 </span>{room.members.length}
+                </span>
+              </div>
+              {room.topic && (
                 <div className="text-xs truncate text-sky-600 font-semibold mt-0.5"><UiPin aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {room.topic}</div>
-              ) : (
-                <div className="text-xs truncate text-sky-600">멤버 {room.members.length}명</div>
               )}
             </div>
             {(unreadCounts[room.id] ?? 0) > 0 && (
