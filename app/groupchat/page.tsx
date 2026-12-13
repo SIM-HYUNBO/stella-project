@@ -1865,7 +1865,7 @@ export default function GroupChat() {
         <span>다음 메시지 · {BUBBLE_EFFECTS.find(effect => effect.id === selectedEffect)?.label}</span>
         <button type="button" aria-label="등장 효과 취소" onClick={() => setSelectedEffect("none")} className="px-2 py-1">✕</button>
       </div>}
-      <div className="px-4 pb-5 pt-2.5 shrink-0">
+      <div className="shrink-0 px-3 pb-5 pt-2.5">
         <input
           type="file"
           ref={imageInputRef}
@@ -1883,7 +1883,7 @@ export default function GroupChat() {
           }}
         />
 
-        <div className={`flex items-center gap-2 rounded-full px-3 py-2 transition-shadow relative overflow-visible ${chatJelly.composer}`}>
+        <div className={`flex items-center gap-2 rounded-full px-4 py-3 transition-shadow relative overflow-visible sm:px-5 ${chatJelly.composer}`}>
         {/* + 버튼 */}
         <div className="relative shrink-0">
           {showPlusMenu && (
