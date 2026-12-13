@@ -533,7 +533,7 @@ function RobotPage() {
           <div ref={bottomRef} className="h-1 shrink-0"/>
         </div>
         <AIMessageNavigator key={sessionId} messages={messages} onJump={jumpToMessage} />
-        {awayFromBottom && <ChatScrollButton count={0} onClick={goToLatest} color="#f97316" />}
+        {awayFromBottom && <ChatScrollButton count={0} onClick={goToLatest} color="#168fbe" />}
         </div>
 
         {/* 에러 메시지 */}
