@@ -26,7 +26,7 @@ export default function ChatRoomHeader({
       <div className="col-start-1 row-start-1 justify-self-start text-slate-700 [&>button]:grid [&>button]:size-9 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:transition [&>button:active]:scale-90 [&>button:hover]:text-slate-900 [&>button:focus-visible]:outline-2">
         {back}
       </div>
-      <div className="col-start-3 row-start-1 flex items-center justify-end gap-1 justify-self-end text-slate-700 [&>button]:grid [&>button]:size-9 [&>button]:shrink-0 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:transition [&>button:active]:scale-90 [&>button:hover]:text-slate-900 [&>button:focus-visible]:outline-2">
+      <div className="col-start-3 row-start-1 flex items-center justify-end gap-0 justify-self-end text-slate-700 [&>button]:grid [&>button]:size-9 [&>button]:shrink-0 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:transition [&>button:active]:scale-90 [&>button:hover]:text-slate-900 [&>button:focus-visible]:outline-2">
         {actions}
       </div>
       <div className="col-span-3 row-start-2 min-w-0 text-center sm:col-span-1 sm:col-start-2 sm:row-start-1">{children}</div>
