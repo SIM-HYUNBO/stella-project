@@ -7,6 +7,7 @@ import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointme
 
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { CosmeticName } from "@/components/PointCosmetics";
+import TextAvatar from "@/components/TextAvatar";
 import PhotoAlbum from "@/components/PhotoAlbum";
 import PendingPhotos, { PendingPhoto } from "@/components/PendingPhotos";
 import { preparePhotoAlbum } from "@/lib/photo-album";
@@ -68,7 +69,6 @@ import {
   arrayUnion,
   arrayRemove,
   where,
-  getDocs,
   getDoc,
 } from "firebase/firestore";
 
@@ -225,7 +225,7 @@ export default function GroupChat() {
   const hidden = useHiddenFriends();
   const [uid, setUid] = useState<string | null>(null);
   const [nickname, setNickname] = useState<string | null>(null);
-  const [memberTitles, setMemberTitles] = useState<Record<string, string>>({});
+  const [memberPhotos, setMemberPhotos] = useState<Record<string, string>>({});
 
   const [rooms, setRooms] = useState<GroupRoom[]>([]);
 
@@ -716,17 +716,27 @@ export default function GroupChat() {
     });
   };
 
-  // 멤버 칭호 로드
+  const memberKey = JSON.stringify(currentRoom?.members || []);
   useEffect(() => {
-    if (!currentRoom) return;
-    const fetchTitles = async () => {
-      const snap = await getDocs(query(collection(db, "users"), where("nickname", "in", currentRoom.members)));
-      const map: Record<string, string> = {};
-      snap.forEach((d) => { if (d.data().title) map[d.data().nickname] = d.data().title; });
-      setMemberTitles(map);
-    };
-    fetchTitles();
-  }, [currentRoom?.id]);
+    const names: string[] = JSON.parse(memberKey);
+    setMemberPhotos({});
+    const stops: (() => void)[] = [];
+    for (let i = 0; i < names.length; i += 30) {
+      const members = names.slice(i, i + 30);
+      stops.push(onSnapshot(query(collection(db, "users"), where("nickname", "in", members)), snapshot => {
+        setMemberPhotos(current => {
+          const next = { ...current };
+          members.forEach(name => { delete next[name]; });
+          snapshot.forEach(doc => {
+            const { nickname, profileImage } = doc.data();
+            if (typeof profileImage === "string" && profileImage) next[nickname] = profileImage;
+          });
+          return next;
+        });
+      }, () => {}));
+    }
+    return () => stops.forEach(stop => stop());
+  }, [memberKey]);
 
   // 사용자 목록
   useEffect(() => {
@@ -1430,7 +1440,7 @@ export default function GroupChat() {
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* 헤더 */}
       <div className="flex items-center justify-between shrink-0 px-4 py-3 bg-white/70 backdrop-blur-xl border-b border-white/80" style={{ boxShadow: "0 1px 12px rgba(0,0,0,0.06)", paddingTop: "calc(0.75rem + env(safe-area-inset-top))" }}>
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <button onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setShowThemePicker(false); setCtxMenu(null); router.replace("/groupchat"); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white/70 active:scale-90"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
 
           <div className="relative shrink-0 group">
@@ -1480,7 +1490,7 @@ export default function GroupChat() {
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             {editingRoomName ? (
               <div className="flex items-center gap-1">
                 <input
@@ -1496,16 +1506,16 @@ export default function GroupChat() {
             ) : (
               <button
                 onClick={() => { setNewRoomNameEdit(currentRoom?.name || ""); setEditingRoomName(true); }}
-                className="font-bold text-gray-800 hover:text-sky-600 transition text-left flex items-center gap-1"
+                className="flex max-w-full min-w-0 items-center gap-1.5 text-left font-bold text-gray-800 transition hover:text-sky-600"
               >
-                {currentRoom?.name}
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
+                <span className="truncate">{currentRoom?.name}</span>
+                <span className="shrink-0 text-sm tabular-nums text-slate-500" aria-label={`멤버 ${currentRoom?.members.length ?? 0}명`}>{currentRoom?.members.length}</span>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-gray-400">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                   <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                 </svg>
               </button>
             )}
-            <div className="text-xs text-gray-400">멤버 {currentRoom?.members.length}명</div>
           </div>
         </div>
 
@@ -1683,13 +1693,16 @@ export default function GroupChat() {
               )}
 
               <div
-                className={`relative flex ${deletion.active ? "pl-10" : ""} ${
+                className={`relative flex items-start gap-2 ${deletion.active ? "pl-10" : ""} ${
                   isMine
                     ? "justify-end"
                     : "justify-start"
                 }`}
               >
                 <MessageDeleteCheckbox message={m} selection={deletion} />
+                <span aria-hidden="true" className={`mt-0.5 size-8 shrink-0 ${isMine ? "order-last" : ""}`}>
+                  <TextAvatar nickname={m.from} profileImage={memberPhotos[m.from]} fill />
+                </span>
                 <div className="min-w-0 max-w-[80%] [overflow-wrap:anywhere]">
                   {!isMine &&
                     showUser && (
