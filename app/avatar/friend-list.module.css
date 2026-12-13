@@ -37,3 +37,11 @@
   .frame { transition: none; }
   .frame:hover, .frame:active { transform: none; }
 }
+
+:global(html.dark) .frame {
+  --card-depth: 0 6px 20px #0003;
+  --card-shine: inset 0 1px #ffffff0c;
+  border-color: var(--wagie-night-line);
+}
+:global(html.dark) .surface.surface { background: var(--wagie-night-panel); }
+:global(html.dark) .surface.active { background: #223952; }

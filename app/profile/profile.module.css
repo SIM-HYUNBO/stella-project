@@ -105,3 +105,16 @@
 .secretLink{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;border-radius:50%;color:#aab7c2;transition:color .2s,background .2s;}
 .secretLink:hover{color:#6b8da6;background:#eaf4fb;}
 .secretLink:focus-visible{outline:2px solid #8fc6e8;outline-offset:3px;}
+
+:global(html.dark) .page { background: var(--wagie-shell-bg); color: var(--wagie-night-text); }
+:global(html.dark) .hero {
+  background: linear-gradient(145deg, #243a56, #19263a);
+  border-color: var(--wagie-night-line);
+  box-shadow: 0 14px 30px #0004;
+}
+:global(html.dark) .activity,
+:global(html.dark) .editor {
+  background: var(--wagie-night-panel);
+  border-color: var(--wagie-night-line);
+}
+:global(html.dark) .weekTotal { background: var(--wagie-night-hover); border-color: var(--wagie-night-line); }

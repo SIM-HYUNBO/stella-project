@@ -2267,7 +2267,7 @@ export default function Chat() {
   // 채팅 중: 모바일·데스크탑 모두 fixed inset-0 (PageContainer p-4 오버플로우 문제 방지)
   if (currentChatUser && !hiddenDocs[currentChatUser.id] && hidden.visible(currentChatUser.id, currentChatUser.nickname)) {
     return (
-      <div className="fixed inset-0 z-40 flex flex-col" style={{ background: theme.bg }}>
+      <div data-wagie-chat-room className="fixed inset-0 z-40 flex flex-col" style={{ background: theme.bg }}>
         {pendingRequest && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
             <div className="bg-white rounded-2xl p-6 w-72 flex flex-col gap-4">

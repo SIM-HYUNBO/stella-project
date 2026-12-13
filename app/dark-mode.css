@@ -1,0 +1,77 @@
+.wagie-home-backdrop { background: linear-gradient(to right, #fefce8, #e0f2fe); }
+
+html.dark {
+  --wagie-shell-bg: #101827;
+  --wagie-night-panel: #19263a;
+  --wagie-night-hover: #233650;
+  --wagie-night-line: #344762;
+  --wagie-night-text: #e8effa;
+  --wagie-night-muted: #a9bbd3;
+  --wagie-night-accent: #8bd4ff;
+}
+
+html.dark body {
+  background: var(--wagie-shell-bg);
+  color: var(--wagie-night-text);
+}
+
+html.dark [data-wagie-chat-room] {
+  color-scheme: light;
+  color: #0f172a;
+}
+
+html.dark .wagie-home-backdrop { background: #101827; }
+
+/* The three conversation room overlays retain their selected wallpaper and controls. */
+html.dark :where(.bg-white, [class^="bg-white/"], [class*=" bg-white/"], .bg-gray-100, .bg-slate-100, .bg-sky-100):not(:where([data-wagie-chat-room], [data-wagie-chat-room] *)) {
+  background-color: var(--wagie-night-panel);
+}
+
+html.dark :where(.bg-gray-50, .bg-slate-50, .bg-sky-50, .bg-amber-50):not(:where([data-wagie-chat-room], [data-wagie-chat-room] *)) {
+  background-color: var(--wagie-shell-bg);
+}
+
+html.dark :where(.border-white, [class^="border-white/"], [class*=" border-white/"], .border-gray-50, .border-gray-100, .border-gray-200, .border-slate-100, .border-slate-200, .border-sky-50, .border-sky-100, .border-sky-200):not(:where([data-wagie-chat-room], [data-wagie-chat-room] *)) {
+  border-color: var(--wagie-night-line);
+}
+
+html.dark :where(.text-gray-900, .text-gray-800, .text-gray-700, .text-slate-900, .text-slate-800, .text-slate-700):not(:where([data-wagie-chat-room], [data-wagie-chat-room] *)) {
+  color: var(--wagie-night-text);
+}
+
+html.dark :where(.text-gray-600, .text-gray-500, .text-gray-400, .text-slate-600, .text-slate-500, .text-slate-400):not(:where([data-wagie-chat-room], [data-wagie-chat-room] *)) {
+  color: var(--wagie-night-muted);
+}
+
+html.dark :where(.text-sky-800, .text-sky-700, .text-sky-600, .text-sky-500):not(:where([data-wagie-chat-room], [data-wagie-chat-room] *)) {
+  color: var(--wagie-night-accent);
+}
+
+html.dark :where([class~="hover:bg-white"], [class~="hover:bg-gray-50"], [class~="hover:bg-gray-100"], [class~="hover:bg-sky-50"]):not(:where([data-wagie-chat-room], [data-wagie-chat-room] *)):hover {
+  background-color: var(--wagie-night-hover);
+}
+
+html.dark .jelly-panel:not(:where([data-wagie-chat-room], [data-wagie-chat-room] *)) {
+  background-image: linear-gradient(145deg, #21314a, #19263a);
+  border-color: var(--wagie-night-line);
+  box-shadow: inset 0 1px #ffffff12, 0 12px 25px #0003;
+}
+
+html.dark .jelly-input:not(:where([data-wagie-chat-room], [data-wagie-chat-room] *)) {
+  background-color: #101827;
+  border-color: var(--wagie-night-line);
+  box-shadow: inset 0 1px 4px #0004;
+}
+
+html.dark .wagie-ai-consent {
+  background: var(--wagie-night-panel);
+  border-color: var(--wagie-night-line);
+  color: var(--wagie-night-text);
+}
+html.dark .wagie-ai-consent a { color: var(--wagie-night-accent); }
+html.dark .wagie-ai-consent button:not([value="accept"]) { background: var(--wagie-night-hover); }
+html.dark .wagie-ai-composer {
+  background: linear-gradient(140deg, #21314a, #19263a) !important;
+  border-color: var(--wagie-night-line) !important;
+  box-shadow: inset 0 1px #ffffff12, 0 8px 24px #0004 !important;
+}

@@ -6,6 +6,7 @@ import { Bell as UiBell, KeyRound as UiKeyRound, RefreshCw as UiRefreshCw, Setti
 import { ChevronLeft as BackIcon } from "lucide-react";
 import { navigateBack } from "@/lib/back-navigation";
 import { useHiddenFriends } from "@/components/HiddenFriends";
+import AppearanceSettings from "@/components/AppearanceSettings";
 import AppPinScreen from "@/components/AppPinScreen";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -210,9 +211,9 @@ export default function SettingsPage() {
   const pinCurrent = pinStep === "enter" ? newPin : confirmPin;
 
   return (
-    <main className="relative min-h-screen" style={{ background: "#f0f9ff" }}>
+    <main className="relative min-h-screen bg-sky-50 dark:bg-[#101827]">
       {/* 배경 블롭 */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0 dark:hidden">
         <div className="absolute -top-16 -left-16 w-72 h-72 rounded-full blur-3xl opacity-40" style={{ background: "#bae6fd" }}/>
         <div className="absolute top-1/3 -right-16 w-56 h-56 rounded-full blur-3xl opacity-30" style={{ background: "#e0f2fe" }}/>
         <div className="absolute -bottom-12 left-1/3 w-48 h-48 rounded-full blur-3xl opacity-30" style={{ background: "#dbeafe" }}/>
@@ -225,6 +226,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="px-5 pt-5 pb-20 space-y-4 relative z-10">
+        <AppearanceSettings />
 
         {/* 내 정보 */}
         <div className="jelly-panel bg-white/80 backdrop-blur-sm rounded-[20px] px-5 py-4">

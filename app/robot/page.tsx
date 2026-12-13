@@ -549,7 +549,7 @@ function RobotPage() {
         {/* 젤리 입력창 */}
         <div className="px-4 pb-5 pt-2.5 shrink-0">
           <AILocationStatus />
-          <div className="relative flex items-center gap-2.5 rounded-full px-5 py-3 transition-all overflow-visible"
+          <div className="wagie-ai-composer relative flex items-center gap-2.5 rounded-full px-5 py-3 transition-all overflow-visible"
             style={{
               background: "linear-gradient(120deg, rgba(255,252,235,0.94), rgba(255,255,255,0.92) 45%, rgba(239,249,255,0.94))",
               backdropFilter: "blur(32px)",
@@ -565,7 +565,7 @@ function RobotPage() {
               `.replace(/\s+/g, " "),
             }}>
             {/* 상단 광택 */}
-            <div style={{
+            <div className="dark:hidden" style={{
               position: "absolute", top: 0, left: 0, right: 0, height: "52%",
               background: "linear-gradient(to bottom, rgba(255,255,255,0.60), rgba(255,255,255,0))",
               borderRadius: "999px 999px 0 0",

@@ -517,7 +517,7 @@ export default function HomePage() {
       <div className="relative min-h-screen overflow-hidden -m-4">
 
         {/* ── 배경 ── */}
-        <div className="fixed inset-0 -z-10" style={{ background: "linear-gradient(to right, #fefce8, #e0f2fe)" }} />
+        <div className="fixed inset-0 -z-10 wagie-home-backdrop" />
 
         <div className="px-5 pt-4 pb-24 space-y-6">
 
@@ -536,8 +536,8 @@ export default function HomePage() {
                 <div>
                   <p className="text-sky-700 text-sm font-semibold mb-1"><InterfaceText text={getGreeting()} /></p>
                   <h1 className="text-4xl font-black leading-tight">
-                    <span className="text-[#365879]">안녕,</span><br />
-                    <span className="text-[#243B53]"><CosmeticName nickname={nickname || ""} /></span>
+                    <span className="text-[#365879] dark:text-sky-200">안녕,</span><br />
+                    <span className="text-[#243B53] dark:text-slate-100"><CosmeticName nickname={nickname || ""} /></span>
                   </h1>
                   {title && TITLE_MAP[title] && (
                     <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 backdrop-blur-sm">

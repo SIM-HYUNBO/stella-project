@@ -2152,7 +2152,7 @@ export default function GroupChat() {
 
   if (currentRoom) {
     return (
-      <div className="fixed inset-0 z-40 flex flex-col" style={{ background: theme.bg }}>
+      <div data-wagie-chat-room className="fixed inset-0 z-40 flex flex-col" style={{ background: theme.bg }}>
         {renderRoom()}
         {renderInviteModal()}
         {renderRoomSettings()}

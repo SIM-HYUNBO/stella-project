@@ -111,7 +111,7 @@ const PageContainer = ({ children }) => {
   return (
     <div
       className="relative flex w-full min-h-screen justify-center [overflow-x:clip]"
-      style={{ background: "#f0f9ff" }}
+      style={{ background: "var(--wagie-shell-bg, #f0f9ff)" }}
       onClick={(e) =>
         createRipple(e.clientX, e.clientY)
       }
@@ -128,7 +128,7 @@ const PageContainer = ({ children }) => {
     >
       <ChatKingSync />
       {/* 배경 블롭 */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0 dark:hidden">
         <div className="absolute -top-16 -left-16 w-72 h-72 rounded-full blur-3xl opacity-40" style={{ background: "#bae6fd" }}/>
         <div className="absolute top-1/3 -right-16 w-56 h-56 rounded-full blur-3xl opacity-30" style={{ background: "#e0f2fe" }}/>
         <div className="absolute -bottom-12 left-1/3 w-48 h-48 rounded-full blur-3xl opacity-30" style={{ background: "#dbeafe" }}/>

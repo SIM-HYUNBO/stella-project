@@ -35,6 +35,7 @@ import IncomingVideoCall from "@/components/IncomingVideoCall";
 import FloatingCharacter from "@/components/CharacterCompanion";
 
 import "./globals.css";
+import "./dark-mode.css";
 import "./point-cosmetics.css";
 import { PointCosmeticsProvider } from "@/components/PointCosmetics";
 import RecordAppVisit from "@/components/RecordAppVisit";
@@ -70,7 +71,7 @@ export default function RootLayout({ children }) {
           antialiased
         `}
       >
-        <ThemeProvider attribute="class" enableSystem={false}>
+        <ThemeProvider attribute="class" storageKey="wagie-appearance" defaultTheme="light" enableSystem>
           <FontProvider>
 
             {/* 서비스 워커 */}

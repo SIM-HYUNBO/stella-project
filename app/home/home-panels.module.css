@@ -69,3 +69,16 @@
   .menu, .stat { transition: none; }
   .menu:hover, .menu:active, .stat:hover, .stat:active { transform: none; }
 }
+
+:global(html.dark) .panel {
+  --panel-depth: 0 12px 25px #0004;
+  --panel-shine: inset 0 1px #ffffff14;
+  border-color: var(--wagie-night-line);
+  background: linear-gradient(145deg, #253751, #19263a);
+}
+:global(html.dark) .panel::before { background: none; }
+:global(html.dark) .hero { background: linear-gradient(135deg, #25496b, #17263e); }
+:global(html.dark) .stat,
+:global(html.dark) .stat:hover { background: #172841; border-color: #456486; box-shadow: none; }
+:global(html.dark) .menuIcon { background: #29415d; border-color: #456486; box-shadow: none; }
+:global(html.dark) .shareButton { background: #193d59; border-color: #456486; box-shadow: none; }
