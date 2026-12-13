@@ -23,7 +23,7 @@ import { recordReviewAction } from "@/lib/review-activity-client";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { apiFetch } from "@/lib/api-fetch";
 import ChatListTime from "@/components/ChatListTime";
-import { chatPreview, type ChatListPreview } from "@/lib/chat-preview";
+import { chatPreview, compareLatestChatTimes, type ChatListPreview } from "@/lib/chat-preview";
 import { readHiddenChatMessages } from "@/lib/hidden-chat-messages";
 import { dmConstraint, messageTimestamp } from "@/lib/dm-query";
 
@@ -1617,7 +1617,7 @@ export default function Chat() {
             <button type="button" aria-label="채팅방 배경" title="채팅방 배경" aria-expanded={showThemePicker}
               onClick={(event) => { event.stopPropagation(); setShowThemePicker(open => !open); }}
               className="grid size-9 shrink-0 place-items-center rounded-full text-slate-600 transition hover:bg-white active:scale-90">
-              <Palette size={20} aria-hidden="true" />
+              <Palette size={20} color={accent.to} aria-hidden="true" />
             </button>
             <PhoneCallButton key={currentChatUser.id} userId={currentChatUser.id} nickname={currentChatUser.nickname} color={accent.from} cachedPhone={currentChatUser.phone} />
             <button type="button" aria-label="메시지 검색" title="메시지 검색" aria-expanded={showMsgSearch} aria-controls="chat-message-search"
@@ -2268,6 +2268,7 @@ export default function Chat() {
        {users
   .filter((u) => friendIds.has(u.nickname) && !hiddenDocs[u.id] && hidden.visible(u.id, u.nickname)
     && (!showUserSearch || u.nickname.toLocaleLowerCase().includes(userSearch.trim().toLocaleLowerCase())))
+  .sort((a, b) => compareLatestChatTimes(lastMessages[a.id]?.time, lastMessages[b.id]?.time))
   .map((u) => (
           <SwipeUserItem
             key={u.id}

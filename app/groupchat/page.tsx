@@ -8,6 +8,7 @@ import { AppointmentCard, AppointmentLauncher } from "@/components/ChatAppointme
 import { ChevronLeft as BackIcon, Palette, Plus } from "lucide-react";
 import { CosmeticName } from "@/components/PointCosmetics";
 import TextAvatar from "@/components/TextAvatar";
+import { compareLatestChatTimes } from "@/lib/chat-preview";
 import ChatListTime from "@/components/ChatListTime";
 import { useRoomListMessages } from "@/app/hooks/useRoomListMessages";
 import { useRoomMemberPhotos } from "@/app/hooks/useRoomMemberPhotos";
@@ -2142,7 +2143,7 @@ export default function GroupChat() {
       )}
 
       <div className="flex-1 overflow-y-auto p-3">
-        {rooms.map((room) => (
+        {[...rooms].sort((a, b) => compareLatestChatTimes(roomPreviews[a.id]?.time, roomPreviews[b.id]?.time)).map((room) => (
           <button
             key={room.id}
             onClick={() => setCurrentRoom(room)}

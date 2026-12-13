@@ -34,3 +34,10 @@ export type ChatListPreview = { preview: string; time?: number };
 export function describeChatListMessage(message?: PreviewMessage & { createdAt?: unknown }): ChatListPreview {
   return { preview: chatPreview(message), time: message ? messageTimestamp(message.createdAt, NaN) : undefined };
 }
+
+export function compareLatestChatTimes(a?: number, b?: number): number {
+  const first = a !== undefined && Number.isFinite(a) ? a : -Infinity;
+  const second = b !== undefined && Number.isFinite(b) ? b : -Infinity;
+  if (first === second) return 0;
+  return first > second ? -1 : 1;
+}

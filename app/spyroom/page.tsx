@@ -5,6 +5,7 @@ import listCards from "@/app/avatar/friend-list.module.css";
 
 import { useChatDraft } from "@/app/hooks/useChatDraft";
 import { useHiddenFriends } from "@/components/HiddenFriends";
+import { compareLatestChatTimes } from "@/lib/chat-preview";
 import ChatListTime from "@/components/ChatListTime";
 import SpyIcon from "@/components/SpyIcon";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -218,9 +219,10 @@ export default function SpyRoomPage() {
               </fieldset>
               <button className={`${primary} w-full`} disabled={busy || !invited.length || !name.trim()}>만들기</button>
             </form>}
-            {lobby?.rooms.map(item => {
-              const latest = item.latest && hidden.visible(item.latest.uid, item.latest.name) ? item.latest : undefined;
-              return (
+            {lobby?.rooms
+              .map(item => ({ item, latest: item.latest && hidden.visible(item.latest.uid, item.latest.name) ? item.latest : undefined }))
+              .sort((a, b) => compareLatestChatTimes(a.latest?.at, b.latest?.at))
+              .map(({ item, latest }) => (
                 <button type="button" key={item.id} onClick={() => open(item.id)} className={`${listCards.card} flex w-full items-center gap-3 px-4 py-3 text-left`}>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
@@ -232,8 +234,7 @@ export default function SpyRoomPage() {
                   </div>
                   <ChatListTime timestamp={latest?.at} />
                 </button>
-              );
-            })}
+              ))}
             {lobby && !lobby.rooms.length && <p className="rounded-2xl bg-white p-5 text-center text-sm text-slate-500">아직 스파이방이 없어. 친구를 초대해서 시작해 봐!</p>}
           </div>
         )}
