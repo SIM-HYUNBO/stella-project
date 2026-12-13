@@ -895,378 +895,380 @@ export default function MeetingRoomPage() {
       </button>
 
       {/* 메시지 */}
-      <div className="relative flex-1 min-h-0 flex flex-col">
-      <div ref={chatScroll.viewportRef} onScroll={chatScroll.onScroll}
-        className="flex-1 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-4 py-5 flex flex-col gap-3 relative" style={activeWallpaper ? wallpaperBackground(activeWallpaper.image) : chatCharacterBackground(activeTheme, theme.bg)}>
-        <div ref={chatScroll.contentRef} className="relative flex flex-col gap-3">
-        {!activeWallpaper && <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-8 -left-8 w-48 h-48 rounded-full blur-3xl opacity-50" style={{ background: theme.blob1 }}/>
-          <div className="absolute top-1/3 -right-10 w-40 h-40 rounded-full blur-3xl opacity-40" style={{ background: theme.blob2 }}/>
-          <div className="absolute -bottom-6 left-1/3 w-36 h-36 rounded-full blur-3xl opacity-40" style={{ background: theme.blob3 }}/>
-        </div>}
-        {deletion.visibleMessages.map((m, i) => {
-          if (!hidden.visible(null, m.from)) return null;
-          const isMine = m.from === nickname;
-          const emojiOnly = !m.spoiler && (m.type === "text" || !m.type) && isEmojiOnly(m.content);
-          const bareMessage = editingMsgId !== m.id && (m.type === "image" || m.type === "sticker" || m.type === "appointment" || emojiOnly);
-          const prev = deletion.visibleMessages[i - 1];
-          const showUser = !prev || prev.from !== m.from;
-          const currentDate = formatDateLabel(m.createdAt);
-          const prevDate = i > 0 ? formatDateLabel(deletion.visibleMessages[i - 1].createdAt) : null;
-          const showDate = currentDate !== prevDate;
+      <div className="flex min-h-0 flex-1 flex-col" style={activeWallpaper ? wallpaperBackground(activeWallpaper.image) : chatCharacterBackground(activeTheme, theme.bg)}>
+        <div className="relative flex-1 min-h-0 flex flex-col">
+        <div ref={chatScroll.viewportRef} onScroll={chatScroll.onScroll}
+          className="flex-1 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-4 py-5 flex flex-col gap-3 relative">
+          <div ref={chatScroll.contentRef} className="relative flex flex-col gap-3">
+          {!activeWallpaper && <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div className="absolute -top-8 -left-8 w-48 h-48 rounded-full blur-3xl opacity-50" style={{ background: theme.blob1 }}/>
+            <div className="absolute top-1/3 -right-10 w-40 h-40 rounded-full blur-3xl opacity-40" style={{ background: theme.blob2 }}/>
+            <div className="absolute -bottom-6 left-1/3 w-36 h-36 rounded-full blur-3xl opacity-40" style={{ background: theme.blob3 }}/>
+          </div>}
+          {deletion.visibleMessages.map((m, i) => {
+            if (!hidden.visible(null, m.from)) return null;
+            const isMine = m.from === nickname;
+            const emojiOnly = !m.spoiler && (m.type === "text" || !m.type) && isEmojiOnly(m.content);
+            const bareMessage = editingMsgId !== m.id && (m.type === "image" || m.type === "sticker" || m.type === "appointment" || emojiOnly);
+            const prev = deletion.visibleMessages[i - 1];
+            const showUser = !prev || prev.from !== m.from;
+            const currentDate = formatDateLabel(m.createdAt);
+            const prevDate = i > 0 ? formatDateLabel(deletion.visibleMessages[i - 1].createdAt) : null;
+            const showDate = currentDate !== prevDate;
 
-          if (m.type === "urgent") return (
-            <div key={m.id}>
-              {showDate && (
-                <div className="flex items-center justify-center text-xs text-gray-400 w-full my-2">
-                  <div className="flex-1 border-t" />
-                  <span className="px-2">{currentDate}</span>
-                  <div className="flex-1 border-t" />
-                </div>
-              )}
-              <div className={`relative flex justify-center my-2 ${deletion.active ? "pl-10" : ""}`}>
-                <MessageDeleteCheckbox message={m} selection={deletion} />
-                <div className="bg-red-500 text-white text-xs font-black px-4 py-2.5 rounded-2xl max-w-[85%] text-center animate-[pulse_2s_infinite]">
-                  {m.content}
-                </div>
-              </div>
-            </div>
-          );
-
-          if (m.from === "시스템") return (
-            <div key={m.id}>
-              {showDate && (
-                <div className="flex items-center justify-center text-xs text-gray-400 w-full my-2">
-                  <div className="flex-1 border-t" />
-                  <span className="px-2">{currentDate}</span>
-                  <div className="flex-1 border-t" />
-                </div>
-              )}
-              <div className={`relative flex justify-center ${deletion.active ? "pl-10" : ""}`}>
-                <MessageDeleteCheckbox message={m} selection={deletion} />
-                <span className="text-[10px] text-gray-400 bg-gray-100 px-3 py-1 rounded-full">{m.content}</span>
-              </div>
-            </div>
-          );
-
-          return (
-            <div key={m.id}>
-              {showDate && (
-                <div className="flex items-center justify-center text-xs text-gray-400 w-full my-2">
-                  <div className="flex-1 border-t" />
-                  <span className="px-2">{currentDate}</span>
-                  <div className="flex-1 border-t" />
-                </div>
-              )}
-              <div className={`relative flex ${deletion.active ? "pl-10" : ""} ${isMine ? "justify-end" : "justify-start"}`}>
-                <MessageDeleteCheckbox message={m} selection={deletion} />
-                {!isMine && (
-                  <span aria-hidden="true" className="mt-0.5 size-8 shrink-0">
-                    <TextAvatar nickname={m.from} profileImage={memberPhotos[m.from]} fill />
-                  </span>
+            if (m.type === "urgent") return (
+              <div key={m.id}>
+                {showDate && (
+                  <div className="flex items-center justify-center text-xs text-gray-400 w-full my-2">
+                    <div className="flex-1 border-t" />
+                    <span className="px-2">{currentDate}</span>
+                    <div className="flex-1 border-t" />
+                  </div>
                 )}
-                <div className="min-w-0 max-w-[80%] [overflow-wrap:anywhere]">
-                  {!isMine && showUser && (
-                    <div className="flex items-center gap-1.5 mb-1 ml-1">
-                      <span className="text-xs text-gray-400"><CosmeticName nickname={m.from} /></span>
-                    </div>
+                <div className={`relative flex justify-center my-2 ${deletion.active ? "pl-10" : ""}`}>
+                  <MessageDeleteCheckbox message={m} selection={deletion} />
+                  <div className="bg-red-500 text-white text-xs font-black px-4 py-2.5 rounded-2xl max-w-[85%] text-center animate-[pulse_2s_infinite]">
+                    {m.content}
+                  </div>
+                </div>
+              </div>
+            );
+
+            if (m.from === "시스템") return (
+              <div key={m.id}>
+                {showDate && (
+                  <div className="flex items-center justify-center text-xs text-gray-400 w-full my-2">
+                    <div className="flex-1 border-t" />
+                    <span className="px-2">{currentDate}</span>
+                    <div className="flex-1 border-t" />
+                  </div>
+                )}
+                <div className={`relative flex justify-center ${deletion.active ? "pl-10" : ""}`}>
+                  <MessageDeleteCheckbox message={m} selection={deletion} />
+                  <span className="text-[10px] text-gray-400 bg-gray-100 px-3 py-1 rounded-full">{m.content}</span>
+                </div>
+              </div>
+            );
+
+            return (
+              <div key={m.id}>
+                {showDate && (
+                  <div className="flex items-center justify-center text-xs text-gray-400 w-full my-2">
+                    <div className="flex-1 border-t" />
+                    <span className="px-2">{currentDate}</span>
+                    <div className="flex-1 border-t" />
+                  </div>
+                )}
+                <div className={`relative flex ${deletion.active ? "pl-10" : ""} ${isMine ? "justify-end" : "justify-start"}`}>
+                  <MessageDeleteCheckbox message={m} selection={deletion} />
+                  {!isMine && (
+                    <span aria-hidden="true" className="mt-0.5 size-8 shrink-0">
+                      <TextAvatar nickname={m.from} profileImage={memberPhotos[m.from]} fill />
+                    </span>
                   )}
-                  <BubbleEntrance effect={m.bubbleEffect} isMine={isMine} messageId={m.id} nickname={m.from} bare={bareMessage}><div className={`${bareMessage ? "p-0 text-gray-800" : "px-4 py-2.5 text-sm leading-relaxed font-medium"} ${bareMessage ? "" :
-                    isMine
-                      ? "text-white rounded-[1.4rem] rounded-br-md"
-                      : "bg-white/80 backdrop-blur-sm text-gray-800 rounded-[1.4rem] rounded-bl-md shadow-sm"
-                  }`}
-                    style={!bareMessage && isMine ? { background: `linear-gradient(135deg, ${accent.from}, ${accent.to})`, boxShadow: `0 4px 20px ${accent.shadow}` } : {}}
-                    onContextMenu={(e) => openCtxMenu(e, m, isMine)}
-                    onTouchStart={(e) => handleTouchStart(e, m, isMine)}
-                    onTouchEnd={handleTouchEnd}
-                    onTouchMove={handleTouchEnd}
-                  >
-                    {m.replyTo && hidden.visible(null, m.replyTo.from) && (
-                      <div className={`mb-2 px-2 py-1 rounded-xl border-l-4 text-xs opacity-70 ${isMine && !bareMessage ? "border-white/60 bg-white/20" : "border-sky-300 bg-sky-50 text-gray-700"}`}>
-                        <span className="font-bold">{m.replyTo.from}</span>: {m.replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : m.replyTo.content?.startsWith("data:image/") ? <><UiImage aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 그림 / 이모티콘"}</> : <>{m.replyTo.content?.slice(0, 60)}{(m.replyTo.content?.length ?? 0) > 60 ? "…" : ""}</>}
+                  <div className="min-w-0 max-w-[80%] [overflow-wrap:anywhere]">
+                    {!isMine && showUser && (
+                      <div className="flex items-center gap-1.5 mb-1 ml-1">
+                        <span className="text-xs text-gray-400"><CosmeticName nickname={m.from} /></span>
                       </div>
                     )}
-                    {editingMsgId === m.id ? (
-                      <div className="flex flex-col gap-2 w-[180px] max-w-full">
-                        <textarea
-                          autoFocus
-                          value={editingText}
-                          onChange={(e) => setEditingText(e.target.value)}
-                          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveMeetingEdit(); } if (e.key === "Escape") setEditingMsgId(null); }}
-                          className="w-full rounded-xl bg-white/20 text-white placeholder:text-white/50 text-sm px-3 py-2 outline-none resize-none"
-                          rows={2}
-                        />
-                        <div className="flex gap-2 justify-end">
-                          <button onClick={() => setEditingMsgId(null)} className="text-xs text-white/70 px-3 py-1 rounded-full bg-white/10 active:scale-95 transition">취소</button>
-                          <button onClick={saveMeetingEdit} className="text-xs text-white font-black px-3 py-1 rounded-full bg-white/30 active:scale-95 transition">완료</button>
+                    <BubbleEntrance effect={m.bubbleEffect} isMine={isMine} messageId={m.id} nickname={m.from} bare={bareMessage}><div className={`${bareMessage ? "p-0 text-gray-800" : "px-4 py-2.5 text-sm leading-relaxed font-medium"} ${bareMessage ? "" :
+                      isMine
+                        ? "text-white rounded-[1.4rem] rounded-br-md"
+                        : "bg-white/80 backdrop-blur-sm text-gray-800 rounded-[1.4rem] rounded-bl-md shadow-sm"
+                    }`}
+                      style={!bareMessage && isMine ? { background: `linear-gradient(135deg, ${accent.from}, ${accent.to})`, boxShadow: `0 4px 20px ${accent.shadow}` } : {}}
+                      onContextMenu={(e) => openCtxMenu(e, m, isMine)}
+                      onTouchStart={(e) => handleTouchStart(e, m, isMine)}
+                      onTouchEnd={handleTouchEnd}
+                      onTouchMove={handleTouchEnd}
+                    >
+                      {m.replyTo && hidden.visible(null, m.replyTo.from) && (
+                        <div className={`mb-2 px-2 py-1 rounded-xl border-l-4 text-xs opacity-70 ${isMine && !bareMessage ? "border-white/60 bg-white/20" : "border-sky-300 bg-sky-50 text-gray-700"}`}>
+                          <span className="font-bold">{m.replyTo.from}</span>: {m.replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : m.replyTo.content?.startsWith("data:image/") ? <><UiImage aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 그림 / 이모티콘"}</> : <>{m.replyTo.content?.slice(0, 60)}{(m.replyTo.content?.length ?? 0) > 60 ? "…" : ""}</>}
                         </div>
-                      </div>
-                    ) : m.type === "image" && m.images && m.images.length > 1 ? (
-                      <PhotoAlbum images={m.images} onOpen={setLightboxSrc} />
-                    ) : m.type === "appointment" && m.appointmentId ? (
-                      <AppointmentCard id={m.appointmentId} />
-                    ) : m.type === "bundle" ? (
-                      <ForwardBundle items={m.bundle} />
-                    ) : m.spoiler ? (
-                      <SpoilerMessage content={m.content}>{renderHighlighted(m.content)}</SpoilerMessage>
-                    ) : m.type === "image" && validDrawing(m.drawingStrokes) ? (
-                      <DrawingReplay src={m.content} strokes={m.drawingStrokes} onExpand={() => setLightboxSrc(m.content)} />
-                    ) : m.type === "sticker" ? (
-                      <AnimatedSticker src={m.content} motion={m.stickerMotion} name={m.stickerName} voice={m.stickerVoice} face={m.stickerFace} />
-                    ) : m.type === "image" ? (
-                      <img
-                        src={m.content}
-                        alt="이미지"
-                        className="max-w-[min(220px,100%)] max-h-[220px] rounded-2xl object-cover cursor-pointer"
-                        onClick={(e) => { e.stopPropagation(); setLightboxSrc(m.content); }}
-                      />
-                    ) : emojiOnly ? (
-                      <span className="block text-[48px] leading-snug break-words whitespace-pre-wrap">{m.content}</span>
-                    ) : m.type === "audio" ? (
-                      <audio src={m.content} controls className="w-[220px] max-w-full rounded-xl" />
-                    ) : (
-                      <span className="break-words whitespace-pre-wrap">{renderHighlighted(m.content)}</span>
-                    )}
-                  </div></BubbleEntrance>
-                  {!m.spoiler && m.type !== "image" && m.type !== "audio" && m.type !== "sticker" && (() => {
-                    const url = extractFirstUrl(m.content);
-                    return url ? <LinkPreview url={url} isMine={isMine} /> : null;
-                  })()}
-
-                  <div className={`mt-1 text-[10px] text-gray-400 flex items-center gap-1 ${isMine ? "justify-end" : "justify-start"}`}>
-                    {(() => {
-                      const unread = (currentRoom?.members.length || 0) - (m.readBy?.length || 0);
-                      return unread > 0 ? (
-                        <span className="text-sky-600 font-bold">{unread}</span>
-                      ) : null;
+                      )}
+                      {editingMsgId === m.id ? (
+                        <div className="flex flex-col gap-2 w-[180px] max-w-full">
+                          <textarea
+                            autoFocus
+                            value={editingText}
+                            onChange={(e) => setEditingText(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveMeetingEdit(); } if (e.key === "Escape") setEditingMsgId(null); }}
+                            className="w-full rounded-xl bg-white/20 text-white placeholder:text-white/50 text-sm px-3 py-2 outline-none resize-none"
+                            rows={2}
+                          />
+                          <div className="flex gap-2 justify-end">
+                            <button onClick={() => setEditingMsgId(null)} className="text-xs text-white/70 px-3 py-1 rounded-full bg-white/10 active:scale-95 transition">취소</button>
+                            <button onClick={saveMeetingEdit} className="text-xs text-white font-black px-3 py-1 rounded-full bg-white/30 active:scale-95 transition">완료</button>
+                          </div>
+                        </div>
+                      ) : m.type === "image" && m.images && m.images.length > 1 ? (
+                        <PhotoAlbum images={m.images} onOpen={setLightboxSrc} />
+                      ) : m.type === "appointment" && m.appointmentId ? (
+                        <AppointmentCard id={m.appointmentId} />
+                      ) : m.type === "bundle" ? (
+                        <ForwardBundle items={m.bundle} />
+                      ) : m.spoiler ? (
+                        <SpoilerMessage content={m.content}>{renderHighlighted(m.content)}</SpoilerMessage>
+                      ) : m.type === "image" && validDrawing(m.drawingStrokes) ? (
+                        <DrawingReplay src={m.content} strokes={m.drawingStrokes} onExpand={() => setLightboxSrc(m.content)} />
+                      ) : m.type === "sticker" ? (
+                        <AnimatedSticker src={m.content} motion={m.stickerMotion} name={m.stickerName} voice={m.stickerVoice} face={m.stickerFace} />
+                      ) : m.type === "image" ? (
+                        <img
+                          src={m.content}
+                          alt="이미지"
+                          className="max-w-[min(220px,100%)] max-h-[220px] rounded-2xl object-cover cursor-pointer"
+                          onClick={(e) => { e.stopPropagation(); setLightboxSrc(m.content); }}
+                        />
+                      ) : emojiOnly ? (
+                        <span className="block text-[48px] leading-snug break-words whitespace-pre-wrap">{m.content}</span>
+                      ) : m.type === "audio" ? (
+                        <audio src={m.content} controls className="w-[220px] max-w-full rounded-xl" />
+                      ) : (
+                        <span className="break-words whitespace-pre-wrap">{renderHighlighted(m.content)}</span>
+                      )}
+                    </div></BubbleEntrance>
+                    {!m.spoiler && m.type !== "image" && m.type !== "audio" && m.type !== "sticker" && (() => {
+                      const url = extractFirstUrl(m.content);
+                      return url ? <LinkPreview url={url} isMine={isMine} /> : null;
                     })()}
-                    {formatTime(m.createdAt)}
+
+                    <div className={`mt-1 text-[10px] text-gray-400 flex items-center gap-1 ${isMine ? "justify-end" : "justify-start"}`}>
+                      {(() => {
+                        const unread = (currentRoom?.members.length || 0) - (m.readBy?.length || 0);
+                        return unread > 0 ? (
+                          <span className="text-sky-600 font-bold">{unread}</span>
+                        ) : null;
+                      })()}
+                      {formatTime(m.createdAt)}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-        {typingUsers.length > 0 && (
-          <div className="flex items-end gap-2 animate-[fadeInUp_0.2s_ease]">
-            <div className="w-8 h-8 rounded-full bg-sky-100 flex items-center justify-center text-sm font-bold text-sky-500 shrink-0">
-              {typingUsers[0][0]}
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[10px] text-slate-400 px-1">
-                {typingUsers.length === 1 ? typingUsers[0] : `${typingUsers[0]} 외 ${typingUsers.length - 1}명`}
-              </span>
-              <div className="bg-white rounded-[18px] rounded-bl-sm px-4 py-3 shadow-sm flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-sky-400" style={{animation:"typingDot 1.2s ease-in-out infinite", animationDelay:"0ms"}} />
-                <span className="w-2 h-2 rounded-full bg-sky-400" style={{animation:"typingDot 1.2s ease-in-out infinite", animationDelay:"200ms"}} />
-                <span className="w-2 h-2 rounded-full bg-sky-400" style={{animation:"typingDot 1.2s ease-in-out infinite", animationDelay:"400ms"}} />
+            );
+          })}
+          {typingUsers.length > 0 && (
+            <div className="flex items-end gap-2 animate-[fadeInUp_0.2s_ease]">
+              <div className="w-8 h-8 rounded-full bg-sky-100 flex items-center justify-center text-sm font-bold text-sky-500 shrink-0">
+                {typingUsers[0][0]}
               </div>
-            </div>
-          </div>
-        )}
-
-        {isSending && (
-          <div className="flex justify-end">
-            <div className="bg-sky-400 rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm">
-              <span className="flex gap-1 items-center py-0.5">
-                <span className="w-1.5 h-1.5 bg-white/70 rounded-full animate-bounce [animation-delay:0ms]"/>
-                <span className="w-1.5 h-1.5 bg-white/70 rounded-full animate-bounce [animation-delay:150ms]"/>
-                <span className="w-1.5 h-1.5 bg-white/70 rounded-full animate-bounce [animation-delay:300ms]"/>
-              </span>
-            </div>
-          </div>
-        )}
-
-        <div ref={messagesEndRef} />
-        </div>
-      </div>
-      <MessageDeleteToolbar selection={deletion} />
-      {chatScroll.away && <ChatScrollButton count={chatScroll.newCount} onClick={chatScroll.goToLatest} color={accent.from} />}
-      </div>
-
-      {pendingAudio && (
-        <div className="px-3 py-2 bg-white flex items-center gap-2 shrink-0">
-          <span className="text-lg shrink-0"><UiMusic2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
-          <span className="text-xs font-black text-sky-600 shrink-0">대기중</span>
-          <audio src={pendingAudio.url} controls className="flex-1 h-8 min-w-0" />
-          <button onClick={cancelAudio} disabled={sendingAudio} className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-gray-400 text-xs font-bold shrink-0 disabled:opacity-40">✕</button>
-          <button onClick={sendAudio} disabled={sendingAudio} className="w-10 h-10 rounded-[12px] bg-sky-200 text-white flex items-center justify-center shrink-0 disabled:opacity-50">
-            {sendingAudio ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : "➤"}
-          </button>
-        </div>
-      )}
-
-      {/* 입력창 */}
-      {pendingImages.length > 0 && <PendingPhotos photos={pendingImages} sending={sendingImage} onRemove={removePendingImage} onCancel={cancelPendingImage} onSend={sendPendingImage} />}
-
-      {replyTo && hidden.visible(null, replyTo.from) && (
-        <div className="px-4 py-2 bg-sky-50 border-t border-sky-100 flex items-center gap-2 shrink-0">
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-black text-sky-500"><UiReply aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {replyTo.from}에게 답장</p>
-            <p className="text-xs text-gray-500 truncate">{replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : replyTo.content.startsWith("data:image/") ? <><UiImage aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 그림 / 이모티콘"}</> : replyTo.content}</p>
-          </div>
-          <button onClick={() => setReplyTo(null)} className="text-gray-400 text-sm font-bold shrink-0">✕</button>
-        </div>
-      )}
-
-      {spoilerMode && <SpoilerComposerNotice onCancel={() => setSpoilerMode(false)} />}
-      {showEffectPicker && <BubbleEffectPicker value={selectedEffect} onChange={value => { setSelectedEffect(value); setShowEffectPicker(false); }} onClose={() => setShowEffectPicker(false)} color={accent.from} softColor={accent.ring} />}
-      {selectedEffect !== "none" && <div className="mx-4 mb-1 flex items-center justify-between rounded-xl px-3 py-2 text-xs" style={{ background: `${accent.ring}55`, color: accent.from }}>
-        <span>다음 메시지 · {BUBBLE_EFFECTS.find(effect => effect.id === selectedEffect)?.label}</span>
-        <button type="button" aria-label="등장 효과 취소" onClick={() => setSelectedEffect("none")} className="px-2 py-1">✕</button>
-      </div>}
-      <div className="shrink-0 px-3 pb-5 pt-2.5">
-        <input
-          type="file"
-          ref={imageInputRef}
-          accept="image/*"
-          multiple
-          disabled={sendingImage}
-          className="hidden"
-          onChange={(e) => {
-            const files = Array.from(e.target.files || []);
-            e.target.value = "";
-            if (!files.length) return;
-            if (pendingImages.length + files.length > 9) { alert("사진은 합쳐서 9장까지 선택해 줘. 기존에 고른 사진은 그대로 있어."); return; }
-            const added = files.map(file => ({ file, previewUrl: URL.createObjectURL(file) }));
-            setPendingImages(previous => [...previous, ...added]);
-          }}
-        />
-
-        <div className={`flex items-center gap-2 rounded-full px-4 py-3 transition-shadow relative overflow-visible sm:px-5 ${chatJelly.composer}`}>
-        {/* + 버튼 */}
-        <div className="relative shrink-0">
-          {showPlusMenu && (
-            <div className={`${plusMenuStyles.menu} absolute bottom-[52px] left-0 z-50 animate-[fadeInUp_0.15s_ease]`}>
-              <AppointmentLauncher context={{ kind: "meeting", roomId: currentRoom.id }} onOpen={() => setShowPlusMenu(false)} />
-              <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setShowEffectPicker(true); setShowPlusMenu(false); }}
-                className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 text-sky-600 active:scale-95 transition">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/><path d="M20 2v4m-2-2h4"/></svg>
-                <span className="text-[9px] font-bold">등장 효과</span>
-              </button>
-              <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setSpoilerMode(true); setShowPlusMenu(false); }}
-                className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 text-sky-600 active:scale-95 transition">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-                <span className="text-[9px] font-bold">스포일러</span>
-              </button>
-              <button
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => { imageInputRef.current?.click(); setShowPlusMenu(false); }}
-                className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-                </svg>
-                <span className="text-[9px] font-bold text-sky-500">이미지</span>
-              </button>
-              <div className="relative">
-                <button
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    if (hlSel.start !== hlSel.end) { applyHighlight(hlColor); setShowPlusMenu(false); }
-                    else setShowHlPicker((p) => !p);
-                  }}
-                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md active:scale-95 transition"
-                >
-                  <span className="text-[13px] font-black text-sky-500">Aa</span>
-                  <span className="text-[9px] font-bold text-sky-500">글자 강조</span>
-                </button>
-                {showHlPicker && (
-                  <div className="absolute bottom-14 left-0 bg-white rounded-2xl shadow-xl p-2 flex gap-2 z-50">
-                    {(["y","g","p","b"] as const).map((key) => (
-                      <button
-                        key={key}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => { setHlColor(key); setShowHlPicker(false); }}
-                        className={`w-8 h-8 rounded-full ${{ y:"bg-yellow-300", g:"bg-green-300", p:"bg-pink-300", b:"bg-sky-300" }[key]} active:scale-90 transition ${key === hlColor ? "ring-2 ring-offset-1 ring-slate-400" : ""}`}
-                      />
-                    ))}
-                  </div>
-                )}
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[10px] text-slate-400 px-1">
+                  {typingUsers.length === 1 ? typingUsers[0] : `${typingUsers[0]} 외 ${typingUsers.length - 1}명`}
+                </span>
+                <div className="bg-white rounded-[18px] rounded-bl-sm px-4 py-3 shadow-sm flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-sky-400" style={{animation:"typingDot 1.2s ease-in-out infinite", animationDelay:"0ms"}} />
+                  <span className="w-2 h-2 rounded-full bg-sky-400" style={{animation:"typingDot 1.2s ease-in-out infinite", animationDelay:"200ms"}} />
+                  <span className="w-2 h-2 rounded-full bg-sky-400" style={{animation:"typingDot 1.2s ease-in-out infinite", animationDelay:"400ms"}} />
+                </div>
               </div>
-              <button
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => { toggleRecording(); setShowPlusMenu(false); }}
-                className={`flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] border shadow-md active:scale-95 transition ${isRecording ? "bg-red-50 border-red-200 text-red-500 animate-pulse" : "bg-white border-sky-200 text-sky-600"}`}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                  <line x1="12" y1="19" x2="12" y2="23"/>
-                  <line x1="8" y1="23" x2="16" y2="23"/>
-                </svg>
-                <span className="text-[9px] font-bold">마이크</span>
-              </button>
-              <button
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={startDictation}
-                className={`flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] border shadow-md active:scale-95 transition ${isDictating ? "bg-green-50 border-green-300 text-green-600 animate-pulse" : "bg-white border-sky-200 text-sky-600"}`}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                  <line x1="4" y1="9" x2="4" y2="15"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="6" x2="16" y2="18"/><line x1="20" y1="9" x2="20" y2="15"/>
-                </svg>
-                <span className="text-[9px] font-bold">{isDictating ? "듣는중" : "받아쓰기"}</span>
-              </button>
-              <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setShowStickerStudio(true); setShowPlusMenu(false); }}
-                className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M8 14c2 3 6 3 8 0"/><path d="M8 9h.01M16 9h.01"/></svg>
-                <span className="text-[9px] font-bold">이모티콘</span>
-              </button>
-              <button
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => { setShowDrawCanvas(true); setShowPlusMenu(false); }}
-                className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                </svg>
-                <span className="text-[9px] font-bold text-sky-500">손글씨</span>
-              </button>
             </div>
           )}
-          <button
-            onClick={() => setShowPlusMenu((p) => !p)}
-            className="w-8 h-8 rounded-full flex items-center justify-center transition shrink-0 text-lg font-black"
-            style={showPlusMenu ? { background: `linear-gradient(135deg, ${accent.from}, ${accent.to})`, color: "#fff" } : { color: accent.from }}
-          >
-            {showPlusMenu ? "✕" : "+"}
-          </button>
+
+          {isSending && (
+            <div className="flex justify-end">
+              <div className="bg-sky-400 rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm">
+                <span className="flex gap-1 items-center py-0.5">
+                  <span className="w-1.5 h-1.5 bg-white/70 rounded-full animate-bounce [animation-delay:0ms]"/>
+                  <span className="w-1.5 h-1.5 bg-white/70 rounded-full animate-bounce [animation-delay:150ms]"/>
+                  <span className="w-1.5 h-1.5 bg-white/70 rounded-full animate-bounce [animation-delay:300ms]"/>
+                </span>
+              </div>
+            </div>
+          )}
+
+          <div ref={messagesEndRef} />
+          </div>
+        </div>
+        <MessageDeleteToolbar selection={deletion} />
+        {chatScroll.away && <ChatScrollButton count={chatScroll.newCount} onClick={chatScroll.goToLatest} color={accent.from} />}
         </div>
 
-        <input
-          ref={msgInputRef}
-          className="flex-1 min-w-0 w-0 bg-transparent px-2 text-[13.5px] outline-none text-gray-700 placeholder:text-gray-400 font-medium"
-          placeholder="메시지 입력"
-          value={input}
-          onChange={(e) => {
-            setInput(e.target.value);
-            sendTyping(true);
-            if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
-            typingTimerRef.current = setTimeout(() => sendTyping(false), 2000);
-          }}
-          onSelect={(e) => {
-            const el = e.currentTarget;
-            setHlSel({ start: el.selectionStart ?? 0, end: el.selectionEnd ?? 0 });
-          }}
-          onBlur={(e) => {
-            setHlSel({ start: e.currentTarget.selectionStart ?? 0, end: e.currentTarget.selectionEnd ?? 0 });
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) sendMessage();
-          }}
-        />
+        {pendingAudio && (
+          <div className="px-3 py-2 bg-white flex items-center gap-2 shrink-0">
+            <span className="text-lg shrink-0"><UiMusic2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
+            <span className="text-xs font-black text-sky-600 shrink-0">대기중</span>
+            <audio src={pendingAudio.url} controls className="flex-1 h-8 min-w-0" />
+            <button onClick={cancelAudio} disabled={sendingAudio} className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-gray-400 text-xs font-bold shrink-0 disabled:opacity-40">✕</button>
+            <button onClick={sendAudio} disabled={sendingAudio} className="w-10 h-10 rounded-[12px] bg-sky-200 text-white flex items-center justify-center shrink-0 disabled:opacity-50">
+              {sendingAudio ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : "➤"}
+            </button>
+          </div>
+        )}
 
-        <button
-          onClick={() => sendMessage()}
-          className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90"
-          style={input.trim() ? { background:`linear-gradient(135deg,${accent.from},${accent.to})`, boxShadow:`0 4px 16px ${accent.shadow}` } : { background:`${accent.ring}55`, color:accent.from }}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"/>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-          </svg>
-        </button>
+        {/* 입력창 */}
+        {pendingImages.length > 0 && <PendingPhotos photos={pendingImages} sending={sendingImage} onRemove={removePendingImage} onCancel={cancelPendingImage} onSend={sendPendingImage} />}
+
+        {replyTo && hidden.visible(null, replyTo.from) && (
+          <div className="px-4 py-2 bg-sky-50 border-t border-sky-100 flex items-center gap-2 shrink-0">
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] font-black text-sky-500"><UiReply aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> {replyTo.from}에게 답장</p>
+              <p className="text-xs text-gray-500 truncate">{replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : replyTo.content.startsWith("data:image/") ? <><UiImage aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 그림 / 이모티콘"}</> : replyTo.content}</p>
+            </div>
+            <button onClick={() => setReplyTo(null)} className="text-gray-400 text-sm font-bold shrink-0">✕</button>
+          </div>
+        )}
+
+        {spoilerMode && <SpoilerComposerNotice onCancel={() => setSpoilerMode(false)} />}
+        {showEffectPicker && <BubbleEffectPicker value={selectedEffect} onChange={value => { setSelectedEffect(value); setShowEffectPicker(false); }} onClose={() => setShowEffectPicker(false)} color={accent.from} softColor={accent.ring} />}
+        {selectedEffect !== "none" && <div className="mx-4 mb-1 flex items-center justify-between rounded-xl px-3 py-2 text-xs" style={{ background: `${accent.ring}55`, color: accent.from }}>
+          <span>다음 메시지 · {BUBBLE_EFFECTS.find(effect => effect.id === selectedEffect)?.label}</span>
+          <button type="button" aria-label="등장 효과 취소" onClick={() => setSelectedEffect("none")} className="px-2 py-1">✕</button>
+        </div>}
+        <div className="shrink-0 px-3 pb-5 pt-2.5">
+          <input
+            type="file"
+            ref={imageInputRef}
+            accept="image/*"
+            multiple
+            disabled={sendingImage}
+            className="hidden"
+            onChange={(e) => {
+              const files = Array.from(e.target.files || []);
+              e.target.value = "";
+              if (!files.length) return;
+              if (pendingImages.length + files.length > 9) { alert("사진은 합쳐서 9장까지 선택해 줘. 기존에 고른 사진은 그대로 있어."); return; }
+              const added = files.map(file => ({ file, previewUrl: URL.createObjectURL(file) }));
+              setPendingImages(previous => [...previous, ...added]);
+            }}
+          />
+
+          <div className={`flex items-center gap-2 rounded-full px-4 py-3 transition-shadow relative overflow-visible sm:px-5 ${chatJelly.composer}`}>
+          {/* + 버튼 */}
+          <div className="relative shrink-0">
+            {showPlusMenu && (
+              <div className={`${plusMenuStyles.menu} absolute bottom-[52px] left-0 z-50 animate-[fadeInUp_0.15s_ease]`}>
+                <AppointmentLauncher context={{ kind: "meeting", roomId: currentRoom.id }} onOpen={() => setShowPlusMenu(false)} />
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setShowEffectPicker(true); setShowPlusMenu(false); }}
+                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 text-sky-600 active:scale-95 transition">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/><path d="M20 2v4m-2-2h4"/></svg>
+                  <span className="text-[9px] font-bold">등장 효과</span>
+                </button>
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setSpoilerMode(true); setShowPlusMenu(false); }}
+                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 text-sky-600 active:scale-95 transition">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                  <span className="text-[9px] font-bold">스포일러</span>
+                </button>
+                <button
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => { imageInputRef.current?.click(); setShowPlusMenu(false); }}
+                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                  <span className="text-[9px] font-bold text-sky-500">이미지</span>
+                </button>
+                <div className="relative">
+                  <button
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      if (hlSel.start !== hlSel.end) { applyHighlight(hlColor); setShowPlusMenu(false); }
+                      else setShowHlPicker((p) => !p);
+                    }}
+                    className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md active:scale-95 transition"
+                  >
+                    <span className="text-[13px] font-black text-sky-500">Aa</span>
+                    <span className="text-[9px] font-bold text-sky-500">글자 강조</span>
+                  </button>
+                  {showHlPicker && (
+                    <div className="absolute bottom-14 left-0 bg-white rounded-2xl shadow-xl p-2 flex gap-2 z-50">
+                      {(["y","g","p","b"] as const).map((key) => (
+                        <button
+                          key={key}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => { setHlColor(key); setShowHlPicker(false); }}
+                          className={`w-8 h-8 rounded-full ${{ y:"bg-yellow-300", g:"bg-green-300", p:"bg-pink-300", b:"bg-sky-300" }[key]} active:scale-90 transition ${key === hlColor ? "ring-2 ring-offset-1 ring-slate-400" : ""}`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <button
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => { toggleRecording(); setShowPlusMenu(false); }}
+                  className={`flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] border shadow-md active:scale-95 transition ${isRecording ? "bg-red-50 border-red-200 text-red-500 animate-pulse" : "bg-white border-sky-200 text-sky-600"}`}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                  </svg>
+                  <span className="text-[9px] font-bold">마이크</span>
+                </button>
+                <button
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={startDictation}
+                  className={`flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] border shadow-md active:scale-95 transition ${isDictating ? "bg-green-50 border-green-300 text-green-600 animate-pulse" : "bg-white border-sky-200 text-sky-600"}`}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                    <line x1="4" y1="9" x2="4" y2="15"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="6" x2="16" y2="18"/><line x1="20" y1="9" x2="20" y2="15"/>
+                  </svg>
+                  <span className="text-[9px] font-bold">{isDictating ? "듣는중" : "받아쓰기"}</span>
+                </button>
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setShowStickerStudio(true); setShowPlusMenu(false); }}
+                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M8 14c2 3 6 3 8 0"/><path d="M8 9h.01M16 9h.01"/></svg>
+                  <span className="text-[9px] font-bold">이모티콘</span>
+                </button>
+                <button
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => { setShowDrawCanvas(true); setShowPlusMenu(false); }}
+                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                  </svg>
+                  <span className="text-[9px] font-bold text-sky-500">손글씨</span>
+                </button>
+              </div>
+            )}
+            <button
+              onClick={() => setShowPlusMenu((p) => !p)}
+              className="w-8 h-8 rounded-full flex items-center justify-center transition shrink-0 text-lg font-black"
+              style={showPlusMenu ? { background: `linear-gradient(135deg, ${accent.from}, ${accent.to})`, color: "#fff" } : { color: accent.from }}
+            >
+              {showPlusMenu ? "✕" : "+"}
+            </button>
+          </div>
+
+          <input
+            ref={msgInputRef}
+            className="flex-1 min-w-0 w-0 bg-transparent px-2 text-[13.5px] outline-none text-gray-700 placeholder:text-gray-400 font-medium"
+            placeholder="메시지 입력"
+            value={input}
+            onChange={(e) => {
+              setInput(e.target.value);
+              sendTyping(true);
+              if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+              typingTimerRef.current = setTimeout(() => sendTyping(false), 2000);
+            }}
+            onSelect={(e) => {
+              const el = e.currentTarget;
+              setHlSel({ start: el.selectionStart ?? 0, end: el.selectionEnd ?? 0 });
+            }}
+            onBlur={(e) => {
+              setHlSel({ start: e.currentTarget.selectionStart ?? 0, end: e.currentTarget.selectionEnd ?? 0 });
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) sendMessage();
+            }}
+          />
+
+          <button
+            onClick={() => sendMessage()}
+            className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90"
+            style={input.trim() ? { background:`linear-gradient(135deg,${accent.from},${accent.to})`, boxShadow:`0 4px 16px ${accent.shadow}` } : { background:`${accent.ring}55`, color:accent.from }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+          </div>
         </div>
       </div>
 

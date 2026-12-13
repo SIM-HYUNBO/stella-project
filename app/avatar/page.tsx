@@ -1710,413 +1710,415 @@ export default function Chat() {
         </div>
       )}
 
-      <div className="relative flex-1 min-h-0 flex flex-col">
-      <div
-        ref={chatScroll.viewportRef} onScroll={chatScroll.onScroll}
-        className="flex-1 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-4 py-5 flex flex-col gap-3 relative" style={activeWallpaper ? wallpaperBackground(activeWallpaper.image) : chatCharacterBackground(activeTheme, theme.bg)}
-        onClick={() => { setCtxMenu(null); }}
-      >
-        <div ref={chatScroll.contentRef} className="relative flex flex-col gap-3">
-        {!activeWallpaper && <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-8 -left-8 w-48 h-48 rounded-full blur-3xl opacity-50" style={{ background: theme.blob1 }}/>
-          <div className="absolute top-1/3 -right-10 w-40 h-40 rounded-full blur-3xl opacity-40" style={{ background: theme.blob2 }}/>
-          <div className="absolute -bottom-6 left-1/3 w-36 h-36 rounded-full blur-3xl opacity-40" style={{ background: theme.blob3 }}/>
-        </div>}
-        {searchTerm && displayedMessages.length === 0 && <p role="status" className="relative text-center text-sm text-gray-500 py-8">검색한 메시지가 없어.</p>}
-        {displayedMessages.map((m, i) => {
-          if (m.type === "system") return <div key={m.id} className={`relative ${deletion.active ? "pl-10" : ""}`}><MessageDeleteCheckbox message={m} selection={deletion} />{renderSystemMsg(m)}</div>;
+      <div className="flex min-h-0 flex-1 flex-col" style={activeWallpaper ? wallpaperBackground(activeWallpaper.image) : chatCharacterBackground(activeTheme, theme.bg)}>
+        <div className="relative flex-1 min-h-0 flex flex-col">
+        <div
+          ref={chatScroll.viewportRef} onScroll={chatScroll.onScroll}
+          className="flex-1 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-4 py-5 flex flex-col gap-3 relative"
+          onClick={() => { setCtxMenu(null); }}
+        >
+          <div ref={chatScroll.contentRef} className="relative flex flex-col gap-3">
+          {!activeWallpaper && <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div className="absolute -top-8 -left-8 w-48 h-48 rounded-full blur-3xl opacity-50" style={{ background: theme.blob1 }}/>
+            <div className="absolute top-1/3 -right-10 w-40 h-40 rounded-full blur-3xl opacity-40" style={{ background: theme.blob2 }}/>
+            <div className="absolute -bottom-6 left-1/3 w-36 h-36 rounded-full blur-3xl opacity-40" style={{ background: theme.blob3 }}/>
+          </div>}
+          {searchTerm && displayedMessages.length === 0 && <p role="status" className="relative text-center text-sm text-gray-500 py-8">검색한 메시지가 없어.</p>}
+          {displayedMessages.map((m, i) => {
+            if (m.type === "system") return <div key={m.id} className={`relative ${deletion.active ? "pl-10" : ""}`}><MessageDeleteCheckbox message={m} selection={deletion} />{renderSystemMsg(m)}</div>;
 
-          const isMine = m.from === nickname;
-          const emojiOnly = !m.spoiler && (m.type === "text" || !m.type) && isEmojiOnly(m.content);
-          const bareMessage = editingMsgId !== m.id && (m.type === "image" || m.type === "sticker" || m.type === "appointment" || emojiOnly);
-          const currentDate = formatDateLabel(m.createdAt);
-          const prevDate = i > 0 ? formatDateLabel(displayedMessages[i - 1].createdAt) : null;
-          const showDate = currentDate && currentDate !== prevDate;
+            const isMine = m.from === nickname;
+            const emojiOnly = !m.spoiler && (m.type === "text" || !m.type) && isEmojiOnly(m.content);
+            const bareMessage = editingMsgId !== m.id && (m.type === "image" || m.type === "sticker" || m.type === "appointment" || emojiOnly);
+            const currentDate = formatDateLabel(m.createdAt);
+            const prevDate = i > 0 ? formatDateLabel(displayedMessages[i - 1].createdAt) : null;
+            const showDate = currentDate && currentDate !== prevDate;
 
-          return (
-            <div key={m.id}>
-              {showDate && (
-                <div className="flex items-center gap-2 my-2">
-                  <div className="flex-1 h-px bg-gray-200" />
-                  <span className="text-xs text-gray-400 shrink-0">{currentDate}</span>
-                  <div className="flex-1 h-px bg-gray-200" />
-                </div>
-              )}
-            <div
-              key={m.id}
-              className={`relative flex ${deletion.active ? "pl-10" : ""} items-end gap-2 ${
-                isMine
-                  ? "justify-end"
-                  : "justify-start"
-              }`}
-            >
-                <MessageDeleteCheckbox message={m} selection={deletion} />
-              {!isMine && (
-                <div className="shrink-0 self-end mb-1">
-                  {currentChatUser?.profileImage ? (
-                    <img
-                      src={currentChatUser.profileImage}
-                      alt={currentChatUser.nickname}
-                      className="w-8 h-8 rounded-full object-cover shadow"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-yellow-200 flex items-center justify-center text-xs font-bold text-white shadow">
-                      {m.from[0]}
+            return (
+              <div key={m.id}>
+                {showDate && (
+                  <div className="flex items-center gap-2 my-2">
+                    <div className="flex-1 h-px bg-gray-200" />
+                    <span className="text-xs text-gray-400 shrink-0">{currentDate}</span>
+                    <div className="flex-1 h-px bg-gray-200" />
+                  </div>
+                )}
+              <div
+                key={m.id}
+                className={`relative flex ${deletion.active ? "pl-10" : ""} items-end gap-2 ${
+                  isMine
+                    ? "justify-end"
+                    : "justify-start"
+                }`}
+              >
+                  <MessageDeleteCheckbox message={m} selection={deletion} />
+                {!isMine && (
+                  <div className="shrink-0 self-end mb-1">
+                    {currentChatUser?.profileImage ? (
+                      <img
+                        src={currentChatUser.profileImage}
+                        alt={currentChatUser.nickname}
+                        className="w-8 h-8 rounded-full object-cover shadow"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 rounded-full bg-yellow-200 flex items-center justify-center text-xs font-bold text-white shadow">
+                        {m.from[0]}
+                      </div>
+                    )}
+                  </div>
+                )}
+                <div className="min-w-0 max-w-[75%] [overflow-wrap:anywhere]">
+                  {!isMine && (
+                    <div className="flex items-center gap-1.5 mb-1 ml-1">
+                      <span className="text-xs text-gray-400"><CosmeticName nickname={m.from} /></span>
                     </div>
                   )}
+
+                  {m.replyTo && (
+                    <div className="mb-1 px-3 py-2 rounded-xl bg-sky-50 text-xs">
+                      <div className="font-semibold text-sky-700">
+                        {m.replyTo.from}
+                      </div>
+
+                      <div className="truncate text-gray-500">
+                        {m.replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : m.replyTo.type === "image"
+                          ? <><UiCamera aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 사진"}</>
+                          : m.replyTo.content?.startsWith("data:image/") ? <><UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 이모티콘"}</> : m.replyTo.content}
+                      </div>
+                    </div>
+                  )}
+
+                  <BubbleEntrance effect={m.bubbleEffect} isMine={isMine} messageId={m.id} nickname={m.from} bare={bareMessage}><div
+                    className={`${bareMessage ? "p-0 text-gray-800" : "px-4 py-2.5 text-sm leading-relaxed font-medium"} ${bareMessage ? "" :
+                      isMine
+                        ? "text-slate-800 rounded-[1.4rem] rounded-br-md"
+                        : "bg-white backdrop-blur-sm text-gray-800 rounded-[1.4rem] rounded-bl-md shadow-sm"
+                    }`}
+                    style={!bareMessage && isMine ? { background: `${accent.ring}88` } : {}}
+                    onContextMenu={(e) =>
+                      openCtxMenu(e, m, isMine)
+                    }
+                    onClick={(e) => {
+                      if (editingMsgId === m.id || (e.target as HTMLElement).closest("button, textarea, input, audio, a")) return;
+                      openCtxMenu(e, m, isMine);
+                    }}
+                  >
+                    {emojiOnly && editingMsgId !== m.id ? <span className="block text-[48px] leading-snug break-words whitespace-pre-wrap">{m.content}</span> : renderMsgContent(m)}
+                  </div></BubbleEntrance>
+
+                  {m.reactions &&
+                    Object.keys(m.reactions).length >
+                      0 && (
+                      <div className="flex gap-1 flex-wrap mt-1">
+                        {Object.entries(
+                          m.reactions
+                        ).map(([emoji, users]) => (
+                          <button
+                            key={emoji}
+                            onClick={() =>
+                              toggleReaction(
+                                m.id,
+                                emoji
+                              )
+                            }
+                            className={`text-xs px-2 py-1 rounded-full border ${
+                              users.includes(
+                                nickname
+                              )
+                                ? "bg-sky-200 border-blue-300 text-blue-700"
+                                : "bg-white border-gray-200"
+                            }`}
+                          >
+                            {emoji} {users.length}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                  {m.type !== "image" && m.type !== "audio" && (() => {
+                    const url = extractFirstUrl(m.content);
+                    return url ? <LinkPreview url={url} isMine={isMine} /> : null;
+                  })()}
+
+                  <div
+                    className={`mt-1 text-[10px] text-gray-400 flex items-center gap-1 ${
+                      isMine ? "justify-end" : "justify-start"
+                    }`}
+                  >
+                    {(() => {
+                      const readByArr = m.readBy || [];
+                      const unread = 2 - readByArr.length;
+                      return unread > 0 ? (
+                        <span className="text-sky-600 font-bold">{unread}</span>
+                      ) : null;
+                    })()}
+                    {m.edited && <span>수정됨</span>}
+                    <span>{formatTime(m.createdAt)}</span>
+                  </div>
                 </div>
-              )}
-              <div className="min-w-0 max-w-[75%] [overflow-wrap:anywhere]">
-                {!isMine && (
-                  <div className="flex items-center gap-1.5 mb-1 ml-1">
-                    <span className="text-xs text-gray-400"><CosmeticName nickname={m.from} /></span>
-                  </div>
-                )}
+              </div>
+              </div>
+            );
+          })}
 
-                {m.replyTo && (
-                  <div className="mb-1 px-3 py-2 rounded-xl bg-sky-50 text-xs">
-                    <div className="font-semibold text-sky-700">
-                      {m.replyTo.from}
-                    </div>
+          {/* 타이핑 인디케이터 */}
+          {peerTyping && (
+            <div className="flex items-end gap-2 animate-[fadeIn_0.2s_ease]">
+              <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0" style={{ background: `${accent.ring}55`, color: accent.from }}>
+                {currentChatUser?.nickname?.[0] ?? "?"}
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[10px] text-slate-400 px-1">{currentChatUser?.nickname}</span>
+                <div className="bg-white rounded-[18px] rounded-bl-sm px-4 py-3 shadow-sm flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "0ms" }} />
+                  <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "150ms" }} />
+                  <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "300ms" }} />
+                </div>
+              </div>
+            </div>
+          )}
 
-                    <div className="truncate text-gray-500">
-                      {m.replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : m.replyTo.type === "image"
-                        ? <><UiCamera aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 사진"}</>
-                        : m.replyTo.content?.startsWith("data:image/") ? <><UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 이모티콘"}</> : m.replyTo.content}
-                    </div>
-                  </div>
-                )}
+          {isSending && (
+            <div className="flex justify-end">
+              <div className="rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm" style={{ background: `${accent.ring}88` }}>
+                <span className="flex gap-1 items-center py-0.5">
+                  <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "0ms" }}/>
+                  <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "150ms" }}/>
+                  <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "300ms" }}/>
+                </span>
+              </div>
+            </div>
+          )}
 
-                <BubbleEntrance effect={m.bubbleEffect} isMine={isMine} messageId={m.id} nickname={m.from} bare={bareMessage}><div
-                  className={`${bareMessage ? "p-0 text-gray-800" : "px-4 py-2.5 text-sm leading-relaxed font-medium"} ${bareMessage ? "" :
-                    isMine
-                      ? "text-slate-800 rounded-[1.4rem] rounded-br-md"
-                      : "bg-white backdrop-blur-sm text-gray-800 rounded-[1.4rem] rounded-bl-md shadow-sm"
-                  }`}
-                  style={!bareMessage && isMine ? { background: `${accent.ring}88` } : {}}
-                  onContextMenu={(e) =>
-                    openCtxMenu(e, m, isMine)
-                  }
-                  onClick={(e) => {
-                    if (editingMsgId === m.id || (e.target as HTMLElement).closest("button, textarea, input, audio, a")) return;
-                    openCtxMenu(e, m, isMine);
-                  }}
+          <div ref={messagesEndRef} />
+          </div>
+        </div>
+        <MessageDeleteToolbar selection={deletion} />
+        {chatScroll.away && !showMsgSearch && <ChatScrollButton count={chatScroll.newCount} onClick={chatScroll.goToLatest} color={accent.from} />}
+        </div>
+
+        {replyTo && (
+          <div className="px-4 py-2 bg-sky-50 border-t flex items-center gap-3">
+            <div className="w-1 h-10 rounded-full bg-blue-400" />
+
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-semibold text-sky-700">
+                {replyTo.from}
+              </div>
+
+              <div className="text-xs text-gray-500 truncate">
+                {replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : replyTo.type === "image"
+                  ? <><UiCamera aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 사진"}</>
+                  : replyTo.content?.startsWith("data:image/") ? <><UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 이모티콘"}</> : replyTo.content}
+              </div>
+            </div>
+
+            <button
+              onClick={() => setReplyTo(null)}
+              className="text-gray-400"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
+        {pendingImages.length > 0 && <PendingPhotos photos={pendingImages} sending={sendingImage} onRemove={removePendingImage} onCancel={cancelPendingImage} onSend={sendPendingImage} />}
+
+        {pendingAudio && (
+          <div className="px-3 py-2 bg-white flex items-center gap-2 shrink-0">
+            <span className="text-lg shrink-0"><UiMusic2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
+            <span className="text-xs font-black text-sky-600 shrink-0">대기중</span>
+            <audio src={pendingAudio.url} controls className="flex-1 h-8 min-w-0" />
+            <button onClick={cancelAudio} disabled={sendingAudio} className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-gray-400 text-xs font-bold shrink-0 disabled:opacity-40">✕</button>
+            <button onClick={sendAudio} disabled={sendingAudio} className="w-10 h-10 rounded-[12px] bg-sky-200 text-white flex items-center justify-center shrink-0 disabled:opacity-50">
+              {sendingAudio ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : "➤"}
+            </button>
+          </div>
+        )}
+
+        {spoilerMode && <SpoilerComposerNotice onCancel={() => setSpoilerMode(false)} />}
+        {showEffectPicker && <BubbleEffectPicker value={selectedEffect} onChange={value => { setSelectedEffect(value); setShowEffectPicker(false); }} onClose={() => setShowEffectPicker(false)} color={accent.from} softColor={accent.ring} />}
+        {selectedEffect !== "none" && <div className="mx-4 mb-1 flex items-center justify-between rounded-xl px-3 py-2 text-xs" style={{ background: `${accent.ring}55`, color: accent.from }}>
+          <span>다음 메시지 · {BUBBLE_EFFECTS.find(effect => effect.id === selectedEffect)?.label}</span>
+          <button type="button" aria-label="등장 효과 취소" onClick={() => setSelectedEffect("none")} className="px-2 py-1">✕</button>
+        </div>}
+        <div className="shrink-0 px-3 pb-5 pt-2.5">
+          <input
+            type="file"
+            ref={imageInputRef}
+            accept="image/*"
+            multiple
+            disabled={sendingImage}
+            className="hidden"
+            onChange={(e) => {
+              const files = Array.from(e.target.files || []);
+              e.target.value = "";
+              if (!files.length) return;
+              if (pendingImages.length + files.length > 9) { alert("사진은 합쳐서 9장까지 선택해 줘. 기존에 고른 사진은 그대로 있어."); return; }
+              const added = files.map(file => ({ file, previewUrl: URL.createObjectURL(file) }));
+              setPendingImages(previous => [...previous, ...added]);
+            }}
+          />
+
+          <div className={`flex items-center gap-2 rounded-full px-4 py-3 transition-shadow relative overflow-visible sm:px-5 ${chatJelly.composer}`}>
+          {/* + 버튼 (이미지/Aa/마이크 묶음) */}
+          <div className="relative shrink-0">
+            {showPlusMenu && (
+              <div className={`${plusMenuStyles.menu} absolute bottom-[52px] left-0 z-50 animate-[fadeInUp_0.15s_ease]`}>
+                <AppointmentLauncher context={{ kind: "dm", peerUid: currentChatUser.id }} onOpen={() => setShowPlusMenu(false)} />
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setShowEffectPicker(true); setShowPlusMenu(false); }}
+                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 text-sky-600 active:scale-95 transition">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/><path d="M20 2v4m-2-2h4"/></svg>
+                  <span className="text-[9px] font-bold">등장 효과</span>
+                </button>
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setSpoilerMode(true); setShowPlusMenu(false); }}
+                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 text-sky-600 active:scale-95 transition">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                  <span className="text-[9px] font-bold">스포일러</span>
+                </button>
+                <button
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => { imageInputRef.current?.click(); setShowPlusMenu(false); }}
+                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition"
                 >
-                  {emojiOnly && editingMsgId !== m.id ? <span className="block text-[48px] leading-snug break-words whitespace-pre-wrap">{m.content}</span> : renderMsgContent(m)}
-                </div></BubbleEntrance>
-
-                {m.reactions &&
-                  Object.keys(m.reactions).length >
-                    0 && (
-                    <div className="flex gap-1 flex-wrap mt-1">
-                      {Object.entries(
-                        m.reactions
-                      ).map(([emoji, users]) => (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                  <span className="text-[9px] font-bold text-sky-500">이미지</span>
+                </button>
+                <div className="relative">
+                  <button
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      if (hlSel.start !== hlSel.end) { applyHighlight(hlColor); setShowPlusMenu(false); }
+                      else setShowHlPicker((p) => !p);
+                    }}
+                    className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md active:scale-95 transition"
+                  >
+                    <span className="text-[13px] font-black text-sky-500">Aa</span>
+                    <span className="text-[9px] font-bold text-sky-500">글자 강조</span>
+                  </button>
+                  {showHlPicker && (
+                    <div className="absolute bottom-14 left-0 bg-white rounded-2xl shadow-xl p-2 flex gap-2 z-50">
+                      {(["y","g","p","b"] as const).map((key) => (
                         <button
-                          key={emoji}
-                          onClick={() =>
-                            toggleReaction(
-                              m.id,
-                              emoji
-                            )
-                          }
-                          className={`text-xs px-2 py-1 rounded-full border ${
-                            users.includes(
-                              nickname
-                            )
-                              ? "bg-sky-200 border-blue-300 text-blue-700"
-                              : "bg-white border-gray-200"
-                          }`}
-                        >
-                          {emoji} {users.length}
-                        </button>
+                          key={key}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => { setHlColor(key); setShowHlPicker(false); }}
+                          className={`w-8 h-8 rounded-full ${{ y:"bg-yellow-300", g:"bg-green-300", p:"bg-pink-300", b:"bg-sky-300" }[key]} active:scale-90 transition ${key === hlColor ? "ring-2 ring-offset-1 ring-slate-400" : ""}`}
+                        />
                       ))}
                     </div>
                   )}
-
-                {m.type !== "image" && m.type !== "audio" && (() => {
-                  const url = extractFirstUrl(m.content);
-                  return url ? <LinkPreview url={url} isMine={isMine} /> : null;
-                })()}
-
-                <div
-                  className={`mt-1 text-[10px] text-gray-400 flex items-center gap-1 ${
-                    isMine ? "justify-end" : "justify-start"
-                  }`}
-                >
-                  {(() => {
-                    const readByArr = m.readBy || [];
-                    const unread = 2 - readByArr.length;
-                    return unread > 0 ? (
-                      <span className="text-sky-600 font-bold">{unread}</span>
-                    ) : null;
-                  })()}
-                  {m.edited && <span>수정됨</span>}
-                  <span>{formatTime(m.createdAt)}</span>
                 </div>
-              </div>
-            </div>
-            </div>
-          );
-        })}
-
-        {/* 타이핑 인디케이터 */}
-        {peerTyping && (
-          <div className="flex items-end gap-2 animate-[fadeIn_0.2s_ease]">
-            <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0" style={{ background: `${accent.ring}55`, color: accent.from }}>
-              {currentChatUser?.nickname?.[0] ?? "?"}
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[10px] text-slate-400 px-1">{currentChatUser?.nickname}</span>
-              <div className="bg-white rounded-[18px] rounded-bl-sm px-4 py-3 shadow-sm flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "0ms" }} />
-                <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "150ms" }} />
-                <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "300ms" }} />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {isSending && (
-          <div className="flex justify-end">
-            <div className="rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm" style={{ background: `${accent.ring}88` }}>
-              <span className="flex gap-1 items-center py-0.5">
-                <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "0ms" }}/>
-                <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "150ms" }}/>
-                <span className="w-1.5 h-1.5 rounded-full motion-safe:animate-bounce" style={{ background: accent.from, animationDelay: "300ms" }}/>
-              </span>
-            </div>
-          </div>
-        )}
-
-        <div ref={messagesEndRef} />
-        </div>
-      </div>
-      <MessageDeleteToolbar selection={deletion} />
-      {chatScroll.away && !showMsgSearch && <ChatScrollButton count={chatScroll.newCount} onClick={chatScroll.goToLatest} color={accent.from} />}
-      </div>
-
-      {replyTo && (
-        <div className="px-4 py-2 bg-sky-50 border-t flex items-center gap-3">
-          <div className="w-1 h-10 rounded-full bg-blue-400" />
-
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-semibold text-sky-700">
-              {replyTo.from}
-            </div>
-
-            <div className="text-xs text-gray-500 truncate">
-              {replyTo.spoiler ? <><UiLock aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 스포일러 메시지"}</> : replyTo.type === "image"
-                ? <><UiCamera aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 사진"}</>
-                : replyTo.content?.startsWith("data:image/") ? <><UiSparkles aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" />{" 이모티콘"}</> : replyTo.content}
-            </div>
-          </div>
-
-          <button
-            onClick={() => setReplyTo(null)}
-            className="text-gray-400"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
-      {pendingImages.length > 0 && <PendingPhotos photos={pendingImages} sending={sendingImage} onRemove={removePendingImage} onCancel={cancelPendingImage} onSend={sendPendingImage} />}
-
-      {pendingAudio && (
-        <div className="px-3 py-2 bg-white flex items-center gap-2 shrink-0">
-          <span className="text-lg shrink-0"><UiMusic2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /></span>
-          <span className="text-xs font-black text-sky-600 shrink-0">대기중</span>
-          <audio src={pendingAudio.url} controls className="flex-1 h-8 min-w-0" />
-          <button onClick={cancelAudio} disabled={sendingAudio} className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-gray-400 text-xs font-bold shrink-0 disabled:opacity-40">✕</button>
-          <button onClick={sendAudio} disabled={sendingAudio} className="w-10 h-10 rounded-[12px] bg-sky-200 text-white flex items-center justify-center shrink-0 disabled:opacity-50">
-            {sendingAudio ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : "➤"}
-          </button>
-        </div>
-      )}
-
-      {spoilerMode && <SpoilerComposerNotice onCancel={() => setSpoilerMode(false)} />}
-      {showEffectPicker && <BubbleEffectPicker value={selectedEffect} onChange={value => { setSelectedEffect(value); setShowEffectPicker(false); }} onClose={() => setShowEffectPicker(false)} color={accent.from} softColor={accent.ring} />}
-      {selectedEffect !== "none" && <div className="mx-4 mb-1 flex items-center justify-between rounded-xl px-3 py-2 text-xs" style={{ background: `${accent.ring}55`, color: accent.from }}>
-        <span>다음 메시지 · {BUBBLE_EFFECTS.find(effect => effect.id === selectedEffect)?.label}</span>
-        <button type="button" aria-label="등장 효과 취소" onClick={() => setSelectedEffect("none")} className="px-2 py-1">✕</button>
-      </div>}
-      <div className="shrink-0 px-3 pb-5 pt-2.5">
-        <input
-          type="file"
-          ref={imageInputRef}
-          accept="image/*"
-          multiple
-          disabled={sendingImage}
-          className="hidden"
-          onChange={(e) => {
-            const files = Array.from(e.target.files || []);
-            e.target.value = "";
-            if (!files.length) return;
-            if (pendingImages.length + files.length > 9) { alert("사진은 합쳐서 9장까지 선택해 줘. 기존에 고른 사진은 그대로 있어."); return; }
-            const added = files.map(file => ({ file, previewUrl: URL.createObjectURL(file) }));
-            setPendingImages(previous => [...previous, ...added]);
-          }}
-        />
-
-        <div className={`flex items-center gap-2 rounded-full px-4 py-3 transition-shadow relative overflow-visible sm:px-5 ${chatJelly.composer}`}>
-        {/* + 버튼 (이미지/Aa/마이크 묶음) */}
-        <div className="relative shrink-0">
-          {showPlusMenu && (
-            <div className={`${plusMenuStyles.menu} absolute bottom-[52px] left-0 z-50 animate-[fadeInUp_0.15s_ease]`}>
-              <AppointmentLauncher context={{ kind: "dm", peerUid: currentChatUser.id }} onOpen={() => setShowPlusMenu(false)} />
-              <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setShowEffectPicker(true); setShowPlusMenu(false); }}
-                className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 text-sky-600 active:scale-95 transition">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/><path d="M20 2v4m-2-2h4"/></svg>
-                <span className="text-[9px] font-bold">등장 효과</span>
-              </button>
-              <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setSpoilerMode(true); setShowPlusMenu(false); }}
-                className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 text-sky-600 active:scale-95 transition">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-                <span className="text-[9px] font-bold">스포일러</span>
-              </button>
-              <button
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => { imageInputRef.current?.click(); setShowPlusMenu(false); }}
-                className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-                </svg>
-                <span className="text-[9px] font-bold text-sky-500">이미지</span>
-              </button>
-              <div className="relative">
                 <button
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    if (hlSel.start !== hlSel.end) { applyHighlight(hlColor); setShowPlusMenu(false); }
-                    else setShowHlPicker((p) => !p);
-                  }}
-                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md active:scale-95 transition"
+                  onClick={() => { toggleRecording(); setShowPlusMenu(false); }}
+                  className={`flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] border shadow-md active:scale-95 transition ${isRecording ? "bg-red-50 border-red-200 text-red-500 animate-pulse" : "bg-white border-sky-200 text-sky-600"}`}
                 >
-                  <span className="text-[13px] font-black text-sky-500">Aa</span>
-                  <span className="text-[9px] font-bold text-sky-500">글자 강조</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                  </svg>
+                  <span className="text-[9px] font-bold">마이크</span>
                 </button>
-                {showHlPicker && (
-                  <div className="absolute bottom-14 left-0 bg-white rounded-2xl shadow-xl p-2 flex gap-2 z-50">
-                    {(["y","g","p","b"] as const).map((key) => (
-                      <button
-                        key={key}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => { setHlColor(key); setShowHlPicker(false); }}
-                        className={`w-8 h-8 rounded-full ${{ y:"bg-yellow-300", g:"bg-green-300", p:"bg-pink-300", b:"bg-sky-300" }[key]} active:scale-90 transition ${key === hlColor ? "ring-2 ring-offset-1 ring-slate-400" : ""}`}
-                      />
-                    ))}
-                  </div>
-                )}
+                <button
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={startDictation}
+                  className={`flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] border shadow-md active:scale-95 transition ${isDictating ? "bg-green-50 border-green-300 text-green-600 animate-pulse" : "bg-white border-sky-200 text-sky-600"}`}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                    <line x1="4" y1="9" x2="4" y2="15"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="6" x2="16" y2="18"/><line x1="20" y1="9" x2="20" y2="15"/>
+                  </svg>
+                  <span className="text-[9px] font-bold">{isDictating ? "듣는중" : "받아쓰기"}</span>
+                </button>
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setShowStickerStudio(true); setShowPlusMenu(false); }}
+                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M8 14c2 3 6 3 8 0"/><path d="M8 9h.01M16 9h.01"/></svg>
+                  <span className="text-[9px] font-bold">이모티콘</span>
+                </button>
+                <button
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => { setShowDrawCanvas(true); setShowPlusMenu(false); }}
+                  className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                  </svg>
+                  <span className="text-[9px] font-bold text-sky-500">손글씨</span>
+                </button>
               </div>
-              <button
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => { toggleRecording(); setShowPlusMenu(false); }}
-                className={`flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] border shadow-md active:scale-95 transition ${isRecording ? "bg-red-50 border-red-200 text-red-500 animate-pulse" : "bg-white border-sky-200 text-sky-600"}`}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                  <line x1="12" y1="19" x2="12" y2="23"/>
-                  <line x1="8" y1="23" x2="16" y2="23"/>
-                </svg>
-                <span className="text-[9px] font-bold">마이크</span>
-              </button>
-              <button
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={startDictation}
-                className={`flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] border shadow-md active:scale-95 transition ${isDictating ? "bg-green-50 border-green-300 text-green-600 animate-pulse" : "bg-white border-sky-200 text-sky-600"}`}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                  <line x1="4" y1="9" x2="4" y2="15"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="6" x2="16" y2="18"/><line x1="20" y1="9" x2="20" y2="15"/>
-                </svg>
-                <span className="text-[9px] font-bold">{isDictating ? "듣는중" : "받아쓰기"}</span>
-              </button>
-              <button onMouseDown={(e) => e.preventDefault()} onClick={() => { setShowStickerStudio(true); setShowPlusMenu(false); }}
-                className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M8 14c2 3 6 3 8 0"/><path d="M8 9h.01M16 9h.01"/></svg>
-                <span className="text-[9px] font-bold">이모티콘</span>
-              </button>
-              <button
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => { setShowDrawCanvas(true); setShowPlusMenu(false); }}
-                className="flex flex-col items-center gap-1 w-14 py-2 rounded-[14px] bg-white border border-sky-200 shadow-md text-sky-600 active:scale-95 transition"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                </svg>
-                <span className="text-[9px] font-bold text-sky-500">손글씨</span>
-              </button>
-            </div>
-          )}
-          <button
-            onClick={() => setShowPlusMenu((p) => !p)}
-            className="w-8 h-8 rounded-full flex items-center justify-center transition shrink-0 text-lg font-black"
-            style={showPlusMenu ? { background: `linear-gradient(135deg, ${accent.from}, ${accent.to})`, color: "#fff" } : { color: accent.from }}
-          >
-            {showPlusMenu ? "✕" : "+"}
-          </button>
-        </div>
+            )}
+            <button
+              onClick={() => setShowPlusMenu((p) => !p)}
+              className="w-8 h-8 rounded-full flex items-center justify-center transition shrink-0 text-lg font-black"
+              style={showPlusMenu ? { background: `linear-gradient(135deg, ${accent.from}, ${accent.to})`, color: "#fff" } : { color: accent.from }}
+            >
+              {showPlusMenu ? "✕" : "+"}
+            </button>
+          </div>
 
-        <input
-          ref={msgInputRef}
-          className="flex-1 min-w-0 w-0 bg-transparent px-2 text-[13.5px] outline-none text-gray-700 placeholder:text-gray-400 font-medium"
-          placeholder={wordGame?.active && wordGame.lastChar ? `'${wordGame.lastChar}'(으)로 시작하는 단어` : "메시지 입력"}
-          value={input}
-          onChange={handleInputChange}
-          onSelect={(e) => {
-            const el = e.currentTarget;
-            setHlSel({ start: el.selectionStart ?? 0, end: el.selectionEnd ?? 0 });
-          }}
-          onBlur={(e) => {
-            setHlSel({ start: e.currentTarget.selectionStart ?? 0, end: e.currentTarget.selectionEnd ?? 0 });
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) { sendMessage(); setShowSpecialMenu(false); }
-          }}
-        />
+          <input
+            ref={msgInputRef}
+            className="flex-1 min-w-0 w-0 bg-transparent px-2 text-[13.5px] outline-none text-gray-700 placeholder:text-gray-400 font-medium"
+            placeholder={wordGame?.active && wordGame.lastChar ? `'${wordGame.lastChar}'(으)로 시작하는 단어` : "메시지 입력"}
+            value={input}
+            onChange={handleInputChange}
+            onSelect={(e) => {
+              const el = e.currentTarget;
+              setHlSel({ start: el.selectionStart ?? 0, end: el.selectionEnd ?? 0 });
+            }}
+            onBlur={(e) => {
+              setHlSel({ start: e.currentTarget.selectionStart ?? 0, end: e.currentTarget.selectionEnd ?? 0 });
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) { sendMessage(); setShowSpecialMenu(false); }
+            }}
+          />
 
-        <div className="relative shrink-0">
-          {showSpecialMenu && (
-            <div className="absolute bottom-[56px] left-[-240px] right-0 z-50 animate-[fadeInUp_0.15s_ease]">
-              <div className="bg-white rounded-[20px] shadow-xl border border-gray-100 p-3">
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { label: "끝말잇기", onClick: startWordGame, icon: <rect x="2" y="6" width="20" height="14" rx="6"/>, extraPaths: <><line x1="6" y1="13" x2="10" y2="13"/><line x1="8" y1="11" x2="8" y2="15"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="18" cy="14" r="1" fill="currentColor"/></>, color: "text-sky-600 border-sky-100 bg-sky-50" },
-                    { label: "오늘의 운세", onClick: openFortune, color: "text-purple-600 border-purple-100 bg-purple-50" },
-                    { label: "초성 퀴즈", onClick: openChosungSetup, color: "text-violet-600 border-violet-100 bg-violet-50" },
-                    { label: "369 게임", onClick: start369, color: "text-orange-600 border-orange-100 bg-orange-50" },
-                  ].map(({ label, onClick, color }) => (
-                    <button key={label} onMouseDown={(e) => e.preventDefault()} onClick={onClick}
-                      className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[14px] border text-xs font-black whitespace-nowrap active:scale-95 transition ${color}`}>
-                      {label}
+          <div className="relative shrink-0">
+            {showSpecialMenu && (
+              <div className="absolute bottom-[56px] left-[-240px] right-0 z-50 animate-[fadeInUp_0.15s_ease]">
+                <div className="bg-white rounded-[20px] shadow-xl border border-gray-100 p-3">
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { label: "끝말잇기", onClick: startWordGame, icon: <rect x="2" y="6" width="20" height="14" rx="6"/>, extraPaths: <><line x1="6" y1="13" x2="10" y2="13"/><line x1="8" y1="11" x2="8" y2="15"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="18" cy="14" r="1" fill="currentColor"/></>, color: "text-sky-600 border-sky-100 bg-sky-50" },
+                      { label: "오늘의 운세", onClick: openFortune, color: "text-purple-600 border-purple-100 bg-purple-50" },
+                      { label: "초성 퀴즈", onClick: openChosungSetup, color: "text-violet-600 border-violet-100 bg-violet-50" },
+                      { label: "369 게임", onClick: start369, color: "text-orange-600 border-orange-100 bg-orange-50" },
+                    ].map(({ label, onClick, color }) => (
+                      <button key={label} onMouseDown={(e) => e.preventDefault()} onClick={onClick}
+                        className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[14px] border text-xs font-black whitespace-nowrap active:scale-95 transition ${color}`}>
+                        {label}
+                      </button>
+                    ))}
+                    <button onMouseDown={(e) => e.preventDefault()} onClick={drawLots}
+                      className="col-span-2 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[14px] border text-xs font-black bg-yellow-50 border-yellow-100 text-yellow-600 active:scale-95 transition">
+                      <UiDice5 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 제비뽑기
                     </button>
-                  ))}
-                  <button onMouseDown={(e) => e.preventDefault()} onClick={drawLots}
-                    className="col-span-2 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-[14px] border text-xs font-black bg-yellow-50 border-yellow-100 text-yellow-600 active:scale-95 transition">
-                    <UiDice5 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 제비뽑기
-                  </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
-          <button
-            onClick={() => {
-              if (input.trim()) { sendMessage(); }
-              else { setShowSpecialMenu((p) => !p); }
-            }}
-            className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90 font-black text-sm"
-            style={input.trim() ? { background:`linear-gradient(135deg,${accent.from},${accent.to})`, boxShadow:`0 4px 16px ${accent.shadow}` } : { background:`${accent.ring}55`, color:accent.from }}
-          >
-            {input.trim() ? (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13"/>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-              </svg>
-            ) : "#"}
-          </button>
-        </div>
+            )}
+            <button
+              onClick={() => {
+                if (input.trim()) { sendMessage(); }
+                else { setShowSpecialMenu((p) => !p); }
+              }}
+              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90 font-black text-sm"
+              style={input.trim() ? { background:`linear-gradient(135deg,${accent.from},${accent.to})`, boxShadow:`0 4px 16px ${accent.shadow}` } : { background:`${accent.ring}55`, color:accent.from }}
+            >
+              {input.trim() ? (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"/>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+              ) : "#"}
+            </button>
+          </div>
+          </div>
         </div>
       </div>
 
