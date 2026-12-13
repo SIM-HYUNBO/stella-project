@@ -41,6 +41,7 @@ import type { CustomSticker, StickerVoice, StickerFace } from "@/lib/custom-stic
 
 import useChatScroll from "@/app/hooks/useChatScroll";
 import ChatScrollButton from "@/components/ChatScrollButton";
+import { MessageDeleteCheckbox, MessageDeleteToolbar, useChatDeleteSelection } from "@/components/ChatDeleteSelection";
 
 import { isEmojiOnly } from "@/lib/chat-emoji";
 
@@ -1303,10 +1304,10 @@ export default function Chat() {
     await deleteDoc(doc(db, "friend_requests", req.id));
   };
 
-  const deleteMessage = async (id: string) => {
-    if (messages.find(m => m.id === id)?.type === "appointment") { alert("약속 카드의 취소 버튼을 이용해 줘."); setCtxMenu(null); return; }
-    await deleteDoc(doc(db, "messages", id));
+  const deletion = useChatDeleteSelection(currentChatUser ? JSON.stringify([nickname, currentChatUser.nickname]) : undefined, ["messages"], messages, nickname);
+  const startDeleteSelection = (id: string) => {
     setCtxMenu(null);
+    deletion.begin(id);
   };
 
   const editMessage = (id: string) => {
@@ -1742,12 +1743,13 @@ export default function Chat() {
               )}
             <div
               key={m.id}
-              className={`flex items-end gap-2 ${
+              className={`relative flex ${deletion.active ? "pl-10" : ""} items-end gap-2 ${
                 isMine
                   ? "justify-end"
                   : "justify-start"
               }`}
             >
+                <MessageDeleteCheckbox message={m} selection={deletion} />
               {!isMine && (
                 <div className="shrink-0 self-end mb-1">
                   {currentChatUser?.profileImage ? (
@@ -1889,6 +1891,7 @@ export default function Chat() {
         <div ref={messagesEndRef} />
         </div>
       </div>
+      <MessageDeleteToolbar selection={deletion} />
       {chatScroll.away && !showMsgSearch && <ChatScrollButton count={chatScroll.newCount} onClick={chatScroll.goToLatest} color={accent.from} />}
       </div>
 
@@ -2175,10 +2178,10 @@ export default function Chat() {
                   <UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 수정
                 </button>
 
-                <button
+                <button hidden={ctxMenu.msg.type === "appointment"}
                   className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm"
                   onClick={() =>
-                    deleteMessage(
+                    startDeleteSelection(
                       ctxMenu.msgId
                     )
                   }

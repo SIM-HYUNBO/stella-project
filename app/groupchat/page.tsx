@@ -38,6 +38,7 @@ import type { CustomSticker, StickerVoice, StickerFace } from "@/lib/custom-stic
 
 import useChatScroll from "@/app/hooks/useChatScroll";
 import ChatScrollButton from "@/components/ChatScrollButton";
+import { MessageDeleteCheckbox, MessageDeleteToolbar, useChatDeleteSelection } from "@/components/ChatDeleteSelection";
 
 import { isEmojiOnly } from "@/lib/chat-emoji";
 
@@ -988,11 +989,10 @@ export default function GroupChat() {
   const handleTouchEnd = () => {
     if (longPressTimer.current) { clearTimeout(longPressTimer.current); longPressTimer.current = null; }
   };
-  const deleteGroupMsg = async (msgId: string) => {
-    if (messages.find(m => m.id === msgId)?.type === "appointment") { alert("약속 카드의 취소 버튼을 이용해 줘."); setCtxMenu(null); return; }
-    if (!currentRoom) return;
-    await deleteDoc(doc(db, "group_rooms", currentRoom.id, "messages", msgId));
+  const deletion = useChatDeleteSelection(currentRoom ? JSON.stringify([nickname, currentRoom.id]) : undefined, ["group_rooms", currentRoom?.id ?? "", "messages"], messages, nickname);
+  const startDeleteSelection = (id: string) => {
     setCtxMenu(null);
+    deletion.begin(id);
   };
 
   const editGroupMsg = (msgId: string) => {
@@ -1681,12 +1681,13 @@ export default function GroupChat() {
               )}
 
               <div
-                className={`flex ${
+                className={`relative flex ${deletion.active ? "pl-10" : ""} ${
                   isMine
                     ? "justify-end"
                     : "justify-start"
                 }`}
               >
+                <MessageDeleteCheckbox message={m} selection={deletion} />
                 <div className="min-w-0 max-w-[80%] [overflow-wrap:anywhere]">
                   {!isMine &&
                     showUser && (
@@ -1814,6 +1815,7 @@ export default function GroupChat() {
         <div ref={messagesEndRef} />
         </div>
       </div>
+      <MessageDeleteToolbar selection={deletion} />
       {chatScroll.away && <ChatScrollButton count={chatScroll.newCount} onClick={chatScroll.goToLatest} color={accent.from} />}
       </div>
 
@@ -2310,7 +2312,7 @@ export default function GroupChat() {
               {ctxMenu.isMine && (
                 <>
                   <button hidden={ctxMenu.msg.type === "sticker" || ctxMenu.msg.type === "bundle" || ctxMenu.msg.type === "appointment"} className="w-full px-4 py-3 text-left hover:bg-gray-50 text-sm" onClick={() => editGroupMsg(ctxMenu.msgId)}><UiPencil aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 수정</button>
-                  <button className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm" onClick={() => deleteGroupMsg(ctxMenu.msgId)}><UiTrash2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 삭제</button>
+                  <button hidden={ctxMenu.msg.type === "appointment"} className="w-full px-4 py-3 text-left hover:bg-red-50 text-red-500 text-sm" onClick={() => startDeleteSelection(ctxMenu.msgId)}><UiTrash2 aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 삭제</button>
                 </>
               )}
             </div>
