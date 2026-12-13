@@ -22,6 +22,7 @@ import { addChatDocument as addDoc } from "@/lib/event-chat-document";
 import { recordReviewAction } from "@/lib/review-activity-client";
 import { useHiddenFriends } from "@/components/HiddenFriends";
 import { apiFetch } from "@/lib/api-fetch";
+import { playChatTypingSound } from "@/lib/keycap-audio";
 import ChatRoomHeader from "@/components/ChatRoomHeader";
 import ChatListTime from "@/components/ChatListTime";
 import { chatPreview, compareLatestChatTimes, type ChatListPreview } from "@/lib/chat-preview";
@@ -1032,6 +1033,7 @@ export default function Chat() {
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
+    playChatTypingSound(e.nativeEvent);
     setInput(e.target.value);
     if (e.target.value.trim()) setShowSpecialMenu(false);
 
