@@ -8,6 +8,7 @@ import AdminReportsPanel from "@/components/AdminReportsPanel";
 import AdminActivityPanel from "@/components/AdminActivityPanel";
 import AdminConsole, { type AdminSection } from "@/components/AdminConsole";
 import AppNavigator from "@/components/AppNavigator";
+import HomeShortcuts from "@/components/HomeShortcuts";
 import panels from "./home-panels.module.css";
 
 import { useHiddenFriends } from "@/components/HiddenFriends";
@@ -578,6 +579,7 @@ export default function HomePage() {
             </div>
           </div>
 
+          <HomeShortcuts />
           <AppNavigator />
 
           {/* ── 공유 배너 ── */}
