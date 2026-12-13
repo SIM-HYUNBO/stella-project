@@ -1585,7 +1585,7 @@ export default function Chat() {
   const activeWallpaper = findWallpaper(activeTheme);
 
   const renderChat = () => (
-    <div className="flex-1 flex flex-col overflow-hidden">
+    <div className="flex-1 flex flex-col overflow-hidden" style={activeWallpaper ? wallpaperBackground(activeWallpaper.image) : chatCharacterBackground(activeTheme, theme.bg)}>
       {currentChatUser && (
         <ChatRoomHeader actionCount={4} back={
           <button type="button" aria-label="채팅 목록으로"
@@ -1710,7 +1710,7 @@ export default function Chat() {
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col" style={activeWallpaper ? wallpaperBackground(activeWallpaper.image) : chatCharacterBackground(activeTheme, theme.bg)}>
+      <div className="flex min-h-0 flex-1 flex-col">
         <div className="relative flex-1 min-h-0 flex flex-col">
         <div
           ref={chatScroll.viewportRef} onScroll={chatScroll.onScroll}

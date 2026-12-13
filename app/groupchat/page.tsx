@@ -1408,7 +1408,7 @@ export default function GroupChat() {
 
   // 채팅
   const renderRoom = () => (
-    <div className="flex-1 flex flex-col overflow-hidden">
+    <div className="flex-1 flex flex-col overflow-hidden" style={activeWallpaper ? wallpaperBackground(activeWallpaper.image) : chatCharacterBackground(activeTheme, theme.bg)}>
       {/* 헤더 */}
       <ChatRoomHeader actionCount={(currentRoom?.createdBy === nickname ? 3 : 2) + 1} back={
         <button type="button" aria-label="채팅 목록으로" onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setCtxMenu(null); router.replace("/groupchat"); }}><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} /></button>
@@ -1538,7 +1538,7 @@ export default function GroupChat() {
       )}
 
       {/* 메시지 */}
-      <div className="flex min-h-0 flex-1 flex-col" style={activeWallpaper ? wallpaperBackground(activeWallpaper.image) : chatCharacterBackground(activeTheme, theme.bg)}>
+      <div className="flex min-h-0 flex-1 flex-col">
         <div className="relative flex-1 min-h-0 flex flex-col">
         <div ref={chatScroll.viewportRef} onScroll={chatScroll.onScroll}
           className="flex-1 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-4 py-5 flex flex-col gap-3 relative">
