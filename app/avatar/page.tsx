@@ -45,7 +45,6 @@ import type { CustomSticker, StickerVoice, StickerFace } from "@/lib/custom-stic
 
 import useChatScroll from "@/app/hooks/useChatScroll";
 import ChatScrollButton from "@/components/ChatScrollButton";
-import chatJelly from "@/components/chat-jelly.module.css";
 import { MessageDeleteCheckbox, MessageDeleteToolbar, useChatDeleteSelection } from "@/components/ChatDeleteSelection";
 
 import { isEmojiOnly } from "@/lib/chat-emoji";
@@ -1587,7 +1586,7 @@ export default function Chat() {
   const renderChat = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {currentChatUser && (
-        <ChatRoomHeader background={theme.bg} actionCount={4} back={
+        <ChatRoomHeader actionCount={4} back={
           <button type="button" aria-label="채팅 목록으로"
             onClick={() => { setCurrentChatUser(null); setShowHeaderMenu(false); setShowPlusMenu(false); setCtxMenu(null); router.replace("/avatar"); }}>
             <BackIcon aria-hidden="true" size={20} strokeWidth={1.8} />
@@ -1959,7 +1958,7 @@ export default function Chat() {
           }}
         />
 
-        <div className={`flex items-center gap-2 rounded-full px-4 py-3 transition-shadow relative overflow-visible sm:px-5 ${chatJelly.composer}`}>
+        <div className="relative flex items-center gap-2 overflow-visible rounded-full bg-transparent px-4 py-3 sm:px-5">
         {/* + 버튼 (이미지/Aa/마이크 묶음) */}
         <div className="relative shrink-0">
           {showPlusMenu && (

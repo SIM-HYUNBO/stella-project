@@ -42,7 +42,6 @@ import type { CustomSticker, StickerVoice, StickerFace } from "@/lib/custom-stic
 
 import useChatScroll from "@/app/hooks/useChatScroll";
 import ChatScrollButton from "@/components/ChatScrollButton";
-import chatJelly from "@/components/chat-jelly.module.css";
 import { MessageDeleteCheckbox, MessageDeleteToolbar, useChatDeleteSelection } from "@/components/ChatDeleteSelection";
 
 import { isEmojiOnly } from "@/lib/chat-emoji";
@@ -809,7 +808,7 @@ export default function MeetingRoomPage() {
   const renderRoom = () => (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* 헤더 */}
-      <ChatRoomHeader background={theme.bg} actionCount={3} back={
+      <ChatRoomHeader actionCount={3} back={
         <button type="button" aria-label="채팅 목록으로" onClick={() => { setCurrentRoom(null); setShowHeaderMenu(false); setShowPlusMenu(false); setCtxMenu(null); router.replace("/meetingroom"); }}><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} /></button>
       } actions={<>
         <ChatThemePicker value={activeTheme} colors={THEMES.map(t => ({ id: t.id, from: ACCENT[t.id].from, to: ACCENT[t.id].to }))}
@@ -1134,7 +1133,7 @@ export default function MeetingRoomPage() {
           }}
         />
 
-        <div className={`flex items-center gap-2 rounded-full px-4 py-3 transition-shadow relative overflow-visible sm:px-5 ${chatJelly.composer}`}>
+        <div className="relative flex items-center gap-2 overflow-visible rounded-full bg-transparent px-4 py-3 sm:px-5">
         {/* + 버튼 */}
         <div className="relative shrink-0">
           {showPlusMenu && (
