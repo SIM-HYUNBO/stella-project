@@ -1,33 +1,36 @@
-html[data-wagie-palette="lavender"] {
+:is(html[data-wagie-palette="lavender"], [data-palette-preview="lavender"]) {
   --palette-background: #eee5fa;
   --palette-surface: #faf6ff;
   --palette-accent: #007b75;
   --palette-on-accent: #fff;
   --palette-ink: #00685f;
-  --palette-night: #231d31;
-  --palette-night-surface: #30263f;
+  --palette-night: #302044;
+  --palette-night-surface: #412d5b;
+  --palette-night-accent: #00665e;
   --palette-night-ink: #8ce4d6;
 }
 
-html[data-wagie-palette="cloud"] {
+:is(html[data-wagie-palette="cloud"], [data-palette-preview="cloud"]) {
   --palette-background: #fdf7e8;
   --palette-surface: #fffdf6;
   --palette-accent: #a9d8f7;
   --palette-on-accent: #163b58;
   --palette-ink: #1e5276;
-  --palette-night: #24282f;
-  --palette-night-surface: #303741;
+  --palette-night: #302a20;
+  --palette-night-surface: #403628;
+  --palette-night-accent: #285b86;
   --palette-night-ink: #b3dfff;
 }
 
-html[data-wagie-palette="sunset"] {
+:is(html[data-wagie-palette="sunset"], [data-palette-preview="sunset"]) {
   --palette-background: #ffd9d2;
   --palette-surface: #fff3f0;
   --palette-accent: #24365a;
   --palette-on-accent: #fff;
   --palette-ink: #24365a;
-  --palette-night: #2b202c;
-  --palette-night-surface: #392a38;
+  --palette-night: #471e26;
+  --palette-night-surface: #5c2930;
+  --palette-night-accent: #233c70;
   --palette-night-ink: #ffd0c9;
 }
 
@@ -35,27 +38,62 @@ html[data-wagie-palette] {
   --palette-shell: var(--palette-background);
   --palette-panel: var(--palette-surface);
   --palette-text: var(--palette-ink);
+  --palette-icon: var(--palette-on-accent);
 }
 
 html.dark[data-wagie-palette] {
   --palette-shell: var(--palette-night);
   --palette-panel: var(--palette-night-surface);
   --palette-text: var(--palette-night-ink);
+  --palette-icon: #fff;
 }
 
-html[data-wagie-palette] :is(.wagie-palette-shell, .wagie-home-backdrop) {
+[data-palette-preview="original"] {
+  --palette-background: #f0f9ff;
+  --palette-accent: #38bdf8;
+  --palette-night: #101827;
+  --palette-night-accent: #235780;
+}
+
+.wagie-palette-preview { background: var(--palette-background); }
+.wagie-palette-preview > span { background: var(--palette-accent); }
+html.dark .wagie-palette-preview { background: var(--palette-night); }
+html.dark .wagie-palette-preview > span { background: var(--palette-night-accent); }
+
+html[data-wagie-palette] .wagie-palette-shell:has([data-wagie-chat-room]) {
+  --palette-shell: initial;
+  --palette-icon: initial;
+}
+
+html[data-wagie-palette] :is(.wagie-palette-shell, .wagie-home-backdrop):not(:has([data-wagie-chat-room])) {
   background: var(--palette-shell);
 }
 
-html[data-wagie-palette] :is(.wagie-palette-bar, .wagie-palette-hero) {
+html.dark[data-wagie-palette] .wagie-palette-shell:not(:has([data-wagie-chat-room])) {
+  --wagie-night-panel: var(--palette-panel);
+  --wagie-night-hover: color-mix(in srgb, var(--palette-panel) 85%, var(--palette-text));
+  --wagie-night-line: color-mix(in srgb, var(--palette-panel) 70%, var(--palette-text));
+  --wagie-night-accent: var(--palette-text);
+}
+
+html.dark[data-wagie-palette] .wagie-palette-shell:not(:has([data-wagie-chat-room])) .jelly-panel {
+  background-image: linear-gradient(145deg, var(--wagie-night-hover), var(--palette-panel));
+}
+
+html[data-wagie-palette] :is(.wagie-palette-bar, .wagie-palette-hero):not(:where(.wagie-palette-shell:has([data-wagie-chat-room]) *)) {
   background: var(--palette-panel);
 }
 
-html[data-wagie-palette] :is(.wagie-palette-brand, .wagie-palette-bar [aria-current="page"]) {
+html[data-wagie-palette] :is(.wagie-palette-brand, .wagie-palette-bar [aria-current="page"]):not(:where(.wagie-palette-shell:has([data-wagie-chat-room]) *)) {
   color: var(--palette-text);
 }
 
-html[data-wagie-palette] :is(.wagie-palette-action, .wagie-palette-header-actions > a) {
+html[data-wagie-palette] :is(.wagie-palette-action, .wagie-palette-header-actions > a):not(:where(.wagie-palette-shell:has([data-wagie-chat-room]) *)) {
   background: var(--palette-accent);
   color: var(--palette-on-accent);
+}
+
+html.dark[data-wagie-palette] :is(.wagie-palette-action, .wagie-palette-header-actions > a):not(:where(.wagie-palette-shell:has([data-wagie-chat-room]) *)) {
+  background: var(--palette-night-accent);
+  color: #fff;
 }

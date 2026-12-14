@@ -58,13 +58,13 @@ export default function AppearanceSettings() {
       <div aria-hidden="true" className="text-sm font-bold text-slate-800 dark:text-slate-100">와기 테마</div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {paletteOrder.map(value => {
-          const { name, colors, background, accent } = appPalettes[value];
+          const { name, colors } = appPalettes[value];
           return <label key={value} className="relative min-w-0 cursor-pointer">
             <input type="radio" name="wagie-palette" value={value} checked={selected === value}
               onChange={() => { setPreview(value); setNotice(""); }} className="peer sr-only" />
             <span className="block h-full rounded-xl border border-slate-200 p-2 text-sm text-slate-800 peer-checked:border-sky-600 peer-checked:ring-1 peer-checked:ring-sky-600 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 dark:border-slate-600 dark:text-slate-100">
-              <span aria-hidden="true" className="relative mb-2 flex h-12 items-end justify-end rounded-lg p-2" style={{ background }}>
-                <span className="h-3 w-9 rounded-full" style={{ background: accent }} />
+              <span aria-hidden="true" data-palette-preview={value} className="wagie-palette-preview mb-2 flex h-12 items-end justify-end rounded-lg p-2">
+                <span className="h-3 w-9 rounded-full" />
               </span>
               <span className="flex items-center gap-1 font-bold">{name}{palette === value && <Check size={14} aria-label="적용 중" />}</span>
               <span className="mt-0.5 block text-xs text-slate-600 dark:text-slate-300">{colors}</span>

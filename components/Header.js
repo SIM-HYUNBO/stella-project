@@ -30,7 +30,7 @@ const Header = () => {
           </Link>
           <Link href="/robot" className="relative w-9 h-9 rounded-full bg-sky-100 flex items-center justify-center active:scale-90 transition-transform" title="AI" aria-label="AI 채팅 열기">
             <span className="absolute -top-1 -right-1 bg-red-400 text-white text-[8px] font-bold px-1 py-0.5 rounded-full leading-none">NEW</span>
-            <RobotWelcomeArt color="var(--palette-on-accent, #38bdf8)" icon />
+            <RobotWelcomeArt color="var(--palette-icon, #38bdf8)" icon />
           </Link>
           <Link href="/tools" aria-label="설정" title="설정"
             className="grid h-[38px] w-[38px] place-items-center rounded-full border border-white bg-sky-100 text-[#50caff] shadow-sm transition-transform active:scale-90 dark:border-slate-600 dark:bg-[#19263a] dark:shadow-none">
