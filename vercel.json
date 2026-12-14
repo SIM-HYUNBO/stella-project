@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node scripts/import-chat-postgres.mjs --vercel-initial-snapshot && npm run build",
   "env": {
     "MODERATION_ENABLED": "true",
     "APPLE_SIGN_IN_ENABLED": "true"

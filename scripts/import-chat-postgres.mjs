@@ -142,18 +142,9 @@ export async function importSnapshot({ client, db, projectId, readTime, schema }
 }
 
 async function main() {
-  const productionSnapshot = process.argv.includes("--vercel-initial-snapshot");
-  if (
-    productionSnapshot &&
-    (process.env.VERCEL_ENV !== "production" ||
-      process.env.VERCEL_PROJECT_NAME !== "genius-mox2" ||
-      process.env.VERCEL_GIT_COMMIT_MESSAGE?.trim() !== "Import initial Wagie chat snapshot to Neon")
-  ) {
-    return;
-  }
   const connectionString = process.env.WAGIE_CHAT_DATABASE_URL;
   if (!connectionString) throw new ImportError("WAGIE_CHAT_DATABASE_URL is missing.");
-  const projectId = process.env.WAGIE_FIRESTORE_PROJECT_ID ?? (productionSnapshot ? "wagchat-e17ae" : undefined);
+  const projectId = process.env.WAGIE_FIRESTORE_PROJECT_ID;
   if (!projectId) throw new ImportError("WAGIE_FIRESTORE_PROJECT_ID is missing.");
   const schema = await readFile(new URL("./chat-postgres-snapshot.sql", import.meta.url), "utf8");
   const raw = process.env.FCM_SERVICE_ACCOUNT_KEY;
