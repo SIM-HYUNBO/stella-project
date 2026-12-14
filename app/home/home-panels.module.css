@@ -21,13 +21,13 @@
 }
 
 .hero {
-  background: linear-gradient(120deg, rgba(255, 248, 148, 0.98), rgba(173,216,247,0.95) 52%, rgba(137,198,239,0.95));
+  background: var(--palette-home-hero, linear-gradient(120deg, rgba(255, 248, 148, 0.98), rgba(173,216,247,0.95) 52%, rgba(137,198,239,0.95)));
   --panel-depth: 0 6px 12px -8px rgba(28,126,183,0.24), 0 22px 42px -24px rgba(28, 126, 183, 0.274);
 }
 
 .stat {
   border: 1px solid rgba(255,255,255,0.95);
-  background: linear-gradient(150deg, rgba(255,255,255,0.78), rgba(235,248,255,0.45));
+  background: var(--palette-home-menu, linear-gradient(150deg, rgba(255,255,255,0.78), rgba(235,248,255,0.45)));
   box-shadow: 0 7px 14px -8px rgba(61,127,163,0.32), inset 0 3px 3px #fff, inset 0 -3px 6px rgba(115,177,212,0.13);
   transition: background 220ms ease, transform 220ms cubic-bezier(0.2,0.7,0.3,1), box-shadow 220ms ease;
 }
@@ -49,7 +49,7 @@
 
 .shareButton {
   border: 1px solid rgba(255,255,255,0.9);
-  background: linear-gradient(135deg, #85d8ff, #47b8ee);
+  background: var(--palette-home-control, linear-gradient(135deg, #85d8ff, #47b8ee));
   box-shadow: 0 8px 16px -8px rgba(14,165,233,0.5), inset 0 3px 3px rgba(255,255,255,0.8), inset 0 -3px 6px rgba(29,123,177,0.16);
 }
 
@@ -57,7 +57,7 @@
   .menu:hover { transform: translateY(-3px); --panel-depth: 0 8px 14px -8px rgba(62,131,169,0.24), 0 24px 38px -19px rgba(62,131,169,0.4); }
   .stat:hover {
     transform: translateY(-4px);
-    background: rgba(255,255,255,0.9);
+    background: var(--palette-home-menu, rgba(255,255,255,0.9));
     box-shadow: 0 12px 20px -10px rgba(61,127,163,0.4), inset 0 3px 3px #fff, inset 0 -3px 6px rgba(115,177,212,0.13);
   }
 }
@@ -77,8 +77,8 @@
   background: linear-gradient(145deg, #253751, #19263a);
 }
 :global(html.dark) .panel::before { background: none; }
-:global(html.dark) .hero { background: #182538; box-shadow: none; }
+:global(html.dark) .hero { background: var(--palette-home-hero, #182538); box-shadow: none; }
 :global(html.dark) .stat,
-:global(html.dark) .stat:hover { background: #202f44; border-color: #344762; box-shadow: none; }
+:global(html.dark) .stat:hover { background: var(--palette-home-menu, #202f44); border-color: var(--wagie-night-line, #344762); box-shadow: none; }
 :global(html.dark) .menuIcon { background: #29415d; border-color: #456486; box-shadow: none; }
-:global(html.dark) .shareButton { background: #193d59; border-color: #456486; box-shadow: none; }
+:global(html.dark) .shareButton { background: var(--palette-home-control, #193d59); border-color: #456486; box-shadow: none; }

@@ -151,21 +151,21 @@ export default function HomeMenu() {
           {visible.map((id, index) => {
             const item = catalog.get(id)!;
             const { href, label, Icon } = item;
-            const tile = `${panels.panel} ${panels.menu}`;
+            const tile = `${panels.panel} ${panels.menu} wagie-palette-menu-card`;
             const content = (
               <span className="flex items-center gap-4 px-6 py-4">
-                <span className={`${panels.menuIcon} grid size-12 place-items-center rounded-2xl text-sky-600`}><Icon size={23} aria-hidden="true" /></span>
+                <span className={`${panels.menuIcon} wagie-palette-menu-icon grid size-12 place-items-center rounded-2xl text-sky-600`}><Icon size={23} aria-hidden="true" /></span>
                 <span className="min-w-0 flex-1 text-left">
                   <span className="block text-base font-black text-slate-800">{label}</span>
-                  <span className="block text-sm text-sky-600">{item.description}</span>
+                  <span className="wagie-palette-menu-detail block text-sm text-sky-600">{item.description}</span>
                 </span>
-                {!draft && <ChevronRight size={22} className="shrink-0 text-sky-400" aria-hidden="true" />}
+                {!draft && <ChevronRight size={22} className="wagie-palette-menu-detail shrink-0 text-sky-400" aria-hidden="true" />}
               </span>
             );
             return (
               <li key={id}>
                 {draft ? (
-                  <div className={`${panels.panel} relative rounded-[28px] pr-10 ${dragging === id ? "ring-2 ring-sky-400" : ""}`}>
+                  <div className={`${panels.panel} wagie-palette-menu-card relative rounded-[28px] pr-10 ${dragging === id ? "ring-2 ring-sky-400" : ""}`}>
                     <button type="button" aria-label={`${label} 순서 변경`}
                       className="block w-full touch-none select-none rounded-[28px] text-left focus-visible:ring-2 focus-visible:ring-sky-500"
                       style={{ cursor: dragging === id ? "grabbing" : "grab", WebkitTouchCallout: "none" }}

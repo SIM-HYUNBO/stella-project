@@ -2,7 +2,8 @@
   --palette-background: #eee5fa;
   --palette-surface: #faf6ff;
   --palette-accent: #007b75;
-  --palette-on-accent: #fff;
+  --palette-soft-accent: #bceae2;
+  --palette-hero-start: #e3ccfa;
   --palette-ink: #00685f;
   --palette-night: #302044;
   --palette-night-surface: #412d5b;
@@ -14,7 +15,8 @@
   --palette-background: #fdf7e8;
   --palette-surface: #fffdf6;
   --palette-accent: #a9d8f7;
-  --palette-on-accent: #163b58;
+  --palette-soft-accent: #ceeaff;
+  --palette-hero-start: #fff0c9;
   --palette-ink: #1e5276;
   --palette-night: #302a20;
   --palette-night-surface: #403628;
@@ -26,7 +28,8 @@
   --palette-background: #ffd9d2;
   --palette-surface: #fff3f0;
   --palette-accent: #24365a;
-  --palette-on-accent: #fff;
+  --palette-soft-accent: #c5d4f1;
+  --palette-hero-start: #ffc1b6;
   --palette-ink: #24365a;
   --palette-night: #471e26;
   --palette-night-surface: #5c2930;
@@ -38,7 +41,10 @@ html[data-wagie-palette] {
   --palette-shell: var(--palette-background);
   --palette-panel: var(--palette-surface);
   --palette-text: var(--palette-ink);
-  --palette-icon: var(--palette-on-accent);
+  --palette-icon: var(--palette-ink);
+  --palette-home-hero: linear-gradient(120deg, var(--palette-hero-start), var(--palette-background) 42%, var(--palette-soft-accent));
+  --palette-home-menu: linear-gradient(135deg, var(--palette-panel), var(--palette-shell) 72%, var(--palette-soft-accent));
+  --palette-home-control: var(--palette-soft-accent);
 }
 
 html.dark[data-wagie-palette] {
@@ -46,6 +52,9 @@ html.dark[data-wagie-palette] {
   --palette-panel: var(--palette-night-surface);
   --palette-text: var(--palette-night-ink);
   --palette-icon: #fff;
+  --palette-home-hero: linear-gradient(120deg, var(--palette-night), var(--palette-night-surface) 58%, var(--palette-night-accent));
+  --palette-home-menu: linear-gradient(135deg, var(--palette-night-surface), var(--palette-night));
+  --palette-home-control: var(--palette-night-accent);
 }
 
 [data-palette-preview="original"] {
@@ -89,11 +98,15 @@ html[data-wagie-palette] :is(.wagie-palette-brand, .wagie-palette-bar [aria-curr
 }
 
 html[data-wagie-palette] :is(.wagie-palette-action, .wagie-palette-header-actions > a):not(:where(.wagie-palette-shell:has([data-wagie-chat-room]) *)) {
-  background: var(--palette-accent);
-  color: var(--palette-on-accent);
+  background: var(--palette-soft-accent);
+  color: var(--palette-ink);
 }
 
 html.dark[data-wagie-palette] :is(.wagie-palette-action, .wagie-palette-header-actions > a):not(:where(.wagie-palette-shell:has([data-wagie-chat-room]) *)) {
   background: var(--palette-night-accent);
   color: #fff;
 }
+
+html[data-wagie-palette] .wagie-palette-menu-card { background: var(--palette-home-menu); }
+html[data-wagie-palette] .wagie-palette-menu-icon { background: var(--palette-home-control); color: var(--palette-icon); }
+html[data-wagie-palette] .wagie-palette-menu-detail { color: var(--palette-text); }
