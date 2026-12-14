@@ -110,8 +110,8 @@ const PageContainer = ({ children }) => {
 
   return (
     <div
-      className="relative flex w-full min-h-screen justify-center [overflow-x:clip]"
-      style={{ background: "var(--wagie-shell-bg, #f0f9ff)" }}
+      className="wagie-palette-shell relative flex w-full min-h-screen justify-center [overflow-x:clip]"
+      style={{ background: "var(--palette-shell, var(--wagie-shell-bg, #f0f9ff))" }}
       onClick={(e) =>
         createRipple(e.clientX, e.clientY)
       }
@@ -143,7 +143,7 @@ const PageContainer = ({ children }) => {
       </div>
 
       {/* 하단 네비게이션 */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-100 min-h-[58px] shadow-[0_-2px_20px_rgba(14,165,233,0.08)] flex justify-center" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <nav className="wagie-palette-bar fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-100 min-h-[58px] shadow-[0_-2px_20px_rgba(14,165,233,0.08)] flex justify-center" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="flex items-center justify-around w-full max-w-4xl px-1">
           {NAV_ITEMS.map(({ label, path, icon }) => {
             const active = pathname === path || pathname?.startsWith(path + "/");

@@ -525,7 +525,7 @@ export default function HomePage() {
           <AppInstallButton />
 
           {/* ── 히어로 ── */}
-          <div className={`${panels.panel} ${panels.hero} relative rounded-[32px] overflow-hidden`}>
+          <div className={`${panels.panel} ${panels.hero} wagie-palette-hero relative rounded-[32px] overflow-hidden`}>
             <HomeHeaderEdge value={homeCosmetics.homeHeader} />
             <div className="p-6 relative">
               <div className="dark:hidden absolute top-0 right-0 w-52 h-52 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2" />

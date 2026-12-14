@@ -238,11 +238,11 @@ export default function ProfilePage() {
   );
   if (loading) return <LoadingScreen />;
   if (!user) return null;
-  return <div className={styles.page}>
+  return <div className={`${styles.page} wagie-palette-shell`}>
     <header className={styles.header}><button type="button" aria-label="뒤로가기" onClick={() => router.replace("/home")} className={styles.iconButton}><ChevronLeft size={21} strokeWidth={1.7} /></button><span>내 프로필</span><button type="button" aria-label="설정" onClick={() => router.push("/tools")} className={styles.iconButton}><Settings size={20} strokeWidth={1.6} /></button></header>
     <main className={styles.content}>
       {loadError && <p role="alert" className={styles.error}>{loadError}<button type="button" aria-label="안내 닫기" onClick={() => setLoadError("")}><X size={15} /></button></p>}
-      <section className={styles.hero} style={{ background: coverGradient || undefined }}>
+      <section className={`${styles.hero} wagie-palette-hero`} style={{ background: coverGradient || undefined }}>
         <ProfileBackdrop value={cosmetics.background} />
         {coverImage && <img src={coverImage} alt="내 프로필 배경" className={styles.coverImage} />}
         <div className={styles.heroTop}><span className={styles.heroTag}><span />MY PROFILE</span><button type="button" onClick={() => coverRef.current?.click()} aria-label="프로필 배경 바꾸기" className={styles.coverButton}><ImagePlus size={17} /></button></div>
@@ -252,7 +252,7 @@ export default function ProfilePage() {
           {editNickname ? <form className={styles.inlineForm} onSubmit={event => { event.preventDefault(); void saveNickname(); }}><input autoFocus aria-label="닉네임" maxLength={30} value={nickname} disabled={nicknameSaving} onChange={event => setNickname(event.target.value)} /><button type="submit" disabled={nicknameSaving} aria-label="닉네임 저장"><Check size={18} /></button><button type="button" disabled={nicknameSaving} aria-label="닉네임 수정 취소" onClick={() => { setNickname(originalNicknameRef.current); setEditNickname(false); }}><X size={18} /></button></form> : <button type="button" className={styles.nickname} onClick={() => setEditNickname(true)}><h1><CosmeticName nickname={nickname || "나의 프로필"} /></h1><Pencil size={14} /></button>}
           {editStatus ? <form className={styles.inlineForm} onSubmit={event => { event.preventDefault(); void saveStatus(); }}><input autoFocus aria-label="상태 메시지" maxLength={100} value={status} disabled={statusSaving} onChange={event => setStatus(event.target.value)} /><button type="submit" disabled={statusSaving} aria-label="상태 메시지 저장"><Check size={18} /></button><button type="button" disabled={statusSaving} aria-label="상태 메시지 수정 취소" onClick={() => { setStatus(originalStatus.current); setEditStatus(false); }}><X size={18} /></button></form> : <button type="button" className={styles.statusMessage} onClick={() => { originalStatus.current = status; setEditStatus(true); }}>{status || "오늘의 나를 한 줄로 남겨 봐"}<Pencil size={12} /></button>}
         </div>
-        <div className={styles.heroActions}><button type="button" className={styles.customize} onClick={() => profileRef.current?.click()}><Camera size={17} />프로필 사진 바꾸기</button></div>
+        <div className={styles.heroActions}><button type="button" className={`${styles.customize} wagie-palette-action`} onClick={() => profileRef.current?.click()}><Camera size={17} />프로필 사진 바꾸기</button></div>
       </section>
       <Link href="/points" className="jelly-panel flex items-center justify-between rounded-2xl bg-white p-5 text-slate-700"><span><b className="text-sm">P 지갑 · 꾸미기 상점</b><small className="block mt-1 text-xs text-slate-400">내 포인트로 나답게 꾸며 봐</small></span><ChevronRight size={18} /></Link>
       <ProfileActivityChart uid={user.uid} />

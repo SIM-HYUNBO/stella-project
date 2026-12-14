@@ -211,7 +211,7 @@ export default function SettingsPage() {
   const pinCurrent = pinStep === "enter" ? newPin : confirmPin;
 
   return (
-    <main className="relative min-h-screen bg-sky-50 dark:bg-[#101827]">
+    <main className="wagie-palette-shell relative min-h-screen bg-sky-50 dark:bg-[#101827]">
       {/* 배경 블롭 */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0 dark:hidden">
         <div className="absolute -top-16 -left-16 w-72 h-72 rounded-full blur-3xl opacity-40" style={{ background: "#bae6fd" }}/>
@@ -220,7 +220,7 @@ export default function SettingsPage() {
       </div>
 
       {/* 헤더 */}
-      <div className="flex items-center min-h-14 px-4 bg-white/70 backdrop-blur-xl border-b border-white/80 sticky top-0 z-20" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      <div className="wagie-palette-bar flex items-center min-h-14 px-4 bg-white/70 backdrop-blur-xl border-b border-white/80 sticky top-0 z-20" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <button aria-label="뒤로가기" onClick={() => navigateBack(router)} className="jelly-control w-9 h-9 flex items-center justify-center rounded-xl bg-white/80 text-sky-600 font-bold text-lg mr-3 shadow-sm"><BackIcon aria-hidden="true" size={20} strokeWidth={1.8} className="inline-block shrink-0 align-middle" /></button>
         <span className="font-black text-slate-800 text-base"><UiSettings aria-hidden="true" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.12em]" /> 설정</span>
       </div>

@@ -18,6 +18,7 @@ export const viewport = {
 import localFont from "next/font/local";
 import { ThemeProvider } from "next-themes";
 import { FontProvider } from "./FontContext";
+import { AppPaletteProvider } from "@/components/AppPalette";
 
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import FCMToken from "@/components/FCMToken";
@@ -37,6 +38,7 @@ import FloatingCharacter from "@/components/CharacterCompanion";
 import "./globals.css";
 import "./dark-mode.css";
 import "./point-cosmetics.css";
+import "./app-palette.css";
 import { PointCosmeticsProvider } from "@/components/PointCosmetics";
 import RecordAppVisit from "@/components/RecordAppVisit";
 
@@ -72,7 +74,7 @@ export default function RootLayout({ children }) {
         `}
       >
         <ThemeProvider attribute="class" storageKey="wagie-appearance" defaultTheme="light" enableSystem>
-          <FontProvider>
+          <AppPaletteProvider><FontProvider>
 
             {/* 서비스 워커 */}
             <ServiceWorkerRegister />
@@ -101,7 +103,7 @@ export default function RootLayout({ children }) {
             <FloatingCharacter />
             </ActiveChatUsers></HiddenFriendsProvider></AccountModerationGate>
 
-          </FontProvider>
+          </FontProvider></AppPaletteProvider>
         </ThemeProvider>
       </body>
     </html>

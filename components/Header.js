@@ -6,13 +6,13 @@ const jua = localFont({ src: "../app/fonts/google/Jua-Regular.ttf", weight: "400
 
 const Header = () => {
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 w-full bg-white border-b border-gray-100" style={{ boxShadow: "0 1px 12px rgba(0,0,0,0.06)", paddingTop: "env(safe-area-inset-top)" }}>
+    <header className="wagie-palette-bar fixed top-0 left-0 right-0 z-50 w-full bg-white border-b border-gray-100" style={{ boxShadow: "0 1px 12px rgba(0,0,0,0.06)", paddingTop: "env(safe-area-inset-top)" }}>
       <div className="absolute inset-0 bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,0.15)_50%,transparent_60%)] animate-[shimmer_4s_infinite]" />
 
       <div className="relative flex justify-between items-center px-5 py-3">
         <Link href="/home" className="flex items-center gap-2">
           <img src="/wag.png" alt="와기 로고" className="h-9 w-9 shrink-0 object-contain" />
-          <span className={`${jua.className} text-[28px] text-sky-400 drop-tracking-wide`}>
+          <span className={`${jua.className} wagie-palette-brand text-[28px] text-sky-400 drop-tracking-wide`}>
             WAGIE
           </span>
           <span className="hidden min-[420px]:inline text-[14px] text-gray-400 font-light ml-2 animate-[fadeInSlow_1.2s_ease_0.8s_both]">
@@ -20,7 +20,7 @@ const Header = () => {
           </span>
         </Link>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="wagie-palette-header-actions flex shrink-0 items-center gap-2">
           <Link href="/help" className="mr-6 flex h-9 w-9 items-center justify-center rounded-full bg-sky-100 text-[#50caff] transition-transform active:scale-90" title="도움말" aria-label="도움말 열기">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
@@ -30,7 +30,7 @@ const Header = () => {
           </Link>
           <Link href="/robot" className="relative w-9 h-9 rounded-full bg-sky-100 flex items-center justify-center active:scale-90 transition-transform" title="AI" aria-label="AI 채팅 열기">
             <span className="absolute -top-1 -right-1 bg-red-400 text-white text-[8px] font-bold px-1 py-0.5 rounded-full leading-none">NEW</span>
-            <RobotWelcomeArt color="#38bdf8" icon />
+            <RobotWelcomeArt color="var(--palette-on-accent, #38bdf8)" icon />
           </Link>
           <Link href="/tools" aria-label="설정" title="설정"
             className="grid h-[38px] w-[38px] place-items-center rounded-full border border-white bg-sky-100 text-[#50caff] shadow-sm transition-transform active:scale-90 dark:border-slate-600 dark:bg-[#19263a] dark:shadow-none">
