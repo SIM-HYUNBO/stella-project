@@ -12,7 +12,7 @@ const appearances = [
   { value: "system", label: "기기 설정 따르기", Icon: Monitor },
 ] as const;
 
-const paletteOrder: AppPalette[] = ["original", "lavender", "cloud", "sunset"];
+const paletteOrder: AppPalette[] = ["original", "lavender", "sunset"];
 
 export default function AppearanceSettings() {
   const { theme, setTheme } = useTheme();
@@ -56,7 +56,7 @@ export default function AppearanceSettings() {
     <fieldset className="jelly-panel rounded-[20px] bg-white px-5 py-4" disabled={saving}>
       <legend className="sr-only">와기 테마</legend>
       <div aria-hidden="true" className="text-sm font-bold text-slate-800 dark:text-slate-100">와기 테마</div>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {paletteOrder.map(value => {
           const { name, colors } = appPalettes[value];
           return <label key={value} className="relative min-w-0 cursor-pointer">
