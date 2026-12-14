@@ -476,8 +476,8 @@ export default function DiaryPage() {
 
   return (
     <PageContainer>
-    <main className="relative min-h-screen overflow-hidden">
-      <div className="fixed inset-0 bg-gray-50" />
+    <main className="wagie-palette-content relative min-h-screen overflow-hidden">
+      <div className="wagie-palette-shell fixed inset-0 bg-gray-50" />
 
       <div className="relative z-10">
         {/* 헤더 */}

@@ -18,8 +18,8 @@ export default function FriendSettingsMenu() {
   ];
 
   return (
-    <main className="relative min-h-screen overflow-hidden">
-      <div className="fixed inset-0 bg-gray-50" />
+    <main className="wagie-palette-content relative min-h-screen overflow-hidden">
+      <div className="wagie-palette-shell fixed inset-0 bg-gray-50" />
 
       <div className="relative z-10">
         <div className="flex items-center min-h-14 px-4 bg-white sticky top-0 z-20" style={{ paddingTop: "env(safe-area-inset-top)" }}>

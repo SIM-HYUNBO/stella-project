@@ -117,3 +117,29 @@ html[data-wagie-palette] .wagie-palette-chat-list .wagie-palette-chat-card { bac
 html[data-wagie-palette] .wagie-palette-chat-list .wagie-palette-chat-card:is(:hover, [data-chat-list-active]) {
   background: color-mix(in srgb, var(--palette-panel) 80%, var(--palette-home-control));
 }
+
+html[data-wagie-palette] .wagie-palette-content :is(.wagie-palette-content-card, .jelly-panel) {
+  background: var(--palette-home-menu);
+}
+
+html[data-wagie-palette] .wagie-palette-content :is(.bg-white, .bg-yellow-50, .bg-sky-50, .bg-orange-50):not(.jelly-panel) {
+  background-color: var(--palette-panel);
+}
+
+html[data-wagie-palette] .wagie-palette-content :is(.bg-sky-100, .bg-sky-200) {
+  background-color: var(--palette-home-control);
+  color: var(--palette-icon);
+}
+
+html[data-wagie-palette] .wagie-palette-content .bg-yellow-200.text-black {
+  background-color: var(--palette-soft-accent);
+  color: #000;
+}
+
+html[data-wagie-palette] .wagie-palette-content :is(.text-sky-500, .text-sky-600, .text-sky-700) {
+  color: var(--palette-text);
+}
+
+html[data-wagie-palette] .wagie-palette-content :is(.bg-sky-100, .bg-sky-200):is(.text-sky-500, .text-sky-600, .text-sky-700) {
+  color: var(--palette-icon);
+}
