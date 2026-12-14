@@ -72,7 +72,7 @@ async function writeRooms(client, snapshotId, kind, rooms) {
   await client.query(`
     INSERT INTO wagie_chat_migration.rooms (snapshot_id, kind, firestore_id, members, payload)
     SELECT $1, $2, firestore_id, members, payload
-    FROM jsonb_to_recordset($3::jsonb) AS row(firestore_id text, members text[], payload jsonb)
+    FROM jsonb_to_recordset($3::jsonb) AS item(firestore_id text, members text[], payload jsonb)
   `, [snapshotId, kind, JSON.stringify(rooms)]);
 }
 
@@ -81,7 +81,7 @@ async function writeMessages(client, snapshotId, kind, roomId, messages) {
     INSERT INTO wagie_chat_migration.messages
       (snapshot_id, kind, room_id, firestore_id, from_nickname, created_seconds, created_nanos, read_by, payload)
     SELECT $1, $2, $3, firestore_id, from_nickname, created_seconds, created_nanos, read_by, payload
-    FROM jsonb_to_recordset($4::jsonb) AS row(firestore_id text, from_nickname text, created_seconds bigint,
+    FROM jsonb_to_recordset($4::jsonb) AS item(firestore_id text, from_nickname text, created_seconds bigint,
       created_nanos integer, read_by text[], payload jsonb)
   `, [snapshotId, kind, roomId, JSON.stringify(messages)]);
 }
@@ -142,9 +142,18 @@ export async function importSnapshot({ client, db, projectId, readTime, schema }
 }
 
 async function main() {
+  const productionSnapshot = process.argv.includes("--vercel-initial-snapshot");
+  if (
+    productionSnapshot &&
+    (process.env.VERCEL_ENV !== "production" ||
+      process.env.VERCEL_PROJECT_NAME !== "genius-mox2" ||
+      process.env.VERCEL_GIT_COMMIT_MESSAGE?.trim() !== "Import initial Wagie chat snapshot to Neon")
+  ) {
+    return;
+  }
   const connectionString = process.env.WAGIE_CHAT_DATABASE_URL;
   if (!connectionString) throw new ImportError("WAGIE_CHAT_DATABASE_URL is missing.");
-  const projectId = process.env.WAGIE_FIRESTORE_PROJECT_ID;
+  const projectId = process.env.WAGIE_FIRESTORE_PROJECT_ID ?? (productionSnapshot ? "wagchat-e17ae" : undefined);
   if (!projectId) throw new ImportError("WAGIE_FIRESTORE_PROJECT_ID is missing.");
   const schema = await readFile(new URL("./chat-postgres-snapshot.sql", import.meta.url), "utf8");
   const raw = process.env.FCM_SERVICE_ACCOUNT_KEY;
@@ -155,6 +164,7 @@ async function main() {
   const db = new Firestore({
     projectId,
     useBigInt: true,
+    preferRest: true,
     credentials: account ? { client_email: account.client_email, private_key: account.private_key } : undefined,
   });
   const client = new pg.Client({ connectionString, connectionTimeoutMillis: 10_000 });
@@ -163,7 +173,7 @@ async function main() {
     // Capture the server's read time once. All room and message pages use that same snapshot.
     const { readTime } = await db.collection(paths.group).limit(1).get();
     const result = await importSnapshot({ client, db, projectId, readTime, schema });
-    console.log(JSON.stringify(result));
+    console.log("Verified chat snapshot:", JSON.stringify(result));
   } finally {
     await Promise.allSettled([client.end(), db.terminate()]);
   }
