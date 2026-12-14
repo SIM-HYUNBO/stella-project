@@ -357,7 +357,8 @@ function SwipeUserItem({
       </div>
 
       <div
-        className={`${friendList.surface} ${isActive ? friendList.active : ""} relative z-10 px-3 py-3 cursor-pointer transition`}
+        className={`${friendList.surface} ${isActive ? friendList.active : ""} wagie-palette-chat-card relative z-10 px-3 py-3 cursor-pointer transition`}
+        data-chat-list-active={isActive || undefined}
         style={{
           transform: `translateX(${offset}px)`,
           transition: isDragging.current ? "none" : "transform .25s ease",
@@ -2195,10 +2196,10 @@ export default function Chat() {
   );
 
   const renderUserList = () => (
-    <div className="flex flex-col h-full bg-gray-50">
+    <div className="wagie-palette-chat-list flex flex-col h-full bg-gray-50">
       <div className="px-4 py-4 flex items-center justify-between">
         <div>
-          <div className="bg-yellow-200 text-xl font-black text-black">
+          <div className="wagie-palette-chat-title inline-block bg-yellow-200 text-xl font-black text-black">
             WAGIE
           </div>
 
@@ -2207,7 +2208,7 @@ export default function Chat() {
           </div>
         </div>
 
-        <button type="button" aria-label="사용자 검색" aria-expanded={showUserSearch} onClick={() => setShowUserSearch(open => !open)} className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-sm transition hover:bg-sky-50 disabled:opacity-40"><Search size={20} aria-hidden="true" /></button>
+        <button type="button" aria-label="사용자 검색" aria-expanded={showUserSearch} onClick={() => setShowUserSearch(open => !open)} className="wagie-palette-action grid size-10 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-sm transition hover:bg-sky-50 disabled:opacity-40"><Search size={20} aria-hidden="true" /></button>
       </div>
 
       {showUserSearch && (

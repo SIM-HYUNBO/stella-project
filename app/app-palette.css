@@ -110,3 +110,10 @@ html.dark[data-wagie-palette] :is(.wagie-palette-action, .wagie-palette-header-a
 html[data-wagie-palette] .wagie-palette-menu-card { background: var(--palette-home-menu); }
 html[data-wagie-palette] .wagie-palette-menu-icon { background: var(--palette-home-control); color: var(--palette-icon); }
 html[data-wagie-palette] .wagie-palette-menu-detail { color: var(--palette-text); }
+
+html[data-wagie-palette] .wagie-palette-chat-list { background: transparent; }
+html[data-wagie-palette] .wagie-palette-chat-title { background: var(--palette-soft-accent); }
+html[data-wagie-palette] .wagie-palette-chat-list .wagie-palette-chat-card { background: var(--palette-home-menu); }
+html[data-wagie-palette] .wagie-palette-chat-list .wagie-palette-chat-card:is(:hover, [data-chat-list-active]) {
+  background: color-mix(in srgb, var(--palette-panel) 80%, var(--palette-home-control));
+}

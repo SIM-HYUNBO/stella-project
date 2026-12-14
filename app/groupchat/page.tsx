@@ -1973,11 +1973,11 @@ export default function GroupChat() {
 
   // 방 목록
   const renderRoomList = () => (
-    <div className="flex flex-col h-full bg-gray-50">
+    <div className="wagie-palette-chat-list flex flex-col h-full bg-gray-50">
       <div className="relative px-4 py-4 pr-16">
-        <div className="absolute right-4 top-3"><button type="button" aria-label="단체방 만들기" aria-expanded={showCreate} onClick={() => setShowCreate(open => !open)} className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-sm transition hover:bg-sky-50 disabled:opacity-40"><Plus size={20} aria-hidden="true" /></button></div>
+        <div className="absolute right-4 top-3"><button type="button" aria-label="단체방 만들기" aria-expanded={showCreate} onClick={() => setShowCreate(open => !open)} className="wagie-palette-action grid size-10 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-sm transition hover:bg-sky-50 disabled:opacity-40"><Plus size={20} aria-hidden="true" /></button></div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="bg-yellow-200 text-xl font-black text-black">
+          <span className="wagie-palette-chat-title bg-yellow-200 text-xl font-black text-black">
             WAGIE GROUP
           </span>
           <button
@@ -2085,7 +2085,8 @@ export default function GroupChat() {
           <button
             key={room.id}
             onClick={() => setCurrentRoom(room)}
-            className={`${listCards.card} ${currentRoom?.id === room.id ? listCards.active : ""} w-full flex items-center gap-3 px-3 py-3 transition text-left`}
+            className={`${listCards.card} ${currentRoom?.id === room.id ? listCards.active : ""} wagie-palette-chat-card w-full flex items-center gap-3 px-3 py-3 transition text-left`}
+            data-chat-list-active={currentRoom?.id === room.id || undefined}
           >
             {room.profileImage ? (
               <img
