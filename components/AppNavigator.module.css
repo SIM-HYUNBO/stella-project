@@ -28,3 +28,36 @@
 :global(html.dark) :is(.heading > p, .hint) { color: #a9bbd3; }
 :global(html.dark) :is(.heading > span, .status, .shortcuts button) { color: #a6d9fb; }
 :global(html.dark) .choices button { background: #223650; border-color: #4a6381; color: #e4f3ff; }
+
+:global(html[data-wagie-palette]) .navigator {
+  --guide-border: color-mix(in srgb, var(--palette-panel) 77%, var(--palette-text));
+  --guide-focus: color-mix(in srgb, var(--palette-text) 30%, transparent);
+  background: var(--palette-home-menu);
+  border-color: var(--guide-border);
+  color: var(--palette-text);
+}
+:global(html[data-wagie-palette]) .navigator::before {
+  background: radial-gradient(ellipse, var(--palette-soft-accent), transparent 70%);
+}
+:global(html[data-wagie-palette]) :is(.pill, .choices button) {
+  background: var(--palette-panel);
+  border-color: var(--guide-border);
+  box-shadow: none;
+}
+:global(html[data-wagie-palette]) .pill:focus-within {
+  border-color: var(--palette-text);
+  box-shadow: 0 0 0 2px var(--guide-focus);
+}
+:global(html[data-wagie-palette]) .pill > button {
+  background: var(--palette-home-control);
+  border-color: var(--guide-border);
+  color: var(--palette-icon);
+  box-shadow: none;
+}
+:global(html[data-wagie-palette]) :is(.heading > *, .hint, .status, .shortcuts button, .choices button, .pill input) {
+  color: var(--palette-text);
+}
+:global(html[data-wagie-palette]) .pill input::placeholder {
+  color: color-mix(in srgb, var(--palette-text) 77%, var(--palette-panel));
+}
+:global(html[data-wagie-palette]) .navigator button:focus-visible { outline-color: var(--palette-text); }

@@ -22,7 +22,7 @@ export default function AppNavigator() {
   return <section className={styles.navigator} aria-label="와기 길잡이">
     <div className={styles.heading}><span><Sparkles size={12} strokeWidth={1.7}/> WAGIE GUIDE</span><p>말해 봐, 어디로 갈까?</p></div>
     <form className={styles.pill} onSubmit={e=>{e.preventDefault();submit();}}>
-      <span className={styles.robot} aria-hidden="true"><RobotWelcomeArt color="#38bdf8" icon/></span>
+      <span className={styles.robot} aria-hidden="true"><RobotWelcomeArt color="var(--palette-text, #38bdf8)" icon/></span>
       <label htmlFor="wagie-page-command" className="sr-only">열고 싶은 와기 페이지</label>
       <input id="wagie-page-command" autoComplete="off" value={input} maxLength={160} disabled={pending} onChange={e=>{setInput(e.target.value);setMessage("");setChoices([]);}} placeholder="P 상점 열어 줘" aria-describedby="wagie-page-status"/>
       <button type="submit" disabled={pending || !input.trim()} aria-label="입력한 페이지 열기">{pending?<LoaderCircle size={18} className="animate-spin motion-reduce:animate-none"/>:<ArrowUpRight size={20} strokeWidth={1.8}/>}</button>
