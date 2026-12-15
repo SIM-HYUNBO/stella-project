@@ -167,8 +167,20 @@ html[data-wagie-palette] .wagie-palette-content :is(.bg-sky-100, .bg-sky-200):is
   --palette-night-surface: #20234c;
   --palette-night-accent: #4e3e9b;
   --palette-night-ink: #cdd5ff;
-  --space-stars: radial-gradient(circle, #fff 0 1px, transparent 1.7px) 3px 9px / 41px 47px,
-    radial-gradient(circle, #fff9 0 1px, transparent 1.6px) 17px 5px / 67px 53px;
+  --space-stars: radial-gradient(circle at 8% 21%, #fff 0 1px, transparent 2.5px),
+    radial-gradient(circle at 17% 72%, #fff9 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 26% 37%, #fff 0 .6px, transparent 1.3px),
+    radial-gradient(circle at 37% 13%, #fff8 0 .7px, transparent 1.5px),
+    radial-gradient(circle at 41% 64%, #fff 0 1px, #dce2ff7a 2px, transparent 5px),
+    radial-gradient(circle at 54% 81%, #fff9 0 .6px, transparent 1.3px),
+    radial-gradient(circle at 63% 22%, #fff8 0 .6px, transparent 1.4px),
+    radial-gradient(circle at 69% 67%, #fff9 0 .7px, transparent 1.5px),
+    radial-gradient(circle at 74% 18%, #fff 0 1.4px, #dce2ff8a 2.5px, transparent 6px),
+    radial-gradient(circle at 78% 30%, #fffc 0 .7px, transparent 1.6px),
+    radial-gradient(circle at 82% 26%, #fffa 0 .6px, transparent 1.4px),
+    radial-gradient(circle at 91% 45%, #fff 0 .8px, transparent 1.7px),
+    radial-gradient(circle at 95% 9%, #fff9 0 .6px, transparent 1.4px),
+    radial-gradient(circle at 96% 77%, #fff9 0 .7px, transparent 1.5px);
   --palette-scene: var(--space-stars), radial-gradient(ellipse at 84% 25%, #b6d8fb, transparent 50%),
     radial-gradient(ellipse at 18% 16%, #d4c1fb, transparent 53%), linear-gradient(145deg, #f4edff, #e4efff);
   --palette-night-scene: var(--space-stars), radial-gradient(ellipse at 86% 18%, #39498f, transparent 51%),
@@ -185,13 +197,18 @@ html[data-wagie-palette] .wagie-palette-content :is(.bg-sky-100, .bg-sky-200):is
   --palette-night-surface: #31264b;
   --palette-night-accent: #713b8a;
   --palette-night-ink: #efcafa;
-  --prism-bands: conic-gradient(from 225deg at 82% 142%, #ffebe7, #fbd0de 12deg, #ffe4b2 25deg,
-    #f9f2bf 37deg, #c9efdb 49deg, #c7e8ff 61deg, #ddd0fc 75deg, #fae0f7 90deg, #fff3fb 110deg);
-  --palette-scene: linear-gradient(115deg, #fff9, transparent 68%), var(--prism-bands);
-  --palette-night-scene: radial-gradient(ellipse at 12% 7%, #6e355d, transparent 50%),
-    radial-gradient(ellipse at 81% 3%, #334a80, transparent 47%),
-    conic-gradient(from 225deg at 82% 142%, #322044, #653751 18deg, #59412b 32deg, #254e4a 48deg,
-    #293c75 63deg, #522c70 80deg, #251b3d 100deg);
+  --prism-light: radial-gradient(ellipse 95% 158% at 100% 112%, #f8ddff 19%, #cbb6ff 33%,
+    #a4d9ff 39%, #a4eddc 45%, #fff0af 51%, #ffd0a8 57%, #fbb6d6 63%, #fff8 64%, transparent 69%);
+  --prism-night: radial-gradient(ellipse 95% 158% at 100% 112%, #25143e 22%, #53328e 34%,
+    #234b9c 40%, #176d72 46%, #746332 52%, #995246 57%, #923e76 63%, #d9b2ff76 64%, transparent 69%);
+  --palette-scene: linear-gradient(106deg, #fffafeea 2%, #fff7fcab 27%, transparent 72%),
+    radial-gradient(circle at 73% 19%, #fff 0 1px, #fffb 2px, transparent 6px),
+    radial-gradient(circle at 90% 34%, #fff 0 1px, transparent 3px), var(--prism-light),
+    linear-gradient(132deg, #f6e5f9, #e3eaff 58%, #fce5f2);
+  --palette-night-scene: linear-gradient(105deg, #1c1433f5 3%, #2c1a49a3 31%, transparent 74%),
+    radial-gradient(circle at 73% 19%, #fff 0 1px, #efb8ff9e 2px, transparent 6px),
+    radial-gradient(circle at 90% 34%, #fff 0 1px, transparent 3px), var(--prism-night),
+    linear-gradient(135deg, #261737, #35275c 60%, #19152d);
 }
 
 html:is([data-wagie-palette="space"], [data-wagie-palette="rainbow"]) {
