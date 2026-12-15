@@ -156,3 +156,63 @@ html[data-wagie-palette] .wagie-palette-content :is(.text-sky-500, .text-sky-600
 html[data-wagie-palette] .wagie-palette-content :is(.bg-sky-100, .bg-sky-200):is(.text-sky-500, .text-sky-600, .text-sky-700) {
   color: var(--palette-icon);
 }
+
+:is(html[data-wagie-palette="space"], [data-palette-preview="space"]) {
+  --palette-background: #eeeaff;
+  --palette-surface: #f9f7ff;
+  --palette-accent: #6854b6;
+  --palette-soft-accent: #cce1ff;
+  --palette-ink: #3b3074;
+  --palette-night: #10122e;
+  --palette-night-surface: #20234c;
+  --palette-night-accent: #4e3e9b;
+  --palette-night-ink: #cdd5ff;
+  --space-stars: radial-gradient(circle, #fff 0 1px, transparent 1.7px) 3px 9px / 41px 47px,
+    radial-gradient(circle, #fff9 0 1px, transparent 1.6px) 17px 5px / 67px 53px;
+  --palette-scene: var(--space-stars), radial-gradient(ellipse at 84% 25%, #b6d8fb, transparent 50%),
+    radial-gradient(ellipse at 18% 16%, #d4c1fb, transparent 53%), linear-gradient(145deg, #f4edff, #e4efff);
+  --palette-night-scene: var(--space-stars), radial-gradient(ellipse at 86% 18%, #39498f, transparent 51%),
+    radial-gradient(ellipse at 18% 8%, #513577, transparent 53%), linear-gradient(155deg, #24224e, #0e112b 80%);
+}
+
+:is(html[data-wagie-palette="rainbow"], [data-palette-preview="rainbow"]) {
+  --palette-background: #faf0ff;
+  --palette-surface: #fffaff;
+  --palette-accent: #9851a9;
+  --palette-soft-accent: #f1cdf6;
+  --palette-ink: #6b397b;
+  --palette-night: #201936;
+  --palette-night-surface: #31264b;
+  --palette-night-accent: #713b8a;
+  --palette-night-ink: #efcafa;
+  --prism-bands: conic-gradient(from 225deg at 82% 142%, #ffebe7, #fbd0de 12deg, #ffe4b2 25deg,
+    #f9f2bf 37deg, #c9efdb 49deg, #c7e8ff 61deg, #ddd0fc 75deg, #fae0f7 90deg, #fff3fb 110deg);
+  --palette-scene: linear-gradient(115deg, #fff9, transparent 68%), var(--prism-bands);
+  --palette-night-scene: radial-gradient(ellipse at 12% 7%, #6e355d, transparent 50%),
+    radial-gradient(ellipse at 81% 3%, #334a80, transparent 47%),
+    conic-gradient(from 225deg at 82% 142%, #322044, #653751 18deg, #59412b 32deg, #254e4a 48deg,
+    #293c75 63deg, #522c70 80deg, #251b3d 100deg);
+}
+
+html:is([data-wagie-palette="space"], [data-wagie-palette="rainbow"]) {
+  --palette-home-hero: var(--palette-scene);
+  --palette-home-menu: linear-gradient(125deg, var(--palette-panel) 32%, var(--palette-shell) 78%, var(--palette-soft-accent));
+}
+
+html.dark:is([data-wagie-palette="space"], [data-wagie-palette="rainbow"]) {
+  --palette-home-hero: var(--palette-night-scene);
+  --palette-home-menu: linear-gradient(125deg, var(--palette-panel), var(--palette-shell) 75%, color-mix(in srgb, var(--palette-panel), var(--palette-night-accent)));
+}
+
+.wagie-palette-preview:is([data-palette-preview="space"], [data-palette-preview="rainbow"]) {
+  background: var(--palette-scene);
+}
+
+html.dark .wagie-palette-preview:is([data-palette-preview="space"], [data-palette-preview="rainbow"]) {
+  background: var(--palette-night-scene);
+}
+
+html:is([data-wagie-palette="space"], [data-wagie-palette="rainbow"]) :is(.wagie-palette-shell, .wagie-home-backdrop):not(:has([data-wagie-chat-room])) {
+  --palette-page-background: linear-gradient(180deg, transparent, var(--palette-shell) 76vh), var(--palette-home-hero);
+  background: var(--palette-page-background);
+}

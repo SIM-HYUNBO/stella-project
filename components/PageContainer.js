@@ -111,7 +111,7 @@ const PageContainer = ({ children }) => {
   return (
     <div
       className="wagie-palette-shell relative flex w-full min-h-screen justify-center [overflow-x:clip]"
-      style={{ background: "var(--palette-shell, var(--wagie-shell-bg, #f0f9ff))" }}
+      style={{ background: "var(--palette-page-background, var(--palette-shell, var(--wagie-shell-bg, #f0f9ff)))" }}
       onClick={(e) =>
         createRipple(e.clientX, e.clientY)
       }
