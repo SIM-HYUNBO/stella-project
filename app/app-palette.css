@@ -255,3 +255,34 @@ html:is([data-wagie-palette="space"], [data-wagie-palette="rainbow"]) :is(.wagie
   --palette-page-background: linear-gradient(180deg, transparent, var(--palette-shell) 76vh), var(--palette-home-hero);
   background: var(--palette-page-background);
 }
+
+html.dark .wagie-palette-shell:has(.wagie-home-backdrop) {
+  --home-navy: #172842;
+  --home-navy-hover: #20395e;
+  --home-navy-border: #354d70;
+  --home-navy-text: #d9e9ff;
+}
+
+html.dark .wagie-palette-shell:has(.wagie-home-backdrop) :is(
+  main :is(button, .wagie-palette-menu-card, .wagie-palette-menu-icon):not(:where([data-home-themed-section] *)),
+  .wagie-palette-header-actions > a,
+  nav.wagie-palette-bar button
+) {
+  --palette-icon: var(--home-navy-text);
+  background: var(--home-navy);
+  border-color: var(--home-navy-border);
+  color: var(--home-navy-text);
+}
+
+html.dark .wagie-palette-shell:has(.wagie-home-backdrop) :is(
+  main button:not(:disabled):not(:where([data-home-themed-section] *)),
+  main a.wagie-palette-menu-card,
+  .wagie-palette-header-actions > a,
+  nav.wagie-palette-bar button
+):is(:hover, :focus-visible, [aria-current="page"]) {
+  background: var(--home-navy-hover);
+}
+
+html.dark .wagie-palette-shell:has(.wagie-home-backdrop) .wagie-palette-menu-detail {
+  color: var(--home-navy-text);
+}
