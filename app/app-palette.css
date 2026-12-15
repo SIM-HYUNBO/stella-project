@@ -256,33 +256,28 @@ html:is([data-wagie-palette="space"], [data-wagie-palette="rainbow"]) :is(.wagie
   background: var(--palette-page-background);
 }
 
-html.dark .wagie-palette-shell:has(.wagie-home-backdrop) {
-  --home-navy: #172842;
-  --home-navy-hover: #20395e;
-  --home-navy-border: #354d70;
-  --home-navy-text: #d9e9ff;
+html.dark[data-wagie-palette] .wagie-palette-shell:has(.wagie-home-backdrop) {
+  --home-button: color-mix(in srgb, var(--palette-panel) 86%, var(--palette-text));
+  --home-button-hover: color-mix(in srgb, var(--palette-panel) 78%, var(--palette-text));
+  --home-button-border: color-mix(in srgb, var(--palette-panel) 66%, var(--palette-text));
 }
 
-html.dark .wagie-palette-shell:has(.wagie-home-backdrop) :is(
-  main :is(button, .wagie-palette-menu-card, .wagie-palette-menu-icon):not(:where([data-home-themed-section] *)),
+html.dark[data-wagie-palette] .wagie-palette-shell:has(.wagie-home-backdrop) :is(
+  main :is(button, .wagie-palette-menu-icon):not(:where([data-home-themed-section] *)),
   .wagie-palette-header-actions > a,
   nav.wagie-palette-bar button
 ) {
-  --palette-icon: var(--home-navy-text);
-  background: var(--home-navy);
-  border-color: var(--home-navy-border);
-  color: var(--home-navy-text);
+  --palette-icon: var(--palette-text);
+  background: var(--home-button);
+  border-color: var(--home-button-border);
+  color: var(--palette-text);
 }
 
-html.dark .wagie-palette-shell:has(.wagie-home-backdrop) :is(
+html.dark[data-wagie-palette] .wagie-palette-shell:has(.wagie-home-backdrop) :is(
   main button:not(:disabled):not(:where([data-home-themed-section] *)),
   main a.wagie-palette-menu-card,
   .wagie-palette-header-actions > a,
   nav.wagie-palette-bar button
 ):is(:hover, :focus-visible, [aria-current="page"]) {
-  background: var(--home-navy-hover);
-}
-
-html.dark .wagie-palette-shell:has(.wagie-home-backdrop) .wagie-palette-menu-detail {
-  color: var(--home-navy-text);
+  background: var(--home-button-hover);
 }
