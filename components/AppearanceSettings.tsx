@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Check, Monitor, Moon, Sun } from "lucide-react";
-import { appPalettes, type AppPalette } from "@/lib/app-palette";
+import { Check, LockKeyhole, Monitor, Moon, Sun } from "lucide-react";
+import { appPalettes, isPremiumPalette, type AppPalette } from "@/lib/app-palette";
 import { useAppPalette } from "./AppPalette";
 
 const appearances = [
@@ -17,10 +17,11 @@ const paletteOrder: AppPalette[] = ["original", "lavender", "sunset", "apricot",
 export default function AppearanceSettings() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const { palette, enabled, saving, save } = useAppPalette();
+  const { palette, enabled, saving, premium, save } = useAppPalette();
   const [preview, setPreview] = useState<AppPalette | null>(null);
   const [notice, setNotice] = useState("");
   const selected = preview ?? palette;
+  const locked = isPremiumPalette(selected) && !premium;
 
   async function applyPalette() {
     setNotice("");
@@ -68,13 +69,16 @@ export default function AppearanceSettings() {
               </span>
               <span className="flex items-center gap-1 font-bold">{name}{palette === value && <Check size={14} aria-label="적용 중" />}</span>
               <span className="mt-0.5 block text-xs text-slate-600 dark:text-slate-300">{colors}</span>
+              {isPremiumPalette(value) && <span className="mt-2 flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {!premium && <LockKeyhole size={12} aria-hidden="true" />} 프리미엄 · 메가
+              </span>}
             </span>
           </label>;
         })}
       </div>
       <div className="mt-3 flex items-center justify-between gap-2">
-        <p className="text-xs text-slate-600 dark:text-slate-300" role="status">{notice || (!enabled ? "로그인하면 계정에 저장할 수 있어." : "")}</p>
-        <button type="button" disabled={!enabled || selected === palette} onClick={applyPalette}
+        <p className="text-xs text-slate-600 dark:text-slate-300" role="status">{locked ? "프리미엄·메가 회원만 적용할 수 있어." : notice || (!enabled ? "로그인하면 계정에 저장할 수 있어." : "")}</p>
+        <button type="button" disabled={!enabled || locked || selected === palette} onClick={applyPalette}
           className="wagie-palette-action shrink-0 rounded-xl bg-sky-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
           {saving ? "저장 중" : "테마 적용"}
         </button>

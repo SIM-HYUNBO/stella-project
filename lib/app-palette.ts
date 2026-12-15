@@ -10,6 +10,10 @@ export const appPalettes = {
 
 export type AppPalette = keyof typeof appPalettes;
 
+export function isPremiumPalette(palette: AppPalette) {
+  return palette === "space" || palette === "rainbow";
+}
+
 export function isAppPalette(value: unknown): value is AppPalette {
   return typeof value === "string" && Object.hasOwn(appPalettes, value);
 }
