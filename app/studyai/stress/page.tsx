@@ -31,6 +31,7 @@ export default function StressPage() {
   const [grabbed, setGrabbed] = useState(false);
   const [activity, setActivity] = useState<"duck" | "keys">("duck");
   const [muted, setMuted] = useState(false);
+  const soundingPointers = useRef(new Set<number>());
 
   function draw(now = performance.now()) {
     const { anchor, position, angle, waveAt, waveStrength } = physics.current;
@@ -212,10 +213,20 @@ export default function StressPage() {
       </section>
       {activity === "keys" && <section className={styles.content} aria-labelledby="stress-keys-title">
         <h1 id="stress-keys-title">키캡 누르기</h1>
-        <p>마음에 드는 키를 눌러 조약돌 소리를 들어 봐.</p>
+        <p>키를 눌렀다 떼며 또각거리는 소리를 들어 봐.</p>
         <div className={styles.keypad}>
           {keys.map(({ label, Icon, pitch }) => <button type="button" key={label} className={styles.key} aria-label={`${label} 키`}
-            onClick={() => { if (!muted) void playPebbleKeycap(pitch); }}>
+            onPointerDown={event => {
+              if (muted || event.button !== 0) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              soundingPointers.current.add(event.pointerId);
+              void playPebbleKeycap(pitch, "down");
+            }}
+            onPointerUp={event => {
+              if (soundingPointers.current.delete(event.pointerId) && !muted) void playPebbleKeycap(pitch, "up");
+            }}
+            onLostPointerCapture={event => { soundingPointers.current.delete(event.pointerId); }}
+            onClick={event => { if (event.detail === 0 && !muted) void playPebbleKeycap(pitch, "tap"); }}>
             <span>{Icon ? <Icon size={30} strokeWidth={1.8} aria-hidden="true" /> : <span className={styles.pebble} aria-hidden="true" />}</span>
           </button>)}
         </div>

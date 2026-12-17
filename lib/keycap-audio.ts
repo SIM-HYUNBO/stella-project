@@ -18,8 +18,8 @@ export const pebbleKeycapSound: KeycapSound = {
   thumpVol: 0.13,
 };
 
-export function playKeycapClick(context: AudioContext, sound: KeycapSound, pitch = 1) {
-  const now = context.currentTime;
+export function playKeycapClick(context: AudioContext, sound: KeycapSound, pitch = 1, delay = 0) {
+  const now = context.currentTime + delay;
   const clickDuration = 0.004;
   const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * clickDuration), context.sampleRate);
   const samples = buffer.getChannelData(0);
@@ -56,13 +56,27 @@ export function playKeycapClick(context: AudioContext, sound: KeycapSound, pitch
 
 let keypadAudio: AudioContext | undefined;
 
-export async function playPebbleKeycap(pitch = 1): Promise<void> {
+const keyboardDown: KeycapSound = {
+  clickFreq: 2900, clickQ: 1.1, clickVol: 0.36,
+  thumpStart: 445, thumpEnd: 215, thumpDecay: 0.029, thumpVol: 0.28,
+};
+const keyboardUp: KeycapSound = {
+  clickFreq: 4100, clickQ: 1.45, clickVol: 0.23,
+  thumpStart: 680, thumpEnd: 345, thumpDecay: 0.018, thumpVol: 0.10,
+};
+
+export async function playPebbleKeycap(pitch = 1, stroke?: "down" | "up" | "tap"): Promise<void> {
   try {
     const Context = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Context) return;
     const context = keypadAudio ??= new Context();
     if (context.state !== "running") await context.resume();
-    playKeycapClick(context, pebbleKeycapSound, pitch);
+    if (stroke === "tap") {
+      playKeycapClick(context, keyboardDown, pitch);
+      playKeycapClick(context, keyboardUp, pitch, 0.065);
+    } else {
+      playKeycapClick(context, stroke === "down" ? keyboardDown : stroke === "up" ? keyboardUp : pebbleKeycapSound, pitch);
+    }
   } catch {
     // Pressing a key still works when audio is unavailable.
   }
