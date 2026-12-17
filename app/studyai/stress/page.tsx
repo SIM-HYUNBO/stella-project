@@ -1,14 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowLeft, Cloud, Droplet, Flower2, Heart, Keyboard, Moon, RotateCcw, Sparkles, Star, Sun, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { createElasticDuckRenderer, elasticPull, ELASTIC_CANVAS_SCALE } from "@/lib/elastic-duck";
+import { playPebbleKeycap } from "@/lib/keycap-audio";
 import styles from "./stress.module.css";
 
 const spriteUrl = "/characters/elastic-wagie.png";
 const origin = { x: 0, y: 0 };
 type Point = { x: number; y: number };
+const keys = [
+  { label: "별", Icon: Star, pitch: 1.22 }, { label: "하트", Icon: Heart, pitch: 1.06 }, { label: "달", Icon: Moon, pitch: .87 },
+  { label: "햇살", Icon: Sun, pitch: 1.16 }, { label: "구름", Icon: Cloud, pitch: .95 }, { label: "물방울", Icon: Droplet, pitch: 1.1 },
+  { label: "꽃", Icon: Flower2, pitch: 1.01 }, { label: "반짝임", Icon: Sparkles, pitch: 1.3 }, { label: "조약돌", Icon: null, pitch: .8 },
+];
 
 export default function StressPage() {
   const stageRef = useRef<HTMLButtonElement>(null);
@@ -23,6 +29,8 @@ export default function StressPage() {
   });
   const [ready, setReady] = useState(false);
   const [grabbed, setGrabbed] = useState(false);
+  const [activity, setActivity] = useState<"duck" | "keys">("duck");
+  const [muted, setMuted] = useState(false);
 
   function draw(now = performance.now()) {
     const { anchor, position, angle, waveAt, waveStrength } = physics.current;
@@ -180,9 +188,16 @@ export default function StressPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link href="/studyai/practice" className={styles.back}><ArrowLeft size={19} aria-hidden="true" /> 뒤로가기</Link>
-        <button type="button" onClick={reset} className={styles.reset}><RotateCcw size={17} aria-hidden="true" /> 처음 모양</button>
+        {activity === "duck" ? <button type="button" onClick={reset} className={styles.reset}><RotateCcw size={17} aria-hidden="true" /> 처음 모양</button>
+          : <button type="button" onClick={() => setMuted(value => !value)} className={styles.reset} aria-label="키캡 소리 끄기" aria-pressed={muted}>
+            {muted ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />} {muted ? "소리 꺼짐" : "소리 켜짐"}
+          </button>}
       </header>
-      <section className={styles.content}>
+      <div className={styles.picker} role="group" aria-label="스트레스 풀기 종류">
+        <button type="button" aria-pressed={activity === "duck"} onClick={() => setActivity("duck")}>엘라스틱 오리</button>
+        <button type="button" aria-pressed={activity === "keys"} onClick={() => setActivity("keys")}><Keyboard size={17} aria-hidden="true" /> 키캡 누르기</button>
+      </div>
+      <section className={styles.content} hidden={activity !== "duck"}>
         <h1>엘라스틱 오리</h1>
         <p>와기를 잡아당겼다가 놓아 봐.</p>
         <button type="button" ref={stageRef} className={styles.stage} data-grabbed={grabbed}
@@ -195,6 +210,16 @@ export default function StressPage() {
             style={{ inset: `${(1 - ELASTIC_CANVAS_SCALE) * 50}%`, width: `${ELASTIC_CANVAS_SCALE * 100}%`, height: `${ELASTIC_CANVAS_SCALE * 100}%` }} />
         </button>
       </section>
+      {activity === "keys" && <section className={styles.content} aria-labelledby="stress-keys-title">
+        <h1 id="stress-keys-title">키캡 누르기</h1>
+        <p>마음에 드는 키를 눌러 조약돌 소리를 들어 봐.</p>
+        <div className={styles.keypad}>
+          {keys.map(({ label, Icon, pitch }) => <button type="button" key={label} className={styles.key} aria-label={`${label} 키`}
+            onClick={() => { if (!muted) void playPebbleKeycap(pitch); }}>
+            <span>{Icon ? <Icon size={30} strokeWidth={1.8} aria-hidden="true" /> : <span className={styles.pebble} aria-hidden="true" />}</span>
+          </button>)}
+        </div>
+      </section>}
     </main>
   );
 }

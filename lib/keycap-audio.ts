@@ -56,14 +56,14 @@ export function playKeycapClick(context: AudioContext, sound: KeycapSound, pitch
 
 let keypadAudio: AudioContext | undefined;
 
-export async function playPebbleKeycap(): Promise<void> {
+export async function playPebbleKeycap(pitch = 1): Promise<void> {
   try {
     const Context = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Context) return;
     const context = keypadAudio ??= new Context();
     if (context.state !== "running") await context.resume();
-    playKeycapClick(context, pebbleKeycapSound);
+    playKeycapClick(context, pebbleKeycapSound, pitch);
   } catch {
-    // PIN entry remains available when audio is unavailable.
+    // Pressing a key still works when audio is unavailable.
   }
 }

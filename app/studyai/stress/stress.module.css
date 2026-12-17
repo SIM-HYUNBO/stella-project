@@ -48,3 +48,65 @@
 .stage[data-grabbed="true"] { cursor: grabbing; }
 .stage:focus-visible, .back:focus-visible, .reset:focus-visible { outline: 2px solid #a3ffe8; outline-offset: 3px; }
 .sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+
+.picker {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 20px auto 0;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid #92d0ce38;
+  border-radius: 999px;
+  background: #0b2531;
+}
+.picker button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: #bce1de;
+  font-size: 13px;
+  font-weight: 720;
+}
+.picker button[aria-pressed="true"] { color: #173a40; background: #c2f2e3; }
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 3vw, 18px);
+  width: min(100%, 340px);
+  margin: 24px auto 0;
+  padding: clamp(14px, 4vw, 24px);
+  border: 1px solid #517e87;
+  border-radius: 30px;
+  background: linear-gradient(155deg, #294f5c, #0f2835);
+  box-shadow: 0 19px 40px #05162099, inset 0 1px 0 #8dbaad55;
+}
+.key {
+  --key-top: #e3efe8;
+  --key-bottom: #bed5c9;
+  --key-edge: #76978c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  margin-bottom: 5px;
+  border: 1px solid #fff9;
+  border-radius: 22%;
+  background: linear-gradient(150deg, var(--key-top), var(--key-bottom));
+  color: #365b57;
+  box-shadow: 0 6px 0 var(--key-edge), 0 9px 8px #081d2baa, inset 0 1px 0 #fff;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.key:nth-child(3n + 2) { --key-top: #f8e8ee; --key-bottom: #e8bdcf; --key-edge: #9b7288; color: #694a60; }
+.key:nth-child(3n) { --key-top: #fff4d7; --key-bottom: #e6d1aa; --key-edge: #9d8865; color: #645238; }
+.key:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--key-edge), inset 0 2px 6px #0e273c30; }
+.pebble { display: block; width: 24px; height: 17px; border: 2px solid currentColor; border-radius: 60% 45% 50% 40%; transform: rotate(-15deg); }
+.picker button:focus-visible, .key:focus-visible { outline: 2px solid #a3ffe8; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .key { transition: none; } }
