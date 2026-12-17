@@ -121,3 +121,55 @@
 .pebble { display: block; width: 24px; height: 17px; border: 2px solid currentColor; border-radius: 60% 45% 50% 40%; transform: rotate(-15deg); }
 .picker button:focus-visible, .key:focus-visible { outline: 2px solid #a3ffe8; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .key > span { transition: none; } }
+
+.keypad[data-material="wood"] .key > span {
+  --key-edge: #815132;
+  color: #52301b;
+  background: repeating-linear-gradient(99deg, #783c181e 0 1px, transparent 2px 8px), linear-gradient(145deg, #f5c993, #bc8054);
+}
+.keypad[data-material="glass"] .key > span {
+  --key-edge: #4e91b1;
+  color: #204662;
+  background: linear-gradient(140deg, #f2ffff 15%, #b7eaff 46%, #e7f8ff 49%, #87bfdc);
+}
+.keypad[data-material="jelly"] .key { --key-depth: clamp(15px, 4vw, 20px); }
+.keypad[data-material="jelly"] .key > span {
+  --key-edge: #9f4f83;
+  border-radius: 32%;
+  color: #65284c;
+  background: radial-gradient(ellipse at 25% 14%, #fff8, transparent 44%), linear-gradient(155deg, #ffcee8, #e78aba);
+  transition-timing-function: cubic-bezier(.2, .8, .35, 1.35);
+}
+.keycapSets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 380px);
+  margin: 24px auto 0;
+}
+.keycapSet {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  padding: 10px;
+  border: 1px solid #92d0ce38;
+  border-radius: 14px;
+  background: #0b2531;
+  text-align: left;
+  font-size: 13px;
+}
+.keycapSet strong, .keycapSet small { grid-column: 1 / -1; }
+.keycapSet small { color: #bce1de; }
+.keycapSet button {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #214653;
+  font-size: 11px;
+}
+.keycapSet button[aria-pressed="true"] { background: #c2f2e3; color: #173a40; }
+.keycapSet button:focus-visible { outline: 2px solid #a3ffe8; outline-offset: 2px; }

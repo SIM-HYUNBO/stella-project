@@ -4,12 +4,18 @@ import Link from "next/link";
 import { ArrowLeft, Cloud, Droplet, Flower2, Heart, Keyboard, Moon, RotateCcw, Sparkles, Star, Sun, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { createElasticDuckRenderer, elasticPull, ELASTIC_CANVAS_SCALE } from "@/lib/elastic-duck";
-import { playPebbleKeycap } from "@/lib/keycap-audio";
+import { playPebbleKeycap, type KeycapMaterial } from "@/lib/keycap-audio";
 import styles from "./stress.module.css";
 
 const spriteUrl = "/characters/elastic-wagie.png";
 const origin = { x: 0, y: 0 };
 type Point = { x: number; y: number };
+const keycapSets: { material: KeycapMaterial; label: string; description: string }[] = [
+  { material: "pebble", label: "조약돌", description: "묵직한 또각" },
+  { material: "wood", label: "우드", description: "낮고 단단한 통통" },
+  { material: "glass", label: "유리", description: "맑고 짧은 딱" },
+  { material: "jelly", label: "젤리", description: "말랑하게 튀는 뽁" },
+];
 const keys = [
   { label: "별", Icon: Star, pitch: 1.22 }, { label: "하트", Icon: Heart, pitch: 1.06 }, { label: "달", Icon: Moon, pitch: .87 },
   { label: "햇살", Icon: Sun, pitch: 1.16 }, { label: "구름", Icon: Cloud, pitch: .95 }, { label: "물방울", Icon: Droplet, pitch: 1.1 },
@@ -31,7 +37,8 @@ export default function StressPage() {
   const [grabbed, setGrabbed] = useState(false);
   const [activity, setActivity] = useState<"duck" | "keys">("duck");
   const [muted, setMuted] = useState(false);
-  const soundingPointers = useRef(new Set<number>());
+  const [material, setMaterial] = useState<KeycapMaterial>("pebble");
+  const soundingPointers = useRef(new Map<number, KeycapMaterial>());
 
   function draw(now = performance.now()) {
     const { anchor, position, angle, waveAt, waveStrength } = physics.current;
@@ -214,21 +221,35 @@ export default function StressPage() {
       {activity === "keys" && <section className={styles.content} aria-labelledby="stress-keys-title">
         <h1 id="stress-keys-title">키캡 누르기</h1>
         <p>키를 눌렀다 떼며 또각거리는 소리를 들어 봐.</p>
-        <div className={styles.keypad}>
+        <div className={styles.keypad} data-material={material}>
           {keys.map(({ label, Icon, pitch }) => <button type="button" key={label} className={styles.key} aria-label={`${label} 키`}
             onPointerDown={event => {
               if (muted || event.button !== 0) return;
               event.currentTarget.setPointerCapture(event.pointerId);
-              soundingPointers.current.add(event.pointerId);
-              void playPebbleKeycap(pitch, "down");
+              soundingPointers.current.set(event.pointerId, material);
+              void playPebbleKeycap(pitch, "down", material);
             }}
             onPointerUp={event => {
-              if (soundingPointers.current.delete(event.pointerId) && !muted) void playPebbleKeycap(pitch, "up");
+              const pressedMaterial = soundingPointers.current.get(event.pointerId);
+              soundingPointers.current.delete(event.pointerId);
+              if (pressedMaterial && !muted) void playPebbleKeycap(pitch, "up", pressedMaterial);
             }}
             onLostPointerCapture={event => { soundingPointers.current.delete(event.pointerId); }}
-            onClick={event => { if (event.detail === 0 && !muted) void playPebbleKeycap(pitch, "tap"); }}>
+            onClick={event => { if (event.detail === 0 && !muted) void playPebbleKeycap(pitch, "tap", material); }}>
             <span>{Icon ? <Icon size={30} strokeWidth={1.8} aria-hidden="true" /> : <span className={styles.pebble} aria-hidden="true" />}</span>
           </button>)}
+        </div>
+        <div className={styles.keycapSets} role="group" aria-label="키캡 소리 미리 듣고 선택하기">
+          {keycapSets.map(set => <div className={styles.keycapSet} key={set.material}>
+            <strong>{set.label}</strong>
+            <small>{set.description}</small>
+            <button type="button" aria-label={`${set.label} 소리 미리 듣기`} onClick={() => void playPebbleKeycap(1, "tap", set.material)}>
+              <Volume2 size={14} aria-hidden="true" /> 미리 듣기
+            </button>
+            <button type="button" aria-label={`${set.label} 적용`} aria-pressed={material === set.material} onClick={() => setMaterial(set.material)}>
+              {material === set.material ? "적용 중" : "적용"}
+            </button>
+          </div>)}
         </div>
       </section>}
     </main>

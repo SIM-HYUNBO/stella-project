@@ -65,17 +65,36 @@ const keyboardUp: KeycapSound = {
   thumpStart: 680, thumpEnd: 345, thumpDecay: 0.018, thumpVol: 0.10,
 };
 
-export async function playPebbleKeycap(pitch = 1, stroke?: "down" | "up" | "tap"): Promise<void> {
+export type KeycapMaterial = "pebble" | "wood" | "glass" | "jelly";
+
+const materials: Record<KeycapMaterial, { down: KeycapSound; up: KeycapSound }> = {
+  pebble: { down: keyboardDown, up: keyboardUp },
+  wood: {
+    down: { clickFreq: 1550, clickQ: 1.2, clickVol: .25, thumpStart: 325, thumpEnd: 220, thumpDecay: .046, thumpVol: .29 },
+    up: { clickFreq: 2100, clickQ: 1.3, clickVol: .18, thumpStart: 425, thumpEnd: 290, thumpDecay: .028, thumpVol: .14 },
+  },
+  glass: {
+    down: { clickFreq: 5300, clickQ: 2.3, clickVol: .34, thumpStart: 1560, thumpEnd: 1460, thumpDecay: .046, thumpVol: .13 },
+    up: { clickFreq: 6100, clickQ: 2.6, clickVol: .22, thumpStart: 1920, thumpEnd: 1800, thumpDecay: .026, thumpVol: .08 },
+  },
+  jelly: {
+    down: { clickFreq: 970, clickQ: .7, clickVol: .13, thumpStart: 470, thumpEnd: 115, thumpDecay: .075, thumpVol: .29 },
+    up: { clickFreq: 1800, clickQ: .9, clickVol: .15, thumpStart: 245, thumpEnd: 520, thumpDecay: .046, thumpVol: .17 },
+  },
+};
+
+export async function playPebbleKeycap(pitch = 1, stroke?: "down" | "up" | "tap", material: KeycapMaterial = "pebble"): Promise<void> {
   try {
     const Context = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Context) return;
     const context = keypadAudio ??= new Context();
     if (context.state !== "running") await context.resume();
+    const { down, up } = materials[material];
     if (stroke === "tap") {
-      playKeycapClick(context, keyboardDown, pitch);
-      playKeycapClick(context, keyboardUp, pitch, 0.065);
+      playKeycapClick(context, down, pitch);
+      playKeycapClick(context, up, pitch, 0.09);
     } else {
-      playKeycapClick(context, stroke === "down" ? keyboardDown : stroke === "up" ? keyboardUp : pebbleKeycapSound, pitch);
+      playKeycapClick(context, stroke === "down" ? down : stroke === "up" ? up : pebbleKeycapSound, pitch);
     }
   } catch {
     // Pressing a key still works when audio is unavailable.
