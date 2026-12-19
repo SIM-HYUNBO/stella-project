@@ -14,6 +14,7 @@ import { aiRetryContext } from "@/lib/ai-retry-context";
 import { runTransaction } from "firebase/firestore";
 import AIRateLimit, { useAIRateLimit } from "@/components/AIRateLimit";
 import { apiFetch } from "@/lib/api-fetch";
+import { requireAIConsent, requireVoiceConsent } from "@/lib/ai-consent-client";
 import AIMembershipGate from "@/components/AIMembershipGate";
 import { buildConversations, conversationDay } from "@/lib/ai-conversations";
 import theme from "./robot-theme.module.css";
@@ -264,20 +265,27 @@ function RobotPage() {
     return readWeatherResponse(res.body, onChunk, !voice);
   };
 
-  const startVoice = () => {
+  const startVoice = async () => {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) return;
-    const recognition = new SR();
-    recognition.lang = "ko-KR";
-    recognition.interimResults = false;
-    recognition.onstart = () => setIsListening(true);
-    recognition.onend = () => setIsListening(false);
-    recognition.onresult = (e: any) => {
-      const text = e.results[0][0].transcript;
-      setInput((prev) => (prev ? prev + " " + text : text));
-      inputRef.current?.focus();
-    };
-    recognition.start();
+    if (!SR || isListening) return;
+    setIsListening(true);
+    try {
+      await requireVoiceConsent();
+      const recognition = new SR();
+      recognition.lang = "ko-KR";
+      recognition.interimResults = false;
+      recognition.onend = () => setIsListening(false);
+      recognition.onerror = () => setIsListening(false);
+      recognition.onresult = (e: any) => {
+        const text = e.results[0][0].transcript;
+        setInput((prev) => (prev ? prev + " " + text : text));
+        inputRef.current?.focus();
+      };
+      recognition.start();
+    } catch (error) {
+      setIsListening(false);
+      setErrorMsg(error instanceof Error ? error.message : "음성 입력을 시작하지 못했어.");
+    }
   };
 
   const reviseMessage = async (id: string, text: string) => {
@@ -287,6 +295,7 @@ function RobotPage() {
     sendingRef.current = true; setIsStreaming(true); setStreamingText(""); setStreamingEmotion(null); setErrorMsg(null);
     let saved = false;
     try {
+      await requireAIConsent(user.uid, "conversation");
       const batch = writeBatch(db);
       batch.update(doc(db, "robotChats", user.uid, "messages", id), { content: text, edited: true });
       messages.slice(index + 1).forEach(m => batch.delete(doc(db, "robotChats", user.uid, "messages", m.id)));
@@ -348,8 +357,10 @@ function RobotPage() {
     const history = mediaHistory([...messages, { role: "user", content: userText, ...(attached ? { media: attached } : {}) }]);
     setIsStreaming(true); setStreamingText(""); setStreamingEmotion(null);
     let userSaved = false;
-    let stage = "질문 저장";
+    let stage = "AI 데이터 공유 동의";
     try {
+      await requireAIConsent(user.uid, "conversation", request?.signal);
+      stage = "질문 저장";
       await addDoc(collection(db, "robotChats", user.uid, "messages"), { sessionId: targetSession, role: "user", content: userText, ...(attached ? { media: attached } : {}), createdAt: serverTimestamp() });
       userSaved = true; if (!voiceText) setPendingMedia(null);
       if (request?.signal.aborted) return;
